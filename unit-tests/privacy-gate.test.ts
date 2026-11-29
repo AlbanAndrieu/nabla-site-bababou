@@ -93,6 +93,53 @@ test("allows the approved display identity and recognition sentence only on publ
   );
 });
 
+test("only previously approved given-name identity is allowed in reviewed React home preview sources", () => {
+  const approvedName = "Éléonore";
+  const allowed = [
+    "app/[locale]/home-preview/page.tsx",
+    "components/home/ChildHomeSections.tsx",
+    "components/home/FrenchHomeSections.tsx",
+    "components/home/LegacyFoundWebsiteSection.tsx",
+    "components/home/LegacyMessageSection.tsx",
+    "components/home/LegacyOpeningSection.tsx",
+    "lib/homeAudienceCopy.mjs",
+  ];
+  for (const file of allowed) {
+    assert.deepEqual(scanText(approvedName, file, POLICY), [], file);
+    // Variant and expanded names are NOT approved merely by appearing on
+    // an already-reviewed React home-preview surface.
+    assert.ok(
+      scanText("Elenore", file, POLICY).some((finding) =>
+        finding.category === "protected-child-identity"),
+      file + " must still reject identity variants",
+    );
+    assert.ok(
+      scanText("Éléonore Céleste ANDRIEU BROOKE", file, POLICY).some((finding) =>
+        finding.category === "protected-child-identity"),
+      file + " must still reject the unapproved complete identity",
+    );
+    assert.ok(
+      scanText("IBAN: FR76 0000 0000 0000 0000 0000 000", file, POLICY).some(
+        (finding) => finding.disposition === "BLOCK",
+      ),
+      file + " must not weaken independent privacy checks",
+    );
+  }
+  for (const unreviewedFile of [
+    "messages/site/fr.json",
+    "app/[locale]/contact/page.tsx",
+    "components/home/UnreviewedPage.tsx",
+    ".next/server/app/fr/home-preview.html",
+  ]) {
+    assert.ok(
+      scanText(approvedName, unreviewedFile, POLICY).some(
+        (finding) => finding.category === "protected-child-identity",
+      ),
+      unreviewedFile + " must remain protected",
+    );
+  }
+});
+
 test("allows only the approved given name on the dedicated RSS contact artifact", () => {
   const approvedFeedCopy = scanText(
     "Éléonore, si tu trouves ce site, tu peux me contacter.",
