@@ -10,6 +10,22 @@
 4. **L3 — Déploiement** : CI GitHub au **HEAD exact**, Preview Vercel sur SHA vérifié, Playwright/axe et tests réseau, puis smoke Production. `SKIPPED` et `READY` ne valent pas PASS.
 5. **Clôture** : PR fusionnée et nouveau run `master` validé ; autorisation distincte pour tout retrait de documents, bascule de l'accueil, changement WAF/forfait ou exposition d'une donnée personnelle.
 
+## Gates minimales par identifiant (même ordre que la roadmap générale)
+
+| ID | Preuve obligatoire de clôture |
+| --- | --- |
+| BB-02 | CI/quality au SHA exact, Trivy/Semgrep/CodeQL, ZAP et Nuclei sans couverture incomplète ; WAF prouvé |
+| BB-03 | Parcours six cartes et footer sur Preview, quatre locales, Playwright/axe |
+| BB-04 | BB-01/02/03/08/09 validés, SEO, GO utilisateur, rollback testé |
+| BB-05 | Parité React/ARF, clavier/liens, pas de redirection sans GO |
+| BB-08 | CPU/mémoire/invocations réels, coûts et seuils audités |
+| BB-09 | WCAG 2.2 AA, responsive, quatre locales et impression |
+| BB-01 | Pièces publiques classifiées et décisions de publication approuvées |
+| BB-06 | Registre NRE réconcilié avec preuves et traductions |
+| BB-07 | Accès privé MFA/ACL/JWT, refus et révocation testés |
+| BB-10 | Parité des extractions, CSS et empreinte de code, qualité verte |
+| BB-11 | Transcription des 13 messages, impression/footer, GO de redirection |
+
 ## BB-02 — Sécurité et CI (premier chantier)
 
 | Livrable | Preuve actuelle | Gate encore nécessaire |
