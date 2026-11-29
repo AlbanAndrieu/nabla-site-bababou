@@ -1,6 +1,6 @@
 # Roadmap générale — Site Bababou
 
-**Réconciliation du 16 novembre 2026 (état WAF vérifié le 21 novembre, PR #286 réconciliée le 23 novembre) — référence Git : `master@5a1a2942627e`.** Ce document contient **seulement les décisions et livrables ouverts**. La [roadmap d’ingénierie](engineering-roadmap.md) décrit les critères techniques, les commandes et les dépendances des mêmes identifiants `BB-xx` ; elle n'a pas son propre ordre de priorité. [Historique conservé](archive/roadmap-through-2026-11-13.md).
+**Réconciliation du 29 novembre 2026 (état WAF vérifié le 21 novembre, PR #286 réconciliée le 23 novembre) — référence Git : `master@9d322ab136c1`.** Ce document contient **seulement les décisions et livrables ouverts**. La [roadmap d’ingénierie](engineering-roadmap.md) décrit les critères techniques, les commandes et les dépendances des mêmes identifiants `BB-xx` ; elle n'a pas son propre ordre de priorité. [Historique conservé](archive/roadmap-through-2026-11-13.md).
 
 ## État attesté et limites
 
