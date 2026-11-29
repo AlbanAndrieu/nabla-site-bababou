@@ -63,6 +63,7 @@ test("all GitHub npm setup paths use the canonical mise npm verifier", async () 
     ".github/workflows/node24-compat.yml",
     ".github/workflows/playwright.yml",
     ".github/workflows/release.yml",
+    ".github/workflows/post-merge-quality-follow-up.yml",
   ]) {
     const workflow = await readFile(
       new URL("../" + path, import.meta.url),

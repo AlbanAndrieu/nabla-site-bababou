@@ -166,7 +166,7 @@ jobs:
       - name: Verify npm toolchain
         if: steps.guard.outputs.active == 'true'
         shell: bash
-        run: test "$(npm --version)" = "11.17.0"
+        run: bash scripts/verify-mise-npm.sh
 
       - name: Install remediation tooling
         if: steps.guard.outputs.active == 'true'
