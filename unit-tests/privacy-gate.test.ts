@@ -109,13 +109,15 @@ test("only previously approved given-name identity is allowed in reviewed React 
     // Variant and expanded names are NOT approved merely by appearing on
     // an already-reviewed React home-preview surface.
     assert.ok(
-      scanText("Elenore", file, POLICY).some((finding) =>
-        finding.category === "protected-child-identity"),
+      scanText("Elenore", file, POLICY).some(
+        (finding) => finding.category === "protected-child-identity",
+      ),
       file + " must still reject identity variants",
     );
     assert.ok(
-      scanText("Éléonore Céleste ANDRIEU BROOKE", file, POLICY).some((finding) =>
-        finding.category === "protected-child-identity"),
+      scanText("Éléonore Céleste ANDRIEU BROOKE", file, POLICY).some(
+        (finding) => finding.category === "protected-child-identity",
+      ),
       file + " must still reject the unapproved complete identity",
     );
     assert.ok(
