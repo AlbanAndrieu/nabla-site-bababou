@@ -56,6 +56,20 @@ const APPROVED_INDEX_CHILD_RECOGNITION_LITERAL =
   "<strong>Your real name is Éléonore</strong> (some people call you by other names, but Éléonore";
 const APPROVED_RSS_CHILD_DISPLAY_NAME = "Éléonore";
 const APPROVED_RSS_CHILD_IDENTITY_SURFACE = "public/eleonore-feed.xml";
+// Already-public *given name only* in the reviewed React home-preview
+// migration sources. Never allow surname, second given name, spelling variants,
+// full identity or unrelated files; this is not homepage cutover approval.
+// Keep this allowlist explicit and exact rather than directory-wide.
+const APPROVED_PREVIEW_GIVEN_NAME_SURFACES = new Set([
+  "app/[locale]/home-preview/page.tsx",
+  "components/home/ChildHomeSections.tsx",
+  "components/home/FrenchHomeSections.tsx",
+  "components/home/LegacyFoundWebsiteSection.tsx",
+  "components/home/LegacyMessageSection.tsx",
+  "components/home/LegacyOpeningSection.tsx",
+  "lib/homeAudienceCopy.mjs",
+]);
+
 const PUBLIC_CONTACT_SURFACES = [
   "app/[locale]/contact/page.tsx",
   "app/[locale]/email/page.tsx",
@@ -231,6 +245,21 @@ function isApprovedRssChildIdentityMatch(
   );
 }
 
+function isApprovedPreviewGivenNameMatch(
+  text: string,
+  file: string,
+  start: number,
+  end: number,
+): boolean {
+  const normalizedFile = file.replaceAll("\\\\", "/");
+  if (!APPROVED_PREVIEW_GIVEN_NAME_SURFACES.has(normalizedFile)) return false;
+  // Exact matched span, NOT a substring: any expanded child identity still
+  // triggers REWRITE even when it contains the publicly approved given name.
+  const detected = text.slice(start, end);
+  return detected.normalize("NFKD").replace(/\\p{M}/gu, "").toLowerCase() ===
+    APPROVED_RSS_CHILD_DISPLAY_NAME.normalize("NFKD").replace(/\\p{M}/gu, "").toLowerCase();
+}
+
 export function parsePrivacyPolicy(source: string): PrivacyPolicy {
   return {
     generalizedLocation: firstCapture(
@@ -333,6 +362,12 @@ export function scanText(
         match.end,
       ) ||
       isApprovedRssChildIdentityMatch(
+        text,
+        normalizedFile,
+        match.start,
+        match.end,
+      ) ||
+      isApprovedPreviewGivenNameMatch(
         text,
         normalizedFile,
         match.start,
