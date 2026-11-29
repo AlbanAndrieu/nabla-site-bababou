@@ -256,8 +256,15 @@ function isApprovedPreviewGivenNameMatch(
   // Exact matched span, NOT a substring: any expanded child identity still
   // triggers REWRITE even when it contains the publicly approved given name.
   const detected = text.slice(start, end);
-  return detected.normalize("NFKD").replace(/\\p{M}/gu, "").toLowerCase() ===
-    APPROVED_RSS_CHILD_DISPLAY_NAME.normalize("NFKD").replace(/\\p{M}/gu, "").toLowerCase();
+  return (
+    detected
+      .normalize("NFKD")
+      .replace(/\\p{M}/gu, "")
+      .toLowerCase() ===
+    APPROVED_RSS_CHILD_DISPLAY_NAME.normalize("NFKD")
+      .replace(/\\p{M}/gu, "")
+      .toLowerCase()
+  );
 }
 
 export function parsePrivacyPolicy(source: string): PrivacyPolicy {
