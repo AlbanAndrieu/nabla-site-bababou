@@ -251,7 +251,7 @@ function isApprovedPreviewGivenNameMatch(
   start: number,
   end: number,
 ): boolean {
-  const normalizedFile = file.replaceAll("\\\\", "/");
+  const normalizedFile = file.replaceAll("\\", "/");
   if (!APPROVED_PREVIEW_GIVEN_NAME_SURFACES.has(normalizedFile)) return false;
   // Exact matched span, NOT a substring: any expanded child identity still
   // triggers REWRITE even when it contains the publicly approved given name.
@@ -259,10 +259,10 @@ function isApprovedPreviewGivenNameMatch(
   return (
     detected
       .normalize("NFKD")
-      .replace(/\\p{M}/gu, "")
+      .replace(/\p{M}/gu, "")
       .toLowerCase() ===
     APPROVED_RSS_CHILD_DISPLAY_NAME.normalize("NFKD")
-      .replace(/\\p{M}/gu, "")
+      .replace(/\p{M}/gu, "")
       .toLowerCase()
   );
 }
