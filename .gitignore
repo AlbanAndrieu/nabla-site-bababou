@@ -84,13 +84,9 @@ temp/
 *.swo
 *~
 
-# Temporary files
-tmp/
-temp/
-*.tmp
-*.swp
-*.swo
-*~
+# Python runtime bytecode: never allow post-merge quality steps to create untracked noise.
+__pycache__/
+*.py[cod]
 
 # Playwright
 playwright-report/
