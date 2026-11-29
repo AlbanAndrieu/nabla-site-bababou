@@ -1,5 +1,7 @@
 # Roadmap générale — Site Bababou
 
+> Réconciliation mise à jour le 2026-11-30 (master 0e409bc)
+
 **État vérifié le 29 novembre 2026 — référence `master@1f905da881f585d69d633e6c6562b01791db4926`.** Cette page est le **seul backlog priorisé**. [La roadmap d’ingénierie](engineering-roadmap.md) définit les contrôles de réception, sans réinventer de priorités. Les détails historiques restent accessibles dans [l'archive](archive/roadmap-through-2026-11-13.md) et [la version Git précédente](https://github.com/AlbanAndrieu/nabla-site-bababou/blob/1f905da881f585d69d633e6c6562b01791db4926/docs/roadmap.md).
 
 ## Principes de validation
