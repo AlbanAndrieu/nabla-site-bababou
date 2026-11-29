@@ -95,6 +95,11 @@ test("allows the approved display identity and recognition sentence only on publ
 
 test("only previously approved given-name identity is allowed in reviewed React home preview sources", () => {
   const approvedName = "Éléonore";
+  const syntheticExpanded = "Éléonore Example Child";
+  const syntheticIdentities = new Set([
+    identityFingerprint(approvedName),
+    identityFingerprint(syntheticExpanded),
+  ]);
   const allowed = [
     "app/[locale]/home-preview/page.tsx",
     "components/home/ChildHomeSections.tsx",
@@ -115,7 +120,7 @@ test("only previously approved given-name identity is allowed in reviewed React 
       file + " must still reject identity variants",
     );
     assert.ok(
-      scanText("Éléonore Céleste ANDRIEU BROOKE", file, POLICY).some(
+      scanText(syntheticExpanded, file, POLICY, syntheticIdentities).some(
         (finding) => finding.category === "protected-child-identity",
       ),
       file + " must still reject the unapproved complete identity",
