@@ -520,8 +520,6 @@
   margin: 0.55rem 0;
 }
 .yearBlock {
-  padding-left: var(--ui-space-lg);
-  border-left: 0.25rem solid var(--ui-info-border);
   display: grid;
   grid-template-columns: 6.8rem minmax(0, 1fr);
   align-items: start;
