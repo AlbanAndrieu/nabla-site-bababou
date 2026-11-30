@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  isApprovedReactHomeChunkMap,
   type PrivacyPolicy,
   parsePrivacyPolicy,
   scanSourceMap,
@@ -117,32 +118,33 @@ test("only previously approved given-name identity is allowed in reviewed React 
       scanText("Elenore", file, POLICY).some(
         (finding) => finding.category === "protected-child-identity",
       ),
-      file + " must still reject identity variants",
+      `${file} must still reject identity variants`,
     );
     assert.ok(
       scanText(syntheticExpanded, file, POLICY, syntheticIdentities).some(
         (finding) => finding.category === "protected-child-identity",
       ),
-      file + " must still reject the unapproved complete identity",
+      `${file} must still reject the unapproved complete identity`,
     );
     assert.ok(
       scanText("IBAN: FR76 0000 0000 0000 0000 0000 000", file, POLICY).some(
         (finding) => finding.disposition === "BLOCK",
       ),
-      file + " must not weaken independent privacy checks",
+      `${file} must not weaken independent privacy checks`,
     );
   }
   for (const unreviewedFile of [
     "messages/site/fr.json",
     "app/[locale]/contact/page.tsx",
     "components/home/UnreviewedPage.tsx",
-    ".next/server/app/fr/home-preview.html",
+    // Owner approval (29/11) covers only home-preview/abduction output.
+    ".next/server/app/fr/contact.html",
   ]) {
     assert.ok(
       scanText(approvedName, unreviewedFile, POLICY).some(
         (finding) => finding.category === "protected-child-identity",
       ),
-      unreviewedFile + " must remain protected",
+      `${unreviewedFile} must remain protected`,
     );
   }
 });
@@ -414,5 +416,81 @@ test("blocks high-confidence financial account details", () => {
   assert.deepEqual(
     findings.map((finding) => [finding.category, finding.disposition]),
     [["father-financial", "BLOCK"]],
+  );
+});
+
+test("allows only the approved given name on the React homepage copy and its outputs", () => {
+  const approvedSource = scanText(
+    "Éléonore, tu peux me contacter.",
+    "lib/homeAudienceCopy.mjs",
+    POLICY,
+  );
+  const approvedOutput = scanText(
+    "Back to messages for Éléonore",
+    ".next/server/app/en/abduction.html",
+    POLICY,
+  );
+  const approvedMapSource = scanText(
+    "Éléonore",
+    ".next/server/chunks/ssr/a.js.map::../../../../app/%5Blocale%5D/home-preview/page.tsx",
+    POLICY,
+  );
+  const otherRoute = scanText(
+    "Éléonore",
+    ".next/server/app/en/contact.html",
+    POLICY,
+  );
+  const variant = scanText("Elenore", "lib/homeAudienceCopy.mjs", POLICY);
+  const expanded = scanText(
+    "Éléonore Céleste ANDRIEU BROOKE",
+    "components/home/ChildHomeSections.tsx",
+    POLICY,
+  );
+
+  assert.deepEqual(
+    [...approvedSource, ...approvedOutput, ...approvedMapSource],
+    [],
+  );
+  assert.deepEqual(
+    otherRoute.map((f) => f.category),
+    ["protected-child-identity"],
+  );
+  assert.deepEqual(
+    variant.map((f) => f.category),
+    ["protected-child-identity"],
+  );
+  assert.ok(expanded.length > 0);
+});
+
+test("a generated chunk is approved only when every identity source is React homepage copy", () => {
+  const map = (sources: string[]) =>
+    JSON.stringify({ sources, sourcesContent: sources.map(() => "Éléonore") });
+  assert.equal(
+    isApprovedReactHomeChunkMap(map(["../../../../lib/homeAudienceCopy.mjs"])),
+    true,
+  );
+  assert.equal(
+    isApprovedReactHomeChunkMap(
+      map([
+        "../../../../lib/homeAudienceCopy.mjs",
+        "../../../../app/[locale]/contact/page.tsx",
+      ]),
+    ),
+    false,
+  );
+  assert.equal(isApprovedReactHomeChunkMap("{not json"), false);
+});
+
+test("next start route-cache pages reuse the exact app-output exceptions", () => {
+  const cache = ".next/server/route-cache/APP_PAGE/f4a860a3/$/";
+  assert.deepEqual(
+    scanText("Éléonore", `${cache}en/home-preview.html`, POLICY),
+    [],
+  );
+  assert.deepEqual(
+    scanText("Éléonore", `${cache}en/central-authorities.html`, POLICY).map(
+      (f) => f.category,
+    ),
+    ["protected-child-identity"],
   );
 });
