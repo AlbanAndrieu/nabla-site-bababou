@@ -182,11 +182,11 @@ test("Docker context contains only the reviewed public fallback and pins its bas
   assert.ok(dockerfile.includes(pinnedBase));
   // Prevent a regression to a retired, vulnerable base or to an unfixed
   // Alpine musl/zlib package level. The live Trivy job remains authoritative.
-  assert.doesNotMatch(dockerfile, /FROM nginxinc\\/);
+  assert.equal(dockerfile.includes("FROM nginxinc/nginx-unprivileged:"), false);
   assert.match(dockerfile, /apk upgrade --no-cache/);
-  assert.match(dockerfile, /'musl>=1\\.2\\.6-r3'/);
-  assert.match(dockerfile, /'zlib>=1\\.3\\.2-r1'/);
-  assert.match(dockerfile, /'pcre2>=10\\.49-r0'/);
+  assert.ok(dockerfile.includes("'musl>=1.2.6-r3'"));
+  assert.ok(dockerfile.includes("'zlib>=1.3.2-r1'"));
+  assert.ok(dockerfile.includes("'pcre2>=10.49-r0'"));
   assert.doesNotMatch(
     dockerfile,
     /^FROM nginxinc\/nginx-unprivileged:1\.30\.4-alpine-slim\s*$/m,
