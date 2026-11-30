@@ -15,7 +15,9 @@ test("both public review surfaces remain non-indexable and private", async ({ re
       const r=await request.get(path);
       expect(r.status(),path).toBe(200);
       expect(r.headers()["x-robots-tag"]??"",path).toMatch(/noindex.*nofollow.*nosnippet/i);
-      expect(r.headers()["cache-control"]??"",path).toMatch(/private.*no-store/i);
+      // Local `next dev` forces "no-store"; built servers must also send "private".
+      const devServer = !process.env.CI && !process.env.BASE_URL?.trim();
+      expect(r.headers()["cache-control"]??"",path).toMatch(devServer ? /no-store/i : /private.*no-store/i);
     }
   }
 });

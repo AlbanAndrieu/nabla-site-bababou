@@ -40,6 +40,12 @@ terminate_next() {
     exit "${exit_code}"
 }
 
+# Stale `next dev` types (.next/dev/types, listed in tsconfig) fail the
+# production type check under noUnusedLocals; a build never needs them.
+if [[ "${1:-}" == "build" ]]; then
+    rm -rf -- "${ROOT}/.next/dev"
+fi
+
 snapshot_next_env
 trap restore_next_env EXIT
 trap 'terminate_next INT 130' INT

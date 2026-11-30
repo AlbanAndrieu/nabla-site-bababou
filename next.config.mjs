@@ -3,7 +3,10 @@ import { fileURLToPath } from "node:url";
 
 import createNextIntlPlugin from "next-intl/plugin";
 import { isHomeCutoverEnabled } from "./lib/homeCutoverPolicy.mjs";
-import { LEGACY_HTML_REDIRECT_SLUGS, POLICY_ROUTE_SLUGS } from "./lib/mainContentRoute.mjs";
+import {
+  LEGACY_HTML_REDIRECT_SLUGS,
+  POLICY_ROUTE_SLUGS,
+} from "./lib/mainContentRoute.mjs";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
@@ -88,6 +91,8 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // AGENTS.md is canonical and curated; `next dev` must not rewrite it.
+  agentRules: false,
   experimental: {
     globalNotFound: true,
   },
@@ -103,19 +108,30 @@ const nextConfig = {
       // Keep the old physical HTML for rollback, but exclude the duplicate
       // /index.html URL from search only once the SHA-approved React home ships.
       // This decision is evaluated at build time; env changes require redeploy.
-      ...(isHomeCutoverEnabled() ? [{
-        source: "/index.html",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
-      }] : []),
+      ...(isHomeCutoverEnabled()
+        ? [
+            {
+              source: "/index.html",
+              headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+            },
+          ]
+        : []),
       // The review page can be opened by a human but must not be indexed.
-      ...["home-preview", "abduction", "for-fathers", "abduction-norway", "abduction-germany"]
-        .flatMap((slug) => ["/" + slug, "/:locale/" + slug]).map((source) => ({
-        source,
-        headers: [
-          { key: "X-Robots-Tag", value: "noindex, nofollow, nosnippet" },
-          { key: "Cache-Control", value: "private, no-store" },
-        ],
-      })),
+      ...[
+        "home-preview",
+        "abduction",
+        "for-fathers",
+        "abduction-norway",
+        "abduction-germany",
+      ]
+        .flatMap((slug) => [`/${slug}`, `/:locale/${slug}`])
+        .map((source) => ({
+          source,
+          headers: [
+            { key: "X-Robots-Tag", value: "noindex, nofollow, nosnippet" },
+            { key: "Cache-Control", value: "private, no-store" },
+          ],
+        })),
     ];
   },
   async redirects() {

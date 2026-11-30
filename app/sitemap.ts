@@ -4,14 +4,17 @@ import path from "node:path";
 import type { MetadataRoute } from "next";
 
 import { routing } from "@/i18n/routing";
-import { isHomePreviewPath } from "@/lib/homePreviewSeoPolicy.mjs";
 import { isHomeCutoverEnabled } from "@/lib/homeCutoverPolicy.mjs";
-import { localizedPolicyIndexPath, localizedPolicyPath } from "@/lib/policyRoutePaths";
+import { isHomePreviewPath } from "@/lib/homePreviewSeoPolicy.mjs";
 import {
   isPolicyPageSlug,
   POLICY_PAGE_SLUGS,
   POLICY_PAGES,
 } from "@/lib/policyPages";
+import {
+  localizedPolicyIndexPath,
+  localizedPolicyPath,
+} from "@/lib/policyRoutePaths";
 import {
   canonicalPagePath,
   releasedHomepagePath,
@@ -89,11 +92,14 @@ export function shippedLegacyPublicFile(location: string): boolean {
       return false;
     }
     const publicRoot = realpathSync(path.resolve(process.cwd(), "public"));
-    const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+    const relativePath =
+      pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
     const absolutePath = path.resolve(publicRoot, relativePath);
     if (!absolutePath.startsWith(publicRoot + path.sep)) return false;
     const realFile = realpathSync(absolutePath);
-    return realFile.startsWith(publicRoot + path.sep) && statSync(realFile).isFile();
+    return (
+      realFile.startsWith(publicRoot + path.sep) && statSync(realFile).isFile()
+    );
   } catch {
     // Missing, malformed, or unpublished legacy documents are not indexable.
     return false;
@@ -224,8 +230,9 @@ function releasedHomepageSitemapEntry(): SitemapEntry {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Kept outside public/: a served public/sitemap.xml conflicts with this route.
   const legacyXml = await readFile(
-    path.join(process.cwd(), "public", "sitemap.xml"),
+    path.join(process.cwd(), "data", "legacy-sitemap.xml"),
     "utf8",
   );
   const legacyEntries = parseLegacySitemap(legacyXml);
