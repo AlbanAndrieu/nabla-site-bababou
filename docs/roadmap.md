@@ -17,7 +17,7 @@
 | AppSec / SAST / SCA : Trivy / Semgrep / CodeQL | [23/11 Security Deep #45195552723](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/45195552723) : trois jobs réussis. | Revalider les nouveaux SHAs ; artefacts privés de courte durée |
 | CI master | [29/11 #46274033438](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274033438) : **FAIL**, 20 doublons CSS NRE. Post-merge [#46274139798](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274139798) : version npm 11 obsolète. | Corrections dans [PR #291](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/291), à prouver par CI complète ; aucune quality gate désactivée |
 | Vercel / UX | [29/11 smoke production #46274112562](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274112562) : **PASS** ; job Playwright sur Preview **SKIPPED**. | Recette navigateur exact-SHA, quatre locales, impression, mobile et WCAG 2.2 AA |
-| Vercel WAF | Configuration **active** relue le 29/11 : Firewall activé ; bots `challenge` ; `gen/sqli/xss/rce=log`, aucune règle personnalisée. | **SQLi/XSS/RCE non bloqués** ; rate limiting personnalisé non déployé. Terraform propriétaire : `nabla-compose` [#433](https://github.com/AlbanAndrieu/nabla-compose/pull/433), jamais appliquer sans import, plan, contrôle forfait et GO |
+| Vercel WAF | Configuration **active** relue le 29/11 : Firewall activé ; bots `challenge` ; `gen/sqli/xss/rce=log`, aucune règle personnalisée. GO `deny` donné le 29/11 ; apply ciblé Compose H04 refusé : `payment_required` (OWASP Core Ruleset, y compris la règle de débit seule). Production inchangée. | **BLOCKED (forfait)** : passer le projet en Pro + Priority Projects ou Enterprise, puis relancer le plan ciblé `-target=vercel_firewall_config.bababou` ([runbook](runbooks/2026-11-27-roadmap-loop-state.md)) |
 | FinOps | L'API Billing Vercel renvoie `costs_not_found` au 29/11, l'Observability API refuse la requête ; les coûts et CPU ne sont **pas mesurés**. | Mesures officielles Usage : Active CPU, mémoire, invocations, quotas et seuils 50/75/90 % |
 
 ## Priorités restant ouvertes
@@ -27,7 +27,7 @@
 | ID | Travail | Statut / critère de sortie |
 | --- | --- | --- |
 | **BB-02** | Sécurité, chaîne CI, ZAP/Nuclei, WAF et SCA | **EN COURS** : finaliser #291, CI exacte, six MEDIUM ZAP, premier Nuclei complet, preuves WAF non `log` et rate limiting |
-| **BB-03** | Recette de #270 : six cartes, footer, images, liens et FR/EN/DE/NO | **CODE_MERGED / PREVIEW À RECETTER** : Playwright/axe et tests réseau exact-SHA |
+| **BB-03** | Recette de #270 : six cartes, footer, images, liens et FR/EN/DE/NO | **CODE_MERGED / PREVIEW À RECETTER** : Playwright/axe local **168/168** en dev et en build (30/11, `next dev` réparé, copie de revue validée côté confidentialité) ; reste la Preview exact-SHA |
 | **BB-04** | Bascule de la homepage historique vers React | **NO-GO** : nécessite BB-02/03 et validations minimales BB-01/08/09, budget, SEO, rollback et approbation explicite |
 | **BB-05** | Contacts et personnes contactées sous React | **CODE_MERGED** : parité ARF, clavier, liens et données à vérifier ; redirections non autorisées |
 | **BB-08** | FinOps Vercel et garde-fous de budget | **BLOCKED / NOT_MEASURED** : relevés officiels CPU, mémoire, invocations et alertes de seuil nécessaires |
