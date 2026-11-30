@@ -6,6 +6,7 @@ Branche : `fix/roadmap-pass2-20261130` (passe 2). Base : `master@0e409bc` (#288 
 
 | Passe | Date | Résultat |
 | --- | --- | --- |
+| 3 | 01/12/2026 | SCA : 62 alertes Dependabot corrigées dans `Pipfile.lock` (Pillow 13, `sh` 2.4) ; le reste attend le propriétaire |
 | 2 | 29/11/2026 | Confidentialité validée et outillée ; WAF `deny` tenté (refus forfait) ; `next dev` réparé (lien `app/public`), sitemap et ThemeBootstrap corrigés ; navigateurs dev et build 168/168 |
 | 1 | 27/11/2026 | Gate CI débloquée (espace final, ESLint), 35 tests unitaires réparés, preuves CodeQL/Semgrep/Trivy relevées, BB-08 revérifié ; Playwright local 168/168 après correctifs boucle `/home-preview` et reflow WCAG 1.4.10 |
 
@@ -33,5 +34,5 @@ Branche : `fix/roadmap-pass2-20261130` (passe 2). Base : `master@0e409bc` (#288 
 4. **BB-01** : classification et décision de publication des PDF/Office déjà publics.
 5. **BB-05 / BB-11** : GO de redirection des archives HTML vers les routes React.
 6. ~~**Confidentialité**~~ validée le 29/11 (exception limitée, voir SKILL). Historique : `npm run privacy:check:build` signale `protected-child-identity` (REWRITE) dans la copie React de l'accueil (`lib/homeAudienceCopy.mjs`, issue de #270, identique sur `master`). La règle n'autorise ce nom que sur l'index historique et le RSS : approuver explicitement les routes de revue `/home-preview` (allowlist revue) **ou** réécrire la copie. Bloque `just publish` sur tout HEAD.
-7. **SCA** : GitHub signale 62 alertes Dependabot sur `master` (5 critiques, 37 hautes) au 27/11 ; tri à planifier sous BB-02.
+7. ~~**SCA**~~ : les 62 alertes Dependabot venaient toutes de `Pipfile.lock` (Pillow 12.1.1, `sh` 1.14.3 figé par le méta-paquet `gitlint`). Corrigé en passe 3 (Pillow 13.0.0, `gitlint-core` + `sh` 2.4.0) ; fermeture à constater après fusion.
 8. ~~**Fusion de #288**~~ : fusionnée (`9765767`). Fusion de la PR de passe 2 : à faire par le propriétaire, après CI verte.

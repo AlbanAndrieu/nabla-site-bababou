@@ -61,7 +61,7 @@ def make_transparent(
 
     try:
         im = Image.open(path).convert("RGBA")
-        data = im.getdata()
+        data = im.get_flattened_data()
         new_data = []
         for item in data:
             r, g, b, _ = item[:4]
