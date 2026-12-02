@@ -85,6 +85,9 @@
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.73.0"
   },
+  "overrides": {
+    "cross-spawn": "7.1.1"
+  },
   "allowScripts": {
     "@parcel/watcher": false,
     "@swc/core": false,
