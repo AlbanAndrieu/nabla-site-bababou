@@ -206,6 +206,11 @@ if [[ "${QUALITY_ALLOW_LARGE_DELETION:-0}" != "1" && "${BASE_REF}" != "HEAD" ]];
         git cat-file -e "${BASE_REF}:${file}" 2>/dev/null || continue
         base_lines="$(git show "${BASE_REF}:${file}" | wc -l | tr -d ' ')"
         if ((base_lines >= 200)); then
+            # A pure Git move preserves the exact original blob; it is not a
+            # destructive deletion. Renames with edits still require review.
+            if is_exact_committed_file_move "${file}" "${BASE_REF}"; then
+                continue
+            fi
             printf '❌ QG_LARGE_DELETION: %s was deleted (%d lines); set QUALITY_ALLOW_LARGE_DELETION=1 only after explicit review\n' \
                 "${file}" "${base_lines}" >&2
             large_deletion_failed=1

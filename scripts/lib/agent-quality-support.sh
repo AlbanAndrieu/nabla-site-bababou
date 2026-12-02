@@ -180,6 +180,30 @@ collect_deleted_files() {
     rm -f "${scope_file}"
 }
 
+# Only exempt exact, committed relocations from the large-deletion guard.
+# In particular, untracked files, pre-existing destinations and content-edited
+# renames cannot make the lost source content appear to be preserved.
+is_exact_committed_file_move() {
+    local source_path="$1" base_ref="$2"
+    local source_blob candidate destination_blob
+
+    source_blob="$(git rev-parse --verify "${base_ref}:${source_path}" 2>/dev/null)" || return 1
+    for candidate in "${CHANGED_FILES[@]}"; do
+        [[ "${candidate}" != "${source_path}" && -f "${candidate}" ]] || continue
+        # The destination must be newly introduced relative to the baseline.
+        if git cat-file -e "${base_ref}:${candidate}" 2>/dev/null; then
+            continue
+        fi
+        destination_blob="$(git rev-parse --verify "HEAD:${candidate}" 2>/dev/null)" || continue
+        if [[ "${source_blob}" == "${destination_blob}" ]]; then
+            printf '✅ QG_EXACT_MOVE: %s -> %s (Git blobs identical)\n' \
+                "${source_path}" "${candidate}"
+            return 0
+        fi
+    done
+    return 1
+}
+
 workspace_fingerprint() {
     local file scope_file payload_file fingerprint
     scope_file="$(mktemp)" || return 1
