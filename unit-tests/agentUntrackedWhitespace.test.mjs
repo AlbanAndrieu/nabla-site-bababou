@@ -67,6 +67,7 @@ test("untracked Git inventory failure fails closed", (t) => {
 
 test("the quality preflight has no unsafe newline-delimited inventory", () => {
   assert.match(functionSource, /git ls-files --others --exclude-standard -z/);
-  assert.match(functionSource, /while IFS= read -r -d '' file/);
+  assert.match(functionSource, /mapfile -d '' -t untracked_files/);
+  assert.match(functionSource, /for file in "\\$\\{untracked_files\\\\[@\\\\]\\}"/);
   assert.doesNotMatch(functionSource, /done < <\(git ls-files/);
 });
