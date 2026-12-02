@@ -574,6 +574,14 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           if (( critical > 0 )); then
+            # Emit only safe package names, never the npm advisory payload or
+            # dependency source paths; this makes new CI-only CVEs actionable.
+            jq -r '.vulnerabilities | to_entries[] |
+              select(.value.severity == "critical") |
+              .key | select(test("^(@[A-Za-z0-9._-]+/)?[A-Za-z0-9._-]+$"))' "$report" |
+              while IFS= read -r affected_package; do
+                echo "::error title=npm CRITICAL dependency::Affected package: ${affected_package}"
+              done
             echo "::error::npm SCA detected ${critical} CRITICAL issues (including dev tools)."
             exit 1
           fi
