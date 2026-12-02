@@ -6,7 +6,7 @@ import { URL } from "node:url";
 const load = (path) =>
   readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const deep = load(".github/workflows/security-deep.yml");
-const production = load(".github/workflows/production-dast.yml");
+const production = load(".github/workflows/master-dast.yml");
 const preview = load(".github/workflows/zap-preview.yml");
 const reviewedExclusions = load(".nuclei/ignore-templates.txt");
 
@@ -30,6 +30,21 @@ test("Nuclei keeps bounded traffic while allowing a complete weekly scan and saf
   assert.match(section, /NUCLEI_TEMPLATES_LOADED/);
   assert.match(section, /NUCLEI_SCAN_ELAPSED_SECONDS/);
   assert.doesNotMatch(section, /continue-on-error:\s*true/);
+});
+
+test("Nuclei scopes CVE templates to the served stack so 2 req/s fits the 55 min bound", () => {
+  // ~8.6k requests for every CVE template exceeded the 6.6k-request budget.
+  assert.match(deep, /-tags cve,misconfig,exposure/);
+  assert.match(deep, /-tc "\$NUCLEI_TEMPLATE_CONDITION"/);
+  const condition =
+    deep.match(/NUCLEI_TEMPLATE_CONDITION="([^"]+)"/)?.[1] ?? "";
+  assert.match(
+    condition,
+    /^contains\(tags,'misconfig'\) \|\| contains\(tags,'exposure'\) \|\| \(contains\(tags,'cve'\) && \(/,
+  );
+  for (const stack of ["nextjs", "nodejs", "node.js", "vercel", "react"]) {
+    assert.ok(condition.includes(`contains(tags,'${stack}')`), stack);
+  }
 });
 
 test("Nuclei bootstrap fails when updater creates an empty template directory", () => {
@@ -85,7 +100,10 @@ test("ZAP Production derives HTML solely from minimized SARIF and retains the pr
 
 test("Production triages CSP subalert variants without uploading raw HTTP evidence", () => {
   assert.match(production, /scripts\/security\/zap-rule-triage\.mjs/);
-  assert.match(production, /node scripts\/security\/zap-rule-triage\.mjs "\$ZAP_SCAN_DIR\/report_json\.json" >> "\$GITHUB_STEP_SUMMARY"/);
+  assert.match(
+    production,
+    /node scripts\/security\/zap-rule-triage\.mjs "\$ZAP_SCAN_DIR\/report_json\.json" >> "\$GITHUB_STEP_SUMMARY"/,
+  );
   assert.doesNotMatch(production, /path:.*zap-production-rule-triage/);
   assert.match(production, /scripts\/security\/render-zap-safe-report\.mjs/);
 });

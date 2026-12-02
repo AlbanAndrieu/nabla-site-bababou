@@ -364,6 +364,11 @@
 				var frag = href.slice(1);
 				if (/^top$/i.test(frag)) {
 					e.preventDefault();
+					// Native #top links must update browser history even when the
+					// widget intercepts the click for smooth scrolling.
+					if (window.location.hash !== "#top") {
+						window.history.pushState(null, "", "#top");
+					}
 					scrollToTopOfPage();
 					return;
 				}
@@ -690,6 +695,9 @@
 
 		link.addEventListener('click', (e) => {
 			e.preventDefault();
+			if (window.location.hash !== "#top") {
+				window.history.pushState(null, "", "#top");
+			}
 			scrollToTopOfPage();
 		});
 

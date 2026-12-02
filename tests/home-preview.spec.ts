@@ -15,7 +15,9 @@ test("both public review surfaces remain non-indexable and private", async ({ re
       const r=await request.get(path);
       expect(r.status(),path).toBe(200);
       expect(r.headers()["x-robots-tag"]??"",path).toMatch(/noindex.*nofollow.*nosnippet/i);
-      expect(r.headers()["cache-control"]??"",path).toMatch(/private.*no-store/i);
+      // Local `next dev` forces "no-store"; built servers must also send "private".
+      const devServer = !process.env.CI && !process.env.BASE_URL?.trim();
+      expect(r.headers()["cache-control"]??"",path).toMatch(devServer ? /no-store/i : /private.*no-store/i);
     }
   }
 });
@@ -96,7 +98,12 @@ test("six child illustrations and seven parent illustrations load from local ass
     const images=page.locator(container+" img");
     await expect(images).toHaveCount(count);
     for(const img of await images.all()){
-      await expect(img).toHaveAttribute("src",/^(?:http:\/\/127\.0\.0\.1:\d+)?\/assets\/[a-z0-9._-]+\.(?:svg|png|jpe?g|webp|avif)$/i);
+      const source = await img.getAttribute("src");
+      expect(source).toBeTruthy();
+      const resolved = new URL(source!, page.url());
+      expect(resolved.origin).toBe(new URL(page.url()).origin);
+      expect(resolved.pathname).toMatch(/^\/assets\/[a-z0-9._-]+\.(?:svg|png|jpe?g|webp|avif)$/i);
+      expect(resolved.search).toBe("");
       await img.scrollIntoViewIfNeeded();
       await expect.poll(()=>img.evaluate(node=>node instanceof HTMLImageElement && node.complete && node.naturalWidth>0)).toBe(true);
     }

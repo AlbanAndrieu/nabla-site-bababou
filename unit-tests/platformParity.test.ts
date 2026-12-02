@@ -17,7 +17,7 @@ test("shared platform hardening stays aligned with nabla-site-alban", async () =
 
   assert.match(
     dockerfile,
-    /FROM nginxinc\/nginx-unprivileged:1\.30\.4-alpine-slim@sha256:3a4485bf084957d56674ee22db07d77d5a281418815c5852827419d6d629d440/,
+    /FROM ghcr\.io\/nginx\/nginx-unprivileged:1\.30\.7-alpine3\.24-slim@sha256:8432c57ac86f178741af2b89948bd9087cb9df1c415bc1ab4d23735c4f0e3e61/,
   );
   assert.match(nextConfig, /poweredByHeader:\s*false/);
   assert.match(nextConfig, /X-Content-Type-Options/);

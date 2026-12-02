@@ -19,7 +19,7 @@ test.describe("Historical articles — React review only", () => {
         await expect(page.getByTestId("article-review-sections").locator(":scope > section")).toHaveCount(4);
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
         await expect(page.locator('a[href="/' + slug + '.html"]')).toBeVisible();
-        await expect(page.locator('a[href^="https://www.hcch.net/"]')).toBeVisible();
+        await expect(page.locator('a[href^="https://www.hcch.net/"]').first()).toBeVisible();
         await expect(page.locator('main a[href$=".pdf"], main a[href$=".docx"]')).toHaveCount(0);
         await expect(page.locator('main iframe')).toHaveCount(0);
         if (slug === "for-fathers") {

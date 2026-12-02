@@ -87,6 +87,18 @@ RSS discovery labels outside the dedicated XML artifact must remain generic and 
 
 Any extension of this exception to another publication surface requires new explicit user approval.
 
+## Owner-approved React homepage copy exception
+
+On 29 November 2026 the user explicitly approved the child's given name on the React homepage copy that replaces `public/index.html` after the cutover (BB-03/BB-04).
+
+This exception is limited to:
+
+- the exact accented given-name display `Éléonore`;
+- the explicit source list `APPROVED_PREVIEW_GIVEN_NAME_SURFACES` (`app/[locale]/home-preview/page.tsx`, `lib/homeAudienceCopy.mjs` and five reviewed `components/home/` sections), never a whole directory;
+- their generated output under `.next/server/app/[locale]/home-preview*` and `.next/server/app/[locale]/abduction*`, and server chunks whose source map attributes every child-identity occurrence to those sources.
+
+Both review routes stay `noindex`. The exception does **not** authorize spelling variants, middle/family names, the complete legal identity, private address/phone data or copying the name into other routes, message catalogs, metadata outside these pages, documents or feeds. The privacy gate (`scripts/privacy-react-home.ts`, called by `scripts/privacy-gate.ts`) enforces this scope and `unit-tests/privacy-gate.test.ts` locks it.
+
 ## Legacy static 404 rendering exception
 
 `public/404.html`, the public `/404` presentation, and the `app/global-not-found.tsx` integration that loads the static 404 body are an **intentional rendering exception to the Next.js migration**.
@@ -207,6 +219,7 @@ Existing explicitly approved exceptions remain valid only within their stated sc
 - owner-controlled homepage/index disclosures;
 - principal Contact/Email recognition surfaces for the father's public identity/contact details;
 - dedicated RSS contact exception for the child's approved recognition wording;
+- React homepage copy exception for the exact given name on `/home-preview` and `/abduction`;
 - official identifier `14CV32249` on its currently approved homepage scope;
 - `public/assets/passport-fr-bababou-4.png` on its currently approved homepage scope.
 

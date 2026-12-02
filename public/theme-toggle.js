@@ -193,6 +193,11 @@
 			const anchor = event.target?.closest?.('a[href="#top"]');
 			if (!anchor) return;
 			event.preventDefault();
+			// Keep the fragment identifier and browser history in sync with this
+			// smooth-scrolling legacy anchor, including when using the keyboard.
+			if (window.location.hash !== "#top") {
+				window.history.pushState(null, "", "#top");
+			}
 			scrollToTopOfPage();
 		});
 	}

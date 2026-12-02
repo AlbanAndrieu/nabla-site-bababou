@@ -7,6 +7,15 @@ import {
   type IdentityFingerprintSet,
   PROTECTED_CHILD_IDENTITY_FINGERPRINTS,
 } from "./privacy-identities.ts";
+import {
+  isApprovedPreviewGivenNameMatch,
+  isApprovedReactHomeChildIdentityMatch,
+  isApprovedReactHomeChunkMap,
+  isMatchWithinLiteral,
+  normalizeGeneratedPath,
+} from "./privacy-react-home.ts";
+
+export { isApprovedReactHomeChunkMap };
 
 export type PrivacyCategory =
   | "protected-child-identity"
@@ -56,20 +65,6 @@ const APPROVED_INDEX_CHILD_RECOGNITION_LITERAL =
   "<strong>Your real name is Éléonore</strong> (some people call you by other names, but Éléonore";
 const APPROVED_RSS_CHILD_DISPLAY_NAME = "Éléonore";
 const APPROVED_RSS_CHILD_IDENTITY_SURFACE = "public/eleonore-feed.xml";
-// Already-public *given name only* in the reviewed React home-preview
-// migration sources. Never allow surname, second given name, spelling variants,
-// full identity or unrelated files; this is not homepage cutover approval.
-// Keep this allowlist explicit and exact rather than directory-wide.
-const APPROVED_PREVIEW_GIVEN_NAME_SURFACES = new Set([
-  "app/[locale]/home-preview/page.tsx",
-  "components/home/ChildHomeSections.tsx",
-  "components/home/FrenchHomeSections.tsx",
-  "components/home/LegacyFoundWebsiteSection.tsx",
-  "components/home/LegacyMessageSection.tsx",
-  "components/home/LegacyOpeningSection.tsx",
-  "lib/homeAudienceCopy.mjs",
-]);
-
 const PUBLIC_CONTACT_SURFACES = [
   "app/[locale]/contact/page.tsx",
   "app/[locale]/email/page.tsx",
@@ -145,15 +140,6 @@ function escapeRegex(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function flexibleTextRegex(value: string) {
-  const tokens = value
-    .trim()
-    .split(/[\s,.;:'"()/_-]+/)
-    .filter(Boolean)
-    .map(escapeRegex);
-  return new RegExp(tokens.join("[\\s,.;:'\"()/_-]*"), "gi");
-}
-
 function flexiblePhoneRegex(value: string) {
   const digits = value.replace(/\D/g, "").split("");
   return new RegExp(digits.map(escapeRegex).join("\\D{0,3}"), "g");
@@ -181,7 +167,7 @@ function dedupeFindings(findings: PrivacyFinding[]) {
 }
 
 function isPublicContactSurface(file: string) {
-  const normalized = file.replaceAll("\\", "/");
+  const normalized = normalizeGeneratedPath(file);
   return (
     GENERATED_PUBLIC_CONTACT_SURFACE.test(normalized) ||
     PUBLIC_CONTACT_SURFACES.some(
@@ -191,21 +177,6 @@ function isPublicContactSurface(file: string) {
         normalized.includes(surface),
     )
   );
-}
-
-function isMatchWithinLiteral(
-  text: string,
-  start: number,
-  end: number,
-  literal: string,
-) {
-  let literalStart = text.indexOf(literal);
-  while (literalStart >= 0) {
-    const literalEnd = literalStart + literal.length;
-    if (start >= literalStart && end <= literalEnd) return true;
-    literalStart = text.indexOf(literal, literalStart + literal.length);
-  }
-  return false;
 }
 
 function isApprovedIndexChildIdentityMatch(
@@ -242,28 +213,6 @@ function isApprovedRssChildIdentityMatch(
     start,
     end,
     APPROVED_RSS_CHILD_DISPLAY_NAME,
-  );
-}
-
-function isApprovedPreviewGivenNameMatch(
-  text: string,
-  file: string,
-  start: number,
-  end: number,
-): boolean {
-  const normalizedFile = file.replaceAll("\\", "/");
-  if (!APPROVED_PREVIEW_GIVEN_NAME_SURFACES.has(normalizedFile)) return false;
-  // Exact matched span, NOT a substring: any expanded child identity still
-  // triggers REWRITE even when it contains the publicly approved given name.
-  const detected = text.slice(start, end);
-  return (
-    detected
-      .normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase() ===
-    APPROVED_RSS_CHILD_DISPLAY_NAME.normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase()
   );
 }
 
@@ -354,6 +303,7 @@ export function scanText(
   file: string,
   policy: PrivacyPolicy,
   childIdentityFingerprints: IdentityFingerprintSet = PROTECTED_CHILD_IDENTITY_FINGERPRINTS,
+  approvedGeneratedFiles: ReadonlySet<string> = new Set(),
 ): PrivacyFinding[] {
   const findings: PrivacyFinding[] = [];
   const normalizedFile = file.replaceAll("\\", "/");
@@ -379,6 +329,13 @@ export function scanText(
         normalizedFile,
         match.start,
         match.end,
+      ) ||
+      isApprovedReactHomeChildIdentityMatch(
+        text,
+        normalizedFile,
+        match.start,
+        match.end,
+        approvedGeneratedFiles,
       )
     ) {
       continue;
@@ -537,13 +494,29 @@ export async function runPrivacyGate({
     : SOURCE_SCAN_TARGETS;
   const files = (await Promise.all(targets.map(collectTextFiles))).flat();
   const findings: PrivacyFinding[] = [];
+  const fileSet = new Set(files);
+  const approvedGeneratedFiles = new Set<string>();
+  for (const file of files) {
+    if (!file.startsWith(".next/") || !file.endsWith(".js")) continue;
+    if (!fileSet.has(`${file}.map`)) continue;
+    const mapText = await readFile(path.join(ROOT, `${file}.map`), "utf8");
+    if (isApprovedReactHomeChunkMap(mapText)) approvedGeneratedFiles.add(file);
+  }
 
   for (const file of files) {
     const text = await readFile(path.join(ROOT, file), "utf8");
     if (file.startsWith(".next/") && file.endsWith(".map")) {
       findings.push(...scanSourceMap(text, file, policy));
     } else {
-      findings.push(...scanText(text, file, policy));
+      findings.push(
+        ...scanText(
+          text,
+          file,
+          policy,
+          PROTECTED_CHILD_IDENTITY_FINGERPRINTS,
+          approvedGeneratedFiles,
+        ),
+      );
     }
   }
 

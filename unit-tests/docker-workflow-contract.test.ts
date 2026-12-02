@@ -175,11 +175,22 @@ test("Docker context contains only the reviewed public fallback and pins its bas
   ]);
 
   const pinnedBase =
-    "FROM nginxinc/nginx-unprivileged:1.30.4-alpine-slim@sha256:3a4485bf084957d56674ee22db07d77d5a281418815c5852827419d6d629d440";
+    "FROM ghcr.io/nginx/nginx-unprivileged:1.30.7-alpine3.24-slim@sha256:8432c57ac86f178741af2b89948bd9087cb9df1c415bc1ab4d23735c4f0e3e61";
 
   assert.equal(dockerignore, "**\n!public/\n!public/**\n");
   assert.match(dockerfile, /Static fallback only/);
   assert.ok(dockerfile.includes(pinnedBase));
+  // Prevent a regression to a retired, vulnerable base or to an unfixed
+  // Alpine musl/zlib package level. The live Trivy job remains authoritative.
+  assert.equal(dockerfile.includes("FROM nginxinc/nginx-unprivileged:"), false);
+  assert.match(dockerfile, /apk upgrade --no-cache/);
+  assert.ok(dockerfile.includes("'musl>=1.2.6-r3'"));
+  assert.ok(dockerfile.includes("'zlib>=1.3.2-r1'"));
+  assert.ok(dockerfile.includes("'pcre2>=10.49-r0'"));
+  // December security advisory regression floors (no allowlist/Trivy bypass).
+  assert.ok(dockerfile.includes("'busybox>=1.37.0-r32'"));
+  assert.ok(dockerfile.includes("'libcrypto3>=3.5.10-r0'"));
+  assert.ok(dockerfile.includes("'libssl3>=3.5.10-r0'"));
   assert.doesNotMatch(
     dockerfile,
     /^FROM nginxinc\/nginx-unprivileged:1\.30\.4-alpine-slim\s*$/m,

@@ -4,7 +4,7 @@ import test from "node:test";
 
 const ciUrl = new URL("../.github/workflows/ci.yml", import.meta.url);
 const productionDastUrl = new URL(
-  "../.github/workflows/production-dast.yml",
+  "../.github/workflows/master-dast.yml",
   import.meta.url,
 );
 const zapPreviewUrl = new URL(

@@ -36,8 +36,18 @@ function captureRequests(context: BrowserContext, page: Page): CapturedRequest[]
   return requests;
 }
 
+// Local `next dev` (no CI, no BASE_URL) opens its own same-origin HMR socket.
+const localDevServer = !process.env.CI && !process.env.BASE_URL?.trim();
+
+function isLocalDevHmr({ url, method }: CapturedRequest, applicationUrl: string) {
+  if (!localDevServer || method !== "WEBSOCKET") return false;
+  const target = new URL(url);
+  return target.host === new URL(applicationUrl).host && target.pathname === "/_next/hmr";
+}
+
 function unexpectedRequests(requests: CapturedRequest[], applicationUrl: string) {
   return requests
+    .filter((request) => !isLocalDevHmr(request, applicationUrl))
     .filter(({ url, method }) =>
       isUnexpectedReviewRequest(url, applicationUrl, method),
     )
@@ -79,6 +89,8 @@ test.describe("React homepage review — browser network privacy", () => {
     expect(initial?.status()).toBe(200);
     await expect(page.locator("main#main-content")).toBeVisible();
     await expect(page.locator("#route-header-locale")).toHaveValue("fr");
+    // The select only navigates once hydrated (slower under `next dev`).
+    await page.waitForLoadState("networkidle");
 
     // RouteHeader uses Next router.replace, not a synthetic history change.
     await page.locator("#route-header-locale").selectOption("en");

@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFile, stat } from "node:fs/promises";
+import {
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -305,5 +314,91 @@ test("critical quality and Preview scripts remain executable", async () => {
       0,
       `${scripts[index]} must remain executable`,
     );
+  }
+});
+
+test("destructive-diff gate exempts only exact committed file moves", async () => {
+  const temp = await mkdtemp(join(tmpdir(), "bababou-quality-move-"));
+  const supportPath = fileURLToPath(
+    new URL("../scripts/lib/agent-quality-support.sh", import.meta.url),
+  );
+  function git(...args: string[]) {
+    const result = spawnSync("git", args, { cwd: temp, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  }
+  function check(candidate: string, baseline: string) {
+    return spawnSync(
+      "bash",
+      [
+        "-c",
+        'set -euo pipefail; source "$1"; CHANGED_FILES=("$2"); is_exact_committed_file_move production-dast.yml "$3"',
+        "bash",
+        supportPath,
+        candidate,
+        baseline,
+      ],
+      { cwd: temp, encoding: "utf8" },
+    );
+  }
+  const fixture =
+    "on:\n  workflow_dispatch:\n# verified DAST workflow\n".repeat(150);
+  try {
+    git("init", "-q");
+    await writeFile(join(temp, "production-dast.yml"), fixture);
+    await writeFile(join(temp, "already-present.yml"), fixture);
+    git("add", ".");
+    git(
+      "-c",
+      "user.name=CI Test",
+      "-c",
+      "user.email=ci-test@example.invalid",
+      "commit",
+      "-qm",
+      "initial workflow",
+    );
+    const baseline = git("rev-parse", "HEAD");
+
+    await rename(
+      join(temp, "production-dast.yml"),
+      join(temp, "master-dast.yml"),
+    );
+    git("add", "-A");
+    git(
+      "-c",
+      "user.name=CI Test",
+      "-c",
+      "user.email=ci-test@example.invalid",
+      "commit",
+      "-qm",
+      "rename workflow",
+    );
+
+    const moved = check("master-dast.yml", baseline);
+    assert.equal(moved.status, 0, moved.stderr);
+    assert.match(moved.stdout, /QG_EXACT_MOVE/);
+
+    const existing = check("already-present.yml", baseline);
+    assert.notEqual(existing.status, 0, "pre-existing file is not a move");
+
+    await writeFile(join(temp, "untracked.yml"), fixture);
+    const untracked = check("untracked.yml", baseline);
+    assert.notEqual(untracked.status, 0, "untracked copy is not a move");
+
+    await writeFile(join(temp, "master-dast.yml"), fixture + "# changed\n");
+    git("add", "master-dast.yml");
+    git(
+      "-c",
+      "user.name=CI Test",
+      "-c",
+      "user.email=ci-test@example.invalid",
+      "commit",
+      "-qm",
+      "edit relocated workflow",
+    );
+    const changed = check("master-dast.yml", baseline);
+    assert.notEqual(changed.status, 0, "edited move must remain guarded");
+  } finally {
+    await rm(temp, { recursive: true, force: true });
   }
 });

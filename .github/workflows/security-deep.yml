@@ -230,12 +230,17 @@ jobs:
           # Leave 5 minutes inside the job budget for report minimization,
           # cleanup and reliable INCOMPLETE status (rather than GitHub cancellation).
           # timeout(1) returns 124 on expiry; raw output remains runner-local.
+          # Every CVE template (~8.6k requests) cannot finish at 2 req/s in 55 min
+          # (6.6k max): keep all misconfig/exposure templates, CVEs only for the
+          # stack actually served. Dependency CVEs stay covered by Trivy/Dependabot.
+          NUCLEI_TEMPLATE_CONDITION="contains(tags,'misconfig') || contains(tags,'exposure') || (contains(tags,'cve') && (contains(tags,'nextjs') || contains(tags,'next.js') || contains(tags,'nodejs') || contains(tags,'node.js') || contains(tags,'vercel') || contains(tags,'react')))"
           scan_started_at="$(date +%s)"
           set +e
           timeout --signal=TERM --kill-after=15s 3300s \
             "${RUNNER_TEMP}/nuclei" -u https://www.bababou.com \
             -t "$NUCLEI_TEMPLATE_DIR" \
             -pt http -ni -duc -tags cve,misconfig,exposure \
+            -tc "$NUCLEI_TEMPLATE_CONDITION" \
             -severity medium,high,critical -etags dos,fuzz,bruteforce,intrusive \
             -rl 2 -c 1 -timeout 5 -retries 0 -stats -si 60 \
             -jsonl -o "$scan_dir/nuclei.raw.jsonl" \

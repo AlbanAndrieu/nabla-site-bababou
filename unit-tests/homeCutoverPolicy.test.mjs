@@ -200,7 +200,7 @@ test("editorial approval does not bypass SHA or browser verification", () => {
 
 test("legacy index gets conditional noindex only after SHA-approved homepage release", () => {
   const config = read("next.config.mjs");
-  assert.match(config, /isHomeCutoverEnabled\(\) \? \[\{/);
+  assert.match(config, /\.\.\.\(isHomeCutoverEnabled\(\)\s*\?\s*\[/);
   assert.match(config, /source: "\/index\.html"/);
   assert.match(config, /value: "noindex, follow"/);
   assert.match(config, /env changes require redeploy/);

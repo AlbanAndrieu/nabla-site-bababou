@@ -14,17 +14,25 @@
 
 .hero {
   display: grid;
+  /* A min-content grid track would otherwise grow wider than the viewport
+   * when enlarged 200% root text contains long, non-breaking proper names. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
+}
+
+.hero > * {
+  min-width: 0;
 }
 
 .eyebrow {
   font-size: 1rem;
   font-weight: 700;
-  letter-spacing: .03em;
+  letter-spacing: 0.03em;
 }
 
 .hero h1 {
   max-width: 20ch;
+  overflow-wrap: anywhere;
   font-size: clamp(2rem, 5vw, 3.5rem);
   line-height: 1.2;
   text-wrap: balance;
@@ -40,6 +48,7 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
+  min-width: 0;
   gap: 1rem;
 }
 
@@ -48,13 +57,17 @@
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  border-radius: .5rem;
+  border-radius: 0.5rem;
   text-decoration: underline;
-  text-underline-offset: .2em;
+  text-underline-offset: 0.2em;
 }
 
 .actions a {
-  padding: .75rem 1.25rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  padding: 0.75rem 1.25rem;
   font-weight: 700;
   border: 2px solid currentColor;
 }
@@ -99,13 +112,13 @@
 
 .resources ul {
   display: grid;
-  gap: .5rem;
+  gap: 0.5rem;
   padding-inline-start: 1.5rem;
 }
 
 .note {
   margin-top: 1.5rem;
-  font-size: .95rem;
+  font-size: 0.95rem;
   line-height: 1.6;
 }
 
@@ -118,7 +131,6 @@
     transition: none;
   }
 }
-
 
 /* Native in-page links are translated; approved English excerpts retain lang=en. */
 .sectionNav {
@@ -133,6 +145,10 @@
 .sectionNav a {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   min-height: 2.75rem;
   padding: 0.45rem 0.8rem;
   border: 1px solid var(--ui-border, #d1d5db);

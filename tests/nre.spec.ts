@@ -113,8 +113,7 @@ test.describe("NRE React migration", () => {
         const locale = page.locator("#route-header-locale");
         await expect(theme).toBeVisible();
         await expect(locale).toBeVisible();
-        const positions = await page.evaluate(() => {
-          const group = document.querySelector('[role="group"][aria-label]');
+        const positions = await theme.evaluate((group) => {
           const switcher = document.getElementById("route-header-locale");
           if (!group || !switcher) throw new Error("Theme or locale control missing");
           const themeRect = group.getBoundingClientRect();
@@ -328,7 +327,7 @@ test.describe("NRE React migration", () => {
       await page.goto(path);
       const main=page.locator("main#main-content");
       await expect(main).not.toContainText(/61\s*(?:days|jours|Tage|dagene)/i);
-      await expect(main.locator('nav a[href="#timeline-heading"]')).toBeVisible();
+      await expect(main.locator('nav a[href="#timeline-heading"]').first()).toBeVisible();
       const panel=main.locator('section[aria-labelledby="nre-hours-heading"]');
       await expect(main.locator('header[aria-labelledby="nre-heading"] p')).toHaveCount(0);
       await expect(main.locator('section[aria-labelledby="nre-stats-heading"]')).not.toContainText("Dates à vérifier / avant décision");
@@ -448,11 +447,14 @@ test.describe("Document requests and public evidence overview", () => {
       await page.goto(`${prefix}/evidence-access`);
       const section = page.getByTestId("evidence-public-overview");
       await expect(section).toBeVisible();
-      await expect(section.locator("li")).toHaveCount(4);
-      await expect(section.locator("li").nth(0)).toContainText("4");
-      await expect(section.locator("li").nth(1)).toContainText("4");
-      await expect(section.locator("li").nth(2)).toContainText("0");
-      await expect(section.locator("li").nth(3)).toContainText("1");
+      // Four overall totals plus four independent jurisdiction cards.
+      const summaryCards = section.locator("ul").first().locator(":scope > li");
+      await expect(summaryCards).toHaveCount(4);
+      await expect(summaryCards.nth(0)).toContainText("4");
+      await expect(summaryCards.nth(1)).toContainText("4");
+      await expect(summaryCards.nth(2)).toContainText("0");
+      await expect(summaryCards.nth(3)).toContainText("1");
+      await expect(section.getByTestId("evidence-jurisdiction-overview").locator(":scope > li")).toHaveCount(4);
       await expect(section.locator('a[href="#request-documents"]')).toHaveCount(1);
       await expect(page.locator('a[href*="openrag"], a[href*="r2.cloudflarestorage.com"]')).toHaveCount(0);
     });

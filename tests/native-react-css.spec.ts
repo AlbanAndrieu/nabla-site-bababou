@@ -41,10 +41,9 @@ test("historic HTML archive keeps its own stylesheet for rollback", async ({ req
 
 
 test("native colors remain legible in explicit light and dark modes", async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("site-theme-preference", "light");
-  });
   await page.goto("/en/nre");
+  await page.evaluate(() => localStorage.setItem("site-theme-preference", "light"));
+  await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   const light = await page.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(light).toBe("rgb(255, 255, 255)");
@@ -144,8 +143,9 @@ test("native link cards render an accessible grid without legacy CSS", async ({ 
   await page.goto("/en/link");
   const cards = page.locator("main a[href] > svg[aria-hidden='true']");
   await expect(cards.first()).toBeVisible();
-  const grid = page.locator("main").locator("div").filter({
-    has: page.locator("main a[href] > svg[aria-hidden='true']"),
+  const grid = page.locator("main section > div").filter({
+    has: page.locator("a[href] > svg[aria-hidden='true']"),
   }).first();
   await expect(grid).toBeVisible();
+  await expect(grid).toHaveCSS("display", "grid");
 });
