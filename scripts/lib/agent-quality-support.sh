@@ -3,6 +3,9 @@
 # Shared mechanics for scripts/agent-quality-gate.sh and scripts/agent-publish.sh.
 # This file is sourced; it is intentionally not executable and does not own
 # formatter, linter, privacy, build or publication policy.
+# Callers resolve BASE_REF after sourcing; declare its initial value for
+# standalone ShellCheck while keeping any caller-provided override.
+BASE_REF="${BASE_REF:-}"
 
 print_agent_quality_usage() {
     cat <<'EOF'
@@ -206,6 +209,7 @@ is_exact_committed_file_move() {
 
 workspace_fingerprint() {
     local file scope_file payload_file fingerprint
+    local -a fingerprint_files=()
     scope_file="$(mktemp)" || return 1
     payload_file="$(mktemp)" || {
         rm -f "${scope_file}"
@@ -219,19 +223,26 @@ workspace_fingerprint() {
         echo "❌ QG_WORKSPACE_FINGERPRINT_FAILED: incomplete workspace inventory" >&2
         return 1
     fi
-    while IFS= read -r -d '' file; do
-        [[ -f "${file}" ]] || continue
-        printf 'file:%s\0' "${file}" >>"${payload_file}"
-        if ! sha256sum -- "${file}" >>"${payload_file}"; then
-            rm -f "${scope_file}" "${payload_file}"
-            return 1
-        fi
-    done <"${scope_file}"
-    if ! fingerprint="$(sha256sum -- "${payload_file}" | awk '{print $1}')"; then
+    # Materialize the checked scope first; never delete a file while a loop
+    # still reads it (SC2094). All paths remain NUL-separated.
+    if ! mapfile -d '' -t fingerprint_files <"${scope_file}"; then
         rm -f "${scope_file}" "${payload_file}"
         return 1
     fi
-    rm -f "${scope_file}" "${payload_file}"
+    rm -f "${scope_file}"
+    for file in "${fingerprint_files[@]}"; do
+        [[ -f "${file}" ]] || continue
+        printf 'file:%s\0' "${file}" >>"${payload_file}"
+        if ! sha256sum -- "${file}" >>"${payload_file}"; then
+            rm -f "${payload_file}"
+            return 1
+        fi
+    done
+    if ! fingerprint="$(sha256sum -- "${payload_file}" | awk '{print $1}')"; then
+        rm -f "${payload_file}"
+        return 1
+    fi
+    rm -f "${payload_file}"
     printf '%s\n' "${fingerprint}"
 }
 

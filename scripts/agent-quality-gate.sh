@@ -269,45 +269,43 @@ validate_changed_python_syntax() {
 }
 
 validate_untracked_whitespace() {
-    local file
-    local log
-    local rc
-    local untracked_scope_file
+    local file log rc untracked_scope_file
+    local -a untracked_files=()
 
-    # Git pathnames may contain tabs/newlines. Process substitution hides
-    # enumeration errors, so read a checked NUL-delimited inventory instead.
+    # Snapshot Git's NUL-delimited inventory before iterating. Never remove a
+    # file while the same loop reads it (SC2094); retain fail-closed errors.
     untracked_scope_file="$(mktemp)" || return 1
     if ! git ls-files --others --exclude-standard -z >"${untracked_scope_file}"; then
         rm -f "${untracked_scope_file}"
         echo "❌ QG_UNTRACKED_GIT_FAILED: cannot enumerate untracked files" >&2
         return 1
     fi
+    if ! mapfile -d '' -t untracked_files <"${untracked_scope_file}"; then
+        rm -f "${untracked_scope_file}"
+        echo "❌ QG_UNTRACKED_GIT_FAILED: cannot read untracked files" >&2
+        return 1
+    fi
+    rm -f "${untracked_scope_file}"
 
-    while IFS= read -r -d '' file; do
+    for file in "${untracked_files[@]}"; do
         [[ -f "${file}" ]] || continue
 
-        # Keep this independent from the destructive-diff allowlist: pre-commit's
-        # filesystem whitespace hooks are broader, and git diff safely treats
-        # binary files as ordinary content differences without whitespace errors.
-        log="$(mktemp)" || {
-            rm -f "${untracked_scope_file}"
-            return 1
-        }
+        # Do not limit this check to the destructive-diff allowlist: whitespace
+        # validation applies to every untracked file, including binary paths.
+        log="$(mktemp)" || return 1
         set +e
         git diff --no-index --check /dev/null -- "${file}" >"${log}" 2>&1
         rc=$?
         set -e
 
-        # git diff --no-index returns 1 for an ordinary clean-content diff.
-        # Whitespace errors and command failures return a value greater than 1.
+        # A normal content difference returns 1; whitespace errors return >1.
         if ((rc > 1)); then
             cat "${log}" >&2
-            rm -f "${log}" "${untracked_scope_file}"
+            rm -f "${log}"
             return 1
         fi
         rm -f "${log}"
-    done <"${untracked_scope_file}"
-    rm -f "${untracked_scope_file}"
+    done
 }
 
 run_dependency_free_preflight() {
