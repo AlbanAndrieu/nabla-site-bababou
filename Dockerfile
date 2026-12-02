@@ -9,15 +9,19 @@ LABEL org.opencontainers.image.title="nabla-site-bababou" \
       org.opencontainers.image.vendor="nabla" \
       org.opencontainers.image.description="Static public/ fallback for nabla-site-bababou"
 
-# Refresh the Alpine security patch level as well: Trivy identified musl
-# (<1.2.6-r3) and zlib (<1.3.2-r1) in the previous pinned base.
-# Fail closed when any patched package is unavailable; never bypass Trivy.
+# Security fixes from the daily Trivy SARIF: BusyBox CVE-2026-140044
+# and OpenSSL CVE-2026-107494/CVE-2026-124709 (Dec 2026).
+# Explicit version floors fail closed instead of silently accepting stale
+# cached Alpine repository indexes or weakening Trivy enforcement.
 USER 0
 RUN apk upgrade --no-cache \
     && apk add --no-cache \
       'pcre2>=10.49-r0' \
       'musl>=1.2.6-r3' \
-      'zlib>=1.3.2-r1'
+      'zlib>=1.3.2-r1' \
+      'busybox>=1.37.0-r32' \
+      'libcrypto3>=3.5.10-r0' \
+      'libssl3>=3.5.10-r0'
 
 COPY public/ /usr/share/nginx/html/
 

@@ -65,12 +65,17 @@ test("CORS remains fail-closed on Next config and the public sample API", async 
   const [config, api, notFound] = await Promise.all([
     readFile(configUrl, "utf8"),
     readFile(new URL("../api/hello.js", import.meta.url), "utf8"),
-    readFile(new URL("../app/__legacy-html-not-found__/route.ts", import.meta.url), "utf8"),
+    readFile(
+      new URL("../app/__legacy-html-not-found__/route.ts", import.meta.url),
+      "utf8",
+    ),
   ]);
   // Explicit fixed public-site origin overrides Vercel's wildcard edge header
   // on Preview. Unlike reflection or '*', it never grants an untrusted origin.
   assert.ok(
-    config.includes('key: "Access-Control-Allow-Origin", value: "https://bababou.com"'),
+    config.includes(
+      'key: "Access-Control-Allow-Origin", value: "https://bababou.com"',
+    ),
   );
   assert.ok(!config.includes('key: "Access-Control-Allow-Origin", value: "*"'));
   for (const source of [config, api, notFound]) {

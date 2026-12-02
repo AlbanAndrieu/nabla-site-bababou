@@ -187,6 +187,10 @@ test("Docker context contains only the reviewed public fallback and pins its bas
   assert.ok(dockerfile.includes("'musl>=1.2.6-r3'"));
   assert.ok(dockerfile.includes("'zlib>=1.3.2-r1'"));
   assert.ok(dockerfile.includes("'pcre2>=10.49-r0'"));
+  // December security advisory regression floors (no allowlist/Trivy bypass).
+  assert.ok(dockerfile.includes("'busybox>=1.37.0-r32'"));
+  assert.ok(dockerfile.includes("'libcrypto3>=3.5.10-r0'"));
+  assert.ok(dockerfile.includes("'libssl3>=3.5.10-r0'"));
   assert.doesNotMatch(
     dockerfile,
     /^FROM nginxinc\/nginx-unprivileged:1\.30\.4-alpine-slim\s*$/m,
