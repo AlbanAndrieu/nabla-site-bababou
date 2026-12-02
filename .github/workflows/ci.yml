@@ -47,7 +47,7 @@ on:
       - ".github/workflows/playwright.yml"
       - ".github/workflows/vercel-preview.yml"
       - ".github/workflows/zap-preview.yml"
-      - ".github/workflows/production-dast.yml"
+      - ".github/workflows/master-dast.yml"
       - ".github/workflows/post-merge-quality-follow-up.yml"
       - ".zap/**"
   push:
@@ -97,7 +97,7 @@ on:
       - ".github/workflows/playwright.yml"
       - ".github/workflows/vercel-preview.yml"
       - ".github/workflows/zap-preview.yml"
-      - ".github/workflows/production-dast.yml"
+      - ".github/workflows/master-dast.yml"
       - ".github/workflows/post-merge-quality-follow-up.yml"
       - ".zap/**"
   workflow_dispatch:

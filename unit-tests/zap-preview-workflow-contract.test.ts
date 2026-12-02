@@ -22,7 +22,10 @@ test("ZAP scans only exact Vercel Preview checkpoint deployments", async () => {
   assert.match(workflow, /github\.event\.client_payload\.url/);
   assert.match(workflow, /github\.event\.client_payload\.git\.sha/);
   assert.match(workflow, /github\.rest\.git\.getRef/);
-  assert.match(workflow, /checkpoint\.object\.sha !== process\.env\.DEPLOYED_SHA/);
+  assert.match(
+    workflow,
+    /checkpoint\.object\.sha !== process\.env\.DEPLOYED_SHA/,
+  );
   assert.match(workflow, /\.vercel\.app/);
 
   assert.doesNotMatch(workflow, /www\.bababou\.com/);
@@ -35,7 +38,9 @@ test("ZAP checks out the exact deployed policy before scanning", async () => {
 
   const verify = workflow.indexOf("Verify Preview checkpoint exact SHA");
   const checkout = workflow.indexOf("Checkout exact deployed ZAP policy");
-  const scan = workflow.indexOf("Run OWASP ZAP baseline against Vercel Preview");
+  const scan = workflow.indexOf(
+    "Run OWASP ZAP baseline against Vercel Preview",
+  );
 
   assert.ok(verify >= 0);
   assert.ok(checkout > verify);
@@ -80,8 +85,14 @@ test("ZAP baseline is isolated and never uploads raw scan evidence", async () =>
   assert.match(workflow, /chmod 0770 "\$scan_dir"/);
   assert.match(workflow, /ZAP_RUNTIME_PREFLIGHT_FAILED/);
 
-  assert.match(workflow, /--env ZAP_AUTH_HEADER --env ZAP_AUTH_HEADER_VALUE --env ZAP_AUTH_HEADER_SITE/);
-  assert.match(workflow, /zap-baseline\.py -t "\$PREVIEW_BASE_URL" -c rules\.tsv/);
+  assert.match(
+    workflow,
+    /--env ZAP_AUTH_HEADER --env ZAP_AUTH_HEADER_VALUE --env ZAP_AUTH_HEADER_SITE/,
+  );
+  assert.match(
+    workflow,
+    /zap-baseline\.py -t "\$PREVIEW_BASE_URL" -c rules\.tsv/,
+  );
   assert.match(workflow, /-J report_json\.json -I -T 5 -s/);
   assert.match(workflow, /continue-on-error: true/);
   assert.match(workflow, /ZAP_SCAN_DIR=/);
@@ -90,7 +101,10 @@ test("ZAP baseline is isolated and never uploads raw scan evidence", async () =>
   assert.doesNotMatch(workflow, /Top alert types/);
   assert.match(workflow, /Clean ZAP Preview workspace/);
   assert.match(workflow, /Enforce ZAP Preview policy/);
-  assert.match(workflow, /scanner\/configuration error, not a security finding/);
+  assert.match(
+    workflow,
+    /scanner\/configuration error, not a security finding/,
+  );
   assert.match(workflow, /context 'OWASP ZAP Preview'/);
   assert.match(workflow, /statuses: write/);
   assert.match(workflow, /ZAP Preview access preflight failed/);
@@ -108,7 +122,7 @@ test("ZAP baseline is isolated and never uploads raw scan evidence", async () =>
 
 test("Production ZAP distinguishes scanner failure from policy findings and requires sanitized SARIF", async () => {
   const workflow = await readFile(
-    new URL("../.github/workflows/production-dast.yml", import.meta.url),
+    new URL("../.github/workflows/master-dast.yml", import.meta.url),
     "utf8",
   );
   assert.match(workflow, /PRODUCTION_ZAP_NO_REPORT class=\$category/);
@@ -129,8 +143,11 @@ test("Production ZAP distinguishes scanner failure from policy findings and requ
 });
 
 test("production and Preview ZAP use the pinned image non-root identity without exposing private scan files", async () => {
-  for (const workflowPath of ["production-dast.yml", "zap-preview.yml"]) {
-    const workflow = await readFile(new URL("../.github/workflows/" + workflowPath, import.meta.url), "utf8");
+  for (const workflowPath of ["master-dast.yml", "zap-preview.yml"]) {
+    const workflow = await readFile(
+      new URL("../.github/workflows/" + workflowPath, import.meta.url),
+      "utf8",
+    );
     assert.match(workflow, /ghcr\.io\/zaproxy\/zaproxy:2\.17\.0/);
     assert.match(workflow, /sudo chgrp 1000 "\$scan_dir"/);
     assert.match(workflow, /chmod 0770 "\$scan_dir"/);
@@ -142,12 +159,18 @@ test("production and Preview ZAP use the pinned image non-root identity without 
     assert.doesNotMatch(workflow, /chmod (?:0777|777)/);
     assert.doesNotMatch(workflow, /cat "\$scan_dir\/console\.log"/);
     assert.match(workflow, /-J report_json\.json -I -T 5 -s/);
-    assert.match(workflow, /--env ZAP_AUTH_HEADER --env ZAP_AUTH_HEADER_VALUE --env ZAP_AUTH_HEADER_SITE/);
+    assert.match(
+      workflow,
+      /--env ZAP_AUTH_HEADER --env ZAP_AUTH_HEADER_VALUE --env ZAP_AUTH_HEADER_SITE/,
+    );
   }
 });
 
 test("ZAP has a fail-closed one-request-per-second throttle on approved hosts", async () => {
-  const hook = await readFile(new URL("../scripts/security/zap-rate-limit-hook.py", import.meta.url), "utf8");
+  const hook = await readFile(
+    new URL("../scripts/security/zap-rate-limit-hook.py", import.meta.url),
+    "utf8",
+  );
   assert.match(hook, /def zap_started\(zap, target\):/);
   assert.match(hook, /MAX_RPS = "1"/);
   assert.match(hook, /host != "www\.bababou\.com"/);
@@ -155,8 +178,11 @@ test("ZAP has a fail-closed one-request-per-second throttle on approved hosts", 
   assert.match(hook, /zap\.network\.add_rate_limit_rule/);
   assert.match(hook, /groupby="rule"/);
   assert.match(hook, /ZAP_THROTTLE_NOT_ENABLED/);
-  for (const name of ["production-dast.yml", "zap-preview.yml"]) {
-    const workflow = await readFile(new URL("../.github/workflows/" + name, import.meta.url), "utf8");
+  for (const name of ["master-dast.yml", "zap-preview.yml"]) {
+    const workflow = await readFile(
+      new URL("../.github/workflows/" + name, import.meta.url),
+      "utf8",
+    );
     assert.match(workflow, /scripts\/security\/zap-rate-limit-hook\.py/);
     assert.match(workflow, /--hook=\/zap\/wrk\/rate-limit-hook\.py/);
     assert.match(workflow, /-m 2/);

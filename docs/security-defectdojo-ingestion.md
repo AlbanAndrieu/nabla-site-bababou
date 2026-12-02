@@ -10,7 +10,7 @@ Le serveur `https://defectdojo.int.albandrieu.com` demeure **interne**. Aucun no
 | --- | --- | --- |
 | `security-deep.yml` — `trivy-master-<run_id>` | `trivy-master.json` : seules vulnérabilités HIGH/CRITICAL du `package-lock.json`, pas de licences, chemins locaux, contexte ou SBOM | Oui, si `--ingest` explicitement approuvé |
 | `security-deep.yml` — `nuclei-master-<run_id>` | SARIF dépouillé : ID, titre de template et gravité, sans URL, requête, réponse ou cookies | Seulement `DEFECTDOJO_ALLOW_NUCLEI=yes` |
-| `production-dast.yml` — `zap-production-report` | Transformation du JSON ZAP en SARIF à catégories MEDIUM/HIGH **sans `instances`, URL, attaques ni requêtes HTTP** | Seulement `DEFECTDOJO_ALLOW_ZAP=yes` |
+| `master-dast.yml` — `zap-production-report` | Transformation du JSON ZAP en SARIF à catégories MEDIUM/HIGH **sans `instances`, URL, attaques ni requêtes HTTP** | Seulement `DEFECTDOJO_ALLOW_ZAP=yes` |
 
 **Toujours refusés** : les artefacts de PR, BetterLeaks et ses éventuelles valeurs de secrets, rapports CodeQL contenant du code, Semgrep détaillé, SBOM complet, licence brute, Nuclei JSONL, corps HTTP ZAP, données privées et journaux homelab. **Ne pas donner de jeton Actions au service web DefectDojo** : il appartient uniquement au collecteur non privilégié.
 
@@ -36,7 +36,7 @@ Le collecteur canonique cible est **`nabla-compose` PR #263**, avec GitHub App �
 | --- | --- | --- | --- | --- |
 | `security-deep.yml`, master réussi | `trivy-master-<run_id>` | `trivy-master.json` | `Trivy Scan` après projection stricte du lockfile | Seules vulnérabilités HIGH/CRITICAL, aucun SBOM/licence |
 | `security-deep.yml`, master réussi | `nuclei-master-<run_id>` | `nuclei-master.sarif` | `SARIF` / outil `Nuclei` | Identifiant de règle et sévérité seulement, revalidation LAN |
-| `production-dast.yml`, master réussi | `zap-production-safe-<run_id>` | `zap-production-safe.sarif` | `SARIF` / outil `ZAP` | Rapport sans URL, réponse HTTP, cookie ni titre libre ; filtre MEDIUM/HIGH |
+| `master-dast.yml`, master réussi | `zap-production-safe-<run_id>` | `zap-production-safe.sarif` | `SARIF` / outil `ZAP` | Rapport sans URL, réponse HTTP, cookie ni titre libre ; filtre MEDIUM/HIGH |
 
 **Important** : le collecteur `nabla-compose` existant est encore configuré uniquement pour `nabla-site-alban` et refuse globalement `SARIF`. Il faut ajouter une allowlist Bababou distincte (deux outils SARIF approuvés seulement), une identité GitHub App autorisée explicitement à lire le dépôt **privé** Bababou et un Engagement DefectDojo isolé. Ne jamais désactiver `defaultDeny`, importer le SARIF générique depuis d'autres producteurs, ni rediriger le jeton GitHub vers DefectDojo.
 
@@ -48,4 +48,4 @@ Le ZAP original `zap-production-report` reste un artefact de diagnostic privé c
 
 Le job `nuclei-public` reste **dans `security-deep.yml`** et publie l'artefact déjà attendu `nuclei-master-<run_id>`, uniquement en **SARIF expurgé**. Contrairement aux anciennes descriptions, le titre libre d'une règle n'est plus exporté : **ID et sévérité seulement**. MEDIUM est conservé pour le suivi Bababou ; tout URL, nom, chemin, cookie et corps de réponse Nuclei reste éphémère. L'absence de templates YAML, l'échec du scanner et une mitigation WAF produisent `INCOMPLETE` et non une preuve « zéro finding ».
 
-`production-dast.yml` enrichit désormais le même artefact `zap-production-safe-<run_id>` d'une vue HTML et d'un résumé Markdown calculés à partir du **SARIF déjà minimisé**, sans nouvelle sonde, sans rapport brut ni modification du type de scan de DefectDojo. Les chemins d'ingestion SARIF et l'allowlist des noms d'artefacts restent inchangés. **Exécution et import DefectDojo réels NOT_RUN** ; le collecteur et ses droits restent uniquement dans `nabla-compose`.
+`master-dast.yml` enrichit désormais le même artefact `zap-production-safe-<run_id>` d'une vue HTML et d'un résumé Markdown calculés à partir du **SARIF déjà minimisé**, sans nouvelle sonde, sans rapport brut ni modification du type de scan de DefectDojo. Les chemins d'ingestion SARIF et l'allowlist des noms d'artefacts restent inchangés. **Exécution et import DefectDojo réels NOT_RUN** ; le collecteur et ses droits restent uniquement dans `nabla-compose`.
