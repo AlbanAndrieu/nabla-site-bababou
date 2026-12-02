@@ -78,6 +78,9 @@ const candidateCsp = [
 const securityHeaders = [
   { key: "Content-Security-Policy", value: baselineCsp },
   { key: "Content-Security-Policy-Report-Only", value: candidateCsp },
+  // Vercel Preview HTML may otherwise expose wildcard CORS from the edge.
+  // Never reflect Origin and never grant credentialed cross-origin access.
+  { key: "Access-Control-Allow-Origin", value: "https://bababou.com" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

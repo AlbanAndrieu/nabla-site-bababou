@@ -63,7 +63,22 @@ test.describe("Accessible responsive reflow", () => {
 
       expect(metrics.rootFontSize, `${path} must enlarge the baseline text by 200%`)
         .toBeGreaterThanOrEqual(baselineFontSize * 1.99);
-      expect(metrics.hasHorizontalScroll, `${path} should reflow without horizontal scrolling at 200% text`).toBe(false);
+      if (metrics.hasHorizontalScroll) {
+        const offenders = await page.evaluate(() =>
+          [...document.body.querySelectorAll("*")]
+            .filter((element) => {
+              const bounds = element.getBoundingClientRect();
+              return bounds.right > document.documentElement.clientWidth + 1;
+            })
+            .slice(0, 8)
+            .map((element) => ({
+              tag: element.tagName.toLowerCase(),
+              id: element.id,
+              className: typeof element.className === "string" ? element.className.slice(0, 90) : "",
+            })),
+        );
+        expect(metrics.hasHorizontalScroll, `${path} overflows at 200% text: ${JSON.stringify(offenders)}`).toBe(false);
+      }
       expect(metrics.scrollBehavior).toBe("auto");
       expect(metrics.transitionDurationMs).toBeLessThanOrEqual(0.02);
       expect(metrics.animationDurationMs).toBeLessThanOrEqual(0.02);

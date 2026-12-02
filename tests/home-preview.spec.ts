@@ -98,7 +98,12 @@ test("six child illustrations and seven parent illustrations load from local ass
     const images=page.locator(container+" img");
     await expect(images).toHaveCount(count);
     for(const img of await images.all()){
-      await expect(img).toHaveAttribute("src",/^(?:http:\/\/127\.0\.0\.1:\d+)?\/assets\/[a-z0-9._-]+\.(?:svg|png|jpe?g|webp|avif)$/i);
+      const source = await img.getAttribute("src");
+      expect(source).toBeTruthy();
+      const resolved = new URL(source!, page.url());
+      expect(resolved.origin).toBe(new URL(page.url()).origin);
+      expect(resolved.pathname).toMatch(/^\/assets\/[a-z0-9._-]+\.(?:svg|png|jpe?g|webp|avif)$/i);
+      expect(resolved.search).toBe("");
       await img.scrollIntoViewIfNeeded();
       await expect.poll(()=>img.evaluate(node=>node instanceof HTMLImageElement && node.complete && node.naturalWidth>0)).toBe(true);
     }
