@@ -1,46 +1,45 @@
 # Roadmap d’ingénierie — Site Bababou
 
-**Réconciliation technique du 29 novembre 2026.** Ce document complète [l'unique roadmap priorisée](roadmap.md) avec les **preuves et commandes de clôture** ; il n'introduit aucun deuxième backlog. L'historique détaillé demeure disponible dans [la version Git précédente](https://github.com/AlbanAndrieu/nabla-site-bababou/blob/1f905da881f585d69d633e6c6562b01791db4926/docs/engineering-roadmap.md) et les runbooks spécialisés.
+**Mise à jour le 2 décembre 2026 — référence `master@38df8902`.** Ce document complète l’unique [roadmap des priorités](roadmap.md) : **méthodes, critères de sortie et commandes**, sans répliquer une liste de tâches par passe. Les détails d’exécution historiques sont conservés dans [l’archive](archive/roadmap-loop-through-2026-12-02.md).
 
-## Contrat commun
+## Définition de terminé
 
-1. **L0 — Source** : branche isolée, `master` frais, revue du diff, conservation des textes approuvés et des frontières public/privé.
-2. **L1 — Contrats** : `just toolchain-check`, `just docs-audit`, `just offline-l1`, `just offline-contracts` et tests ciblés de la fonctionnalité.
-3. **L2 — Qualité complète** : `just p0`, `just quality`, `just publish` ; aucun `QG_AUTOFIX_REQUIRED`, code scanning et SCA sans exclusion opportuniste. En cas de correctif pré-commit, appliquer puis commiter le diff réel.
-4. **L3 — Déploiement** : CI GitHub au **HEAD exact**, Preview Vercel sur SHA vérifié, Playwright/axe et tests réseau, puis smoke Production. `SKIPPED` et `READY` ne valent pas PASS.
-5. **Clôture** : PR fusionnée et nouveau run `master` validé ; autorisation distincte pour tout retrait de documents, bascule de l'accueil, changement WAF/forfait ou exposition d'une donnée personnelle.
+1. **L0 — Source** : branche isolée, diff limité, synchronisation `master`, inventaire des consommateurs, aucune modification des pièces publiques ou originales sans autorisation.
+2. **L1 — Contrats locaux** : `just toolchain-check`, `just docs-audit`, `just offline-l1`, `just offline-contracts`, tests ciblés ; conserver les patches autoformatés dans le commit.
+3. **L2 — Qualité** : `just p0`, `just quality` et `just publish` en environnement disponible ; BetterLeaks, npm audit, Semgrep, Trivy, CodeQL et confidentialité jamais neutralisés pour « passer ».
+4. **L3 — CI/déploiement** : CI GitHub sur SHA exact, Preview Vercel liée au SHA, Playwright/axe et OWASP ZAP avec statuts réellement `success`, puis smoke et DAST Production sur le nouveau `master`.
+5. **Décision** : `MERGED`, `READY`, `SKIPPED` et `IN_PROGRESS` ne sont pas des preuves de couverture ; une redirection, une nouvelle donnée publique, un changement WAF ou une bascule d’accueil nécessitent un GO séparé.
 
-## Gates minimales par identifiant (même ordre que la roadmap générale)
+## Gates minimales par BB-xx (ordre identique à la roadmap)
 
-| ID | Preuve obligatoire de clôture |
+| ID | Critère de réception technique |
 | --- | --- |
-| BB-02 | CI/quality au SHA exact, Trivy/Semgrep/CodeQL, ZAP et Nuclei sans couverture incomplète ; WAF prouvé |
-| BB-03 | Parcours six cartes et footer sur Preview, quatre locales, Playwright/axe |
-| BB-04 | BB-01/02/03/08/09 validés, SEO, GO utilisateur, rollback testé |
-| BB-05 | Parité React/ARF, clavier/liens, pas de redirection sans GO |
-| BB-08 | CPU/mémoire/invocations réels, coûts et seuils audités |
-| BB-09 | WCAG 2.2 AA, responsive, quatre locales et impression |
-| BB-01 | Pièces publiques classifiées et décisions de publication approuvées |
-| BB-06 | Registre NRE réconcilié avec preuves et traductions |
-| BB-07 | Accès privé MFA/ACL/JWT, refus et révocation testés |
-| BB-10 | Parité des extractions, CSS et empreinte de code, qualité verte |
-| BB-11 | Transcription des 13 messages, impression/footer, GO de redirection |
+| BB-02 | Quality `master` et SAST/SCA/Trivy verts, ZAP Production avec triage explicite, Nuclei complet, WAF mesuré ou blocage forfait documenté ; scanner non contourné. |
+| BB-03 | Recette exacte des cartes, composants, pied de page, liens, quatre langues et images ; Playwright/axe sur Preview SHA. |
+| BB-04 | BB-01/02/03/08/09, revue SEO, rollback vérifié et GO explicite avant modification de `/`. |
+| BB-05 | Parité ARF/contacts, navigation clavier et links ; URL historiques préservées jusqu’au GO de redirection. |
+| BB-08 | Export Vercel Usage 30 jours, unités et fenêtre vérifiées, Active CPU/mémoire/invocations, seuils et alertes définis. |
+| BB-09 | WCAG 2.2 AA, 320 px/200 %, axe, trois moteurs, quatre locales, impression, SEO/canonical/hreflang. |
+| BB-01 | Inventaire des pièces et classification approuvée pièce par pièce ; aucune purge ou suppression implicite. |
+| BB-06 | Ledger NRE, exceptions documentées, sources et i18n concordants, estimations explicitement distinguées des faits. |
+| BB-07 | Cloudflare Access/MFA, ACL, contrôle `iss`/`aud`/`exp`, tests refus/révocation et absence de cache public. |
+| BB-10 | Extractions CSS/modules couvertes par tests de parité et baisse mesurée du volume/complexité. |
+| BB-11 | Transcription exacte des 13 messages, ancres, PDF, impression, footer et navigation ; GO avant redirection des HTML. |
 
-## BB-02 — Sécurité et CI (premier chantier)
+## Exécution ciblée — BB-02
 
-| Livrable | Preuve actuelle | Gate encore nécessaire |
+| Sous-système | Référence validée | Condition avant clôture |
 | --- | --- | --- |
-| Stylelint NRE | 20 doublons de sélecteurs sur `master@1f905da`, [CI rouge #46274033438](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274033438) | [PR #291](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/291) : consolidation des 20 règles, patch exact du formateur Biome ; CI complète après merge |
-| Follow-up CI | [#46274139798](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274139798) rejetait `npm 12.2.1` avec une constante obsolète `11.17.0` | #291 remplace le littéral par `scripts/verify-mise-npm.sh` et étend `miseNpmContract.test.ts` |
-| Hygiène Python | Hooks créaient `scripts/quality/__pycache__` et `unit-tests/__pycache__` pendant la gate | #291 ignore `__pycache__/` et `*.py[cod]` dans Git, sans modifier la règle de qualité |
-| OWASP ZAP | [#46274112576](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274112576) : scanner **PASS**, H0 M6 L4 I6 ; MEDIUM `10055×3`, `10098`, `10099`, `90003` | Collecter les sous-règles CSP via `zap-rule-triage.mjs`, reproduire CORS/PHP/SRI dans l'environnement autorisé et rerun au SHA déployé. Ne jamais ignorer ces WARN |
-| Nuclei | [#289](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/289) fusionnée : 60 min job / 55 min scanner, 2 req/s, erreur = INCOMPLETE | Nouveau run hebdomadaire complet après fusion (précédent [#45195552723](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/45195552723) annulé à 15 min). Aucun doublon de scan |
-| Trivy / Semgrep / CodeQL | Jobs `success` [23/11 #45195552723](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/45195552723) | Conserver SCA/CodeQL/Semgrep sur les nouveaux commits, analyser findings, SBOM CycloneDX |
-| Vercel WAF | **Active, lu le 29/11** : bots `challenge`, `gen/sqli/xss/rce=log`, aucune règle personnalisée | `nabla-compose/terraform/vercel-waf` [#433](https://github.com/AlbanAndrieu/nabla-compose/pull/433) est le propriétaire unique. Inventaire + import de l'état Garage, plan revu, éligibilité et coût, GO puis apply surveillé/rollback ; aucun changement direct sans ces prérequis |
+| CI / Node 24 / Docker | [#294](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/294) fusionnée ; [Quality #46954105163](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46954105163) et [Docker #46954105207](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46954105207) PASS sur `b386aa7e`. Les corrections Stylelint/npm de [#291](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/291) sont fusionnées. | Vérifier ensuite le run `master@38df8902` ; ne pas rouvrir les défauts de 29/11 sans nouvelle preuve. |
+| ZAP Preview | [#46955401748](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46955401748) PASS, exact SHA #294 ; fallback automatique ZAP si `repository_dispatch` manque. | Garder l’obligation d’un vrai statut `OWASP ZAP Preview=success`, le checkout SHA, l’auth Vercel et la suppression des preuves brutes. |
+| ZAP Production | [#46274112576](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274112576) : scan PASS, H0/M6/L4/I6 ; exécution [#46957163033](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46957163033) non terminée à la réconciliation. | Traiter les WARN (CSP 10055, CORS 10098, code disclosure 10099, SRI 90003), distinguer faux positif démontré et finding, relancer ; SARIF **expurgé** uniquement. |
+| Nuclei | 55 min max de scan, 2 req/s, conditions CVE restreintes à la pile servie. | Produire la preuve d’une exécution **complète**, nombre de modèles chargés, statut, couverture et éventuel WAF 429 ; aucun doublon de planning ni contournement. |
+| WAF | Dernier état vérifié du 29/11 : règles en `log`, tentative `deny` refusée `payment_required`. | Dans [nabla-compose](https://github.com/AlbanAndrieu/nabla-compose), inventaire/import, compatibilité forfait, plan Terraform ciblé approuvé, test et rollback ; **aucun apply automatique**. |
 
-**Commandes contractuelles ciblées :**
+Commandes canoniques, dans l’ordre correspondant au périmètre :
 
 ```bash
+just docs-audit
 just nuclei-zap-parity-test
 just zap-report-privacy-test
 just waf-snapshot-test
@@ -49,29 +48,17 @@ just p0
 just quality
 ```
 
-Le ZAP Production reste **passif à 1 requête/seconde** avec SARIF anonymisé et rétention de trois jours ; les rapports HTTP bruts ne doivent jamais être publiés. Le scan ZAP actif est réservé à un Preview autorisé sans pièces privées. Nuclei reste borné (`-rl 2 -c 1 -timeout 5 -retries 0`), sans OAST, sans double calendrier. Voir [runbook ZAP/WAF](security-zap-waf-remediation.md), [ingestion DefectDojo](security-defectdojo-ingestion.md) et [opérations](operations.md).
+Le DAST Production doit rester à trafic borné (hook ZAP 1 req/s), rapport privé minimisé, rétention courte. L’actif ne cible qu’une Preview explicitement autorisée, jamais la Production. Le collecteur DefectDojo inter-dépôts doit être revu après le renommage `production-dast.yml` → `master-dast.yml` ([références ZAP/WAF](security-zap-waf-remediation.md), [ingestion](security-defectdojo-ingestion.md)).
 
-## BB-03 / BB-04 / BB-05 / BB-11 — React et contenu approuvé
+## Autres critères sans duplication des tâches
 
-- **BB-03** : sur Preview exact-SHA, vérifier six cartes, AVIF, petites cartes de contacts, footer, liens, responsive et FR/EN/DE/NO. Exiger Playwright/axe ; le smoke Production du 29/11 ne remplace pas cette recette.
-- **BB-05** : comparer `/people-contacted` React à `/people-contacted.html` (cartes, ARF/D3, navigation clavier et liens). Préserver les données historiques ; redirection seulement après GO spécifique.
-- **BB-11** : contrôler la parité textuelle des **13 messages** approuvés de `/ca/demande-explications-autorites-competentes-fr.html`, les liens PDF, les destinataires, l'impression et les trois liens de footer Contact/Calendly/GitHub. Aucune retranscription modifiant le fond juridique.
-- **BB-04** : laisser la homepage historique publiée. Avant bascule : privacy BB-01, contrôles qualité BB-02, recette BB-03, mesures BB-08 et WCAG/SEO BB-09 ; ensuite appliquer exclusivement [la procédure GO/NO-GO et rollback](homepage-react-cutover.md) avec approbation explicite.
+- **React (BB-03/05/11)** : comparer le contenu de revue avec les anciennes pages accessibles (cartes, contacts ARF, 13 courriels juridiques approuvés), les quatre locales, la version imprimée et les liens ; les citations et correspondances juridiques ne doivent pas être retraduites ou réécrites automatiquement.
+- **Cutover (BB-04)** : vérifier les barrières de confidentialité, FinOps, SEO, WCAG et le [runbook de bascule](homepage-react-cutover.md), puis GO séparé. Jamais de redirection depuis une simple migration de code.
+- **Pièces/NRE/accès (BB-01/06/07)** : revue humaine des pièces, `data/nre-evidence.public.json`, estimations vs preuve attestée, accès Docling/OpenRAG entièrement privé et tests 401/403.
+- **FinOps/a11y/refactoring (BB-08/09/10)** : mesurer CPU sur données Vercel Usage réelles, tester 320 px/200 % et impression sur tous les moteurs, refactoriser CSS/`homeAudienceCopy.mjs`/politiques seulement après tests de parité ; les archives `public/` et `public/wireframe.css` ne sont pas des styles de base pour de nouvelles pages.
 
-## BB-01 / BB-06 / BB-07 — Confidentialité et preuve
+## Propriétaires des procédures
 
-- **BB-01** : dresser un inventaire **en lecture seule** des PDF/Office sous `public/` et de leurs URLs ; classifier par pièce. Toute décision de caviardage, de suppression, de réindexation ou de purge CDN requiert une approbation.
-- **BB-06** : réconcilier `data/nre-evidence.public.json`, [registre NRE](nre-visit-ledger.md), traductions et références `SITE-DOC-*` ; ne jamais convertir une estimation d'heures ou un contact présumé en fait judiciaire établi.
-- **BB-07** : concevoir l'ingestion privée TrueNAS/Docling/OpenRAG, Cloudflare Access MFA, ACL par pièce et contrôle strict des JWT (`iss/aud/exp`) ; tests 401/403, zéro cache public, révocation, puis GO de sécurité distinct.
+[Roadmap générale](roadmap.md) · [Exploitation](operations.md) · [Commandes et scripts](script-ownership.md) · [Vercel Usage](vercel-finops.md) · [NRE](nre-visit-ledger.md) · [Publication](publication-redaction.md) · [Archives](archive/roadmap-loop-through-2026-12-02.md).
 
-## BB-08 / BB-09 / BB-10 — FinOps, accessibilité et dette
-
-- **BB-08** : le 29/11 l'API Billing Vercel renvoie `costs_not_found` et la lecture de métriques Observability n'a pas abouti. **NOT_MEASURED**, pas « zéro coût » : lire les métriques officielles **Active CPU, Peak Memory, Invocations, bandwidth**, documenter la période et définir alertes 50/75/90 %. Ne pas activer la bascule BB-04 sans baseline.
-- **BB-09** : parcourir les quatre locales, Safari/Firefox/Chromium, 320 px/200 % zoom, WCAG 2.2 AA, focus, couleurs, SEO/canonical/hreflang, mode sombre et impression. Garder les anciennes pages accessibles et leurs CSS propres tant que leur migration n'est pas approuvée.
-- **BB-10** : réduire les hotspots `homeAudienceCopy.mjs` / `publicPolicies.ts` avec preuves de parité du texte et du comportement ; la consolidation du CSS NRE est dans #291. Comparer les contrats d'ingénierie à Site Alban sans importer de contenu éditorial. Voir [audit du code](code-hotspots.md).
-
-## Références canoniques
-
-[Roadmap des priorités](roadmap.md) · [Exploitation](operations.md) · [Scripts](script-ownership.md) · [Parité React](homepage-migration-parity.md) · [Confidentialité](publication-redaction.md) · [NRE](nre-visit-ledger.md) · [FinOps](vercel-finops.md) · [Accès documentaire](sitewide-document-access.md).
-
-**Aucun passage automatique à DONE : la preuve doit correspondre au SHA et au périmètre réellement testés.**
+**Pas de validation inventée : les statuts historiques sont horodatés et les contrôles nouveaux doivent être constatés sur le SHA réellement publié.**

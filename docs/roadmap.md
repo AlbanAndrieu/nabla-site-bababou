@@ -1,48 +1,50 @@
 # Roadmap générale — Site Bababou
 
-**État vérifié le 29 novembre 2026 — référence `master@1f905da881f585d69d633e6c6562b01791db4926`.** Cette page est le **seul backlog priorisé**. [La roadmap d’ingénierie](engineering-roadmap.md) définit les contrôles de réception, sans réinventer de priorités. Les détails historiques restent accessibles dans [l'archive](archive/roadmap-through-2026-11-13.md) et [la version Git précédente](https://github.com/AlbanAndrieu/nabla-site-bababou/blob/1f905da881f585d69d633e6c6562b01791db4926/docs/roadmap.md).
+**Réconciliée le 2 décembre 2026 sur `master@38df8902` après fusion des PR #270, #291 et #294.** Ce document est la **seule source des priorités BB-xx**. La [roadmap d’ingénierie](engineering-roadmap.md) décrit les critères d’acceptation, sans backlog concurrent. Les preuves datées et les anciennes passes sont archivées ([avant le 13 novembre](archive/roadmap-through-2026-11-13.md), [passes novembre–décembre](archive/roadmap-loop-through-2026-12-02.md)).
 
-## Principes de validation
+## Convention de statut
 
-- **MERGED** signifie « code sur `master` », pas « valide en production ». **PASS** exige un run réussi au SHA et sur la cible pertinente. **NOT_RUN**, **BLOCKED** et **NO-GO** ne deviennent jamais implicitement PASS.
-- Les documents familiaux, NRE et textes juridiques approuvés ne sont ni réécrits, ni retirés, ni redirigés sans validation de publication explicite.
-- L'accueil `/` reste sur la version historique tant que le protocole de [bascule React et retour arrière](homepage-react-cutover.md) n'a pas reçu de GO distinct.
+- **MERGED** : code présent sur `master` ; ce n’est ni un déploiement prouvé ni un GO de publication. **PASS** : contrôle terminé avec succès sur le SHA et la cible indiqués. **PARTIEL** : périmètre restant à recetter. **NOT_RUN / IN_PROGRESS / BLOCKED / NO-GO** ne constituent pas des réussites.
+- Les sources historiques, archives, NRE et documents juridiques approuvés restent accessibles : ni suppression, ni redirection, ni changement éditorial sans autorisation explicite. L’accueil `/` historique demeure publié ; `/home-preview` est une surface de revue **non indexable**.
+- Les décisions de publication, d’accès privé, de hausse de forfait et de déploiement WAF sont distinctes d’une fusion Git.
 
-## État de la livraison
+## État factuel de la livraison
 
-| Domaine | Résultat attesté | Suite |
+| Lot | Livré et vérifié | Reste ouvert |
 | --- | --- | --- |
-| ZAP Production | [29/11 #46274112576](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274112576) : **PASS H0 M6 L4 I6**. MEDIUM : `10055×3`, `10098×1`, `10099×1`, `90003×1`. | Ventilation locale 02/12 : `10055-4/5/6` = CSP appliquée sans `default-src`/`script-src`/`style-src` ; `10099` = faux positif éditorial ; `90003` = Better Stack + avatar `ContactHero` préchargé ; `10098` = couche CDN ([détail](security-zap-waf-remediation.md)). Remédiation CSP **NOT_RUN** (recette navigateur requise) |
-| Nuclei | [23/11 #45195552723](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/45195552723) : 4 885 modèles chargés puis annulation. Correctif 60 min/scan borné 55 min [#289](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/289) **fusionné**. | 30/11 #46449516294 : **TIMEOUT** à 55 min malgré #289 (≈8 600 requêtes pour 6 600 possibles). Passe 3 : CVE limitées à la pile servie (`-tc`, ≈1 800 requêtes) **CODED / TESTED contrat** ; premier run complet **NOT_RUN** |
-| AppSec / SAST / SCA : Trivy / Semgrep / CodeQL | [23/11 Security Deep #45195552723](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/45195552723) : trois jobs réussis. 62 alertes Dependabot ouvertes, toutes dans `Pipfile.lock` (outillage dev) : Pillow 12.1.1 et `sh` 1.14.3. | **CODED / TESTED local (passe 3)** : Pillow 13.0.0, `gitlint-core` + `sh` 2.4.0 ; fermeture des alertes à constater après fusion |
-| CI master | [29/11 #46274033438](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274033438) : **FAIL**, 20 doublons CSS NRE. Post-merge [#46274139798](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274139798) : version npm 11 obsolète. | Corrections dans [PR #291](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/291), à prouver par CI complète ; aucune quality gate désactivée |
-| Vercel / UX | [29/11 smoke production #46274112562](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274112562) : **PASS** ; job Playwright sur Preview **SKIPPED**. | Recette navigateur exact-SHA, quatre locales, impression, mobile et WCAG 2.2 AA |
-| Vercel WAF | Configuration **active** relue le 29/11 : Firewall activé ; bots `challenge` ; `gen/sqli/xss/rce=log`, aucune règle personnalisée. GO `deny` donné le 29/11 ; apply ciblé Compose H04 refusé : `payment_required` (OWASP Core Ruleset, y compris la règle de débit seule). Production inchangée. | **BLOCKED (forfait)** : passer le projet en Pro + Priority Projects ou Enterprise, puis relancer le plan ciblé `-target=vercel_firewall_config.bababou` ([runbook](runbooks/2026-11-27-roadmap-loop-state.md)) |
-| FinOps | L'API Billing Vercel renvoie `costs_not_found` au 29/11, l'Observability API refuse la requête ; les coûts et CPU ne sont **pas mesurés**. | Mesures officielles Usage : Active CPU, mémoire, invocations, quotas et seuils 50/75/90 % |
+| React et qualité de livraison | [#270](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/270), [#291](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/291) et [#294](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/294) **MERGED**. Dernier HEAD #294 `b386aa7e` : [Quality](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46954105163), [Docker](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46954105207), [Node 24](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46954105121), [Playwright](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46955243328) et [ZAP Preview](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46955401748) **PASS**. | À la lecture du 02/12 : [Quality `master@38df8902`](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46956951299) **IN_PROGRESS** ; clôturer seulement sur résultat final. Recette éditoriale/impression et GO des redirections restent distincts. |
+| ZAP Production | [29/11](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274112576) : scanner **PASS**, mais **H0 M6 L4 I6** (les six MEDIUM ne sont pas corrigées par ce PASS). Le fallback ZAP Preview exact-SHA est fusionné dans #294. | [DAST `master@38df8902`](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46957163033) **IN_PROGRESS** à la lecture ; examiner les nouvelles alertes, CSP `10055`, CORS `10098`, `10099`, SRI `90003`, sans acquittement global ([triage](security-zap-waf-remediation.md)). |
+| Nuclei | Paramétrage 60 min de job, borne 55 min et restriction CVE au périmètre servi intégrés ; contrats présents. | [Scan du 30/11](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46449516294) **TIMEOUT** avant restriction : premier scan hebdomadaire complet **non confirmé**. Vérifier la couverture et le résultat, sans dupliquer la cadence. |
+| SAST / SCA / conteneur | CI #294 réussie ; digest Docker/Trivy et correctifs npm intégrés. Remédiations `Pipfile.lock` reprises dans le code. | Surveiller les nouvelles CVE et la fermeture effective des alertes Dependabot ; maintenir Semgrep/CodeQL/Trivy sans filtrer les résultats. |
+| WAF Vercel | Terraform WAF piloté dans [nabla-compose](https://github.com/AlbanAndrieu/nabla-compose) ; dernier état connu : règles `gen/sqli/xss/rce=log`, bots en `challenge`. | **BLOCKED (forfait / `payment_required` au 29/11)** : pas de preuve de `deny` SQLi/XSS/RCE ni de rate limiting personnalisé en production ; ne pas présenter le mode `log` comme un blocage. Vérifier abonnement et plan Terraform avant tout apply. |
+| FinOps Vercel | Script d’audit et smoke à faible trafic documentés. | **NOT_MEASURED** : pas de relevé fiable à 30 jours de Fluid Active CPU, mémoire, invocations et coûts ; aucune économie à annoncer ([procédure](vercel-finops.md)). |
 
-## Priorités restant ouvertes
+## Backlog unique — ordre déjà validé
 
-**Ordre de traitement approuvé : BB-02 → BB-03 → BB-04 → BB-05 → BB-08 → BB-09**, puis BB-01/06/07/10/11. L'ordre des travaux ne dispense pas de satisfaire les **conditions BB-01/08/09 avant le GO de BB-04**.
+**Ordre de traitement : BB-02 → BB-03 → BB-04 → BB-05 → BB-08 → BB-09, puis BB-01/06/07/10/11.** BB-04 figure à sa place décisionnelle, mais **ne peut pas commencer sa bascule** sans les validations préalables BB-01, BB-02, BB-03, BB-08 et BB-09. Les travaux de ces prérequis peuvent avancer en parallèle.
 
-| ID | Travail | Statut / critère de sortie |
-| --- | --- | --- |
-| **BB-02** | Sécurité, chaîne CI, ZAP/Nuclei, WAF et SCA | **EN COURS** : finaliser #291, CI exacte, six MEDIUM ZAP, premier Nuclei complet, preuves WAF non `log` et rate limiting |
-| **BB-03** | Recette de #270 : six cartes, footer, images, liens et FR/EN/DE/NO | **CODE_MERGED / PREVIEW À RECETTER** : Playwright/axe local **168/168** en dev et en build (30/11, `next dev` réparé, copie de revue validée côté confidentialité) ; reste la Preview exact-SHA |
-| **BB-04** | Bascule de la homepage historique vers React | **NO-GO** : nécessite BB-02/03 et validations minimales BB-01/08/09, budget, SEO, rollback et approbation explicite |
-| **BB-05** | Contacts et personnes contactées sous React | **CODE_MERGED** : parité ARF, clavier, liens et données à vérifier ; redirections non autorisées |
-| **BB-08** | FinOps Vercel et garde-fous de budget | **BLOCKED / NOT_MEASURED** : relevés officiels CPU, mémoire, invocations et alertes de seuil nécessaires |
-| **BB-09** | WCAG 2.2 AA, navigation, quatre langues, SEO, CSS natif/impression | **PARTIEL** : composants migrés ; recette exacte et contrôle des pages historiques restants |
-| **BB-01** | Classification des pièces publiques et sources privées | **APPROBATION REQUISE** : inventaire, risque d'exposition, maintien/caviardage/retrait par pièce |
-| **BB-06** | NRE, dates, exceptions de contacts, heures estimées, preuves | **PARTIEL** : revue probatoire et parité des quatre langues ; aucune durée inventée |
-| **BB-07** | Accès privé Docling/OpenRAG / Cloudflare Access et MFA | **NON ACTIVÉ** : ACL par pièce, contrôle JWT, absence de cache public, révocation, approbation |
-| **BB-10** | Réduction de dette CSS et refactoring des hotspots inter-sites | **EN COURS** : CSS NRE dans #291 ; extractions `homeAudienceCopy.mjs` / `publicPolicies.ts` après tests de parité |
-| **BB-11** | Migration juridique des 13 messages et documents externes | **CODE_MERGED / PARITÉ À RECETTER** : texte, citations, impression et footer Contact/Calendly/GitHub avant GO de redirection |
+| ID | Chantier | État au 02/12 | Prochaine preuve de sortie |
+| --- | --- | --- | --- |
+| **BB-02** | Sécurité CI, ZAP, Nuclei, WAF, SCA | **PARTIEL / WAF BLOCKED** | Quality et DAST `master` terminés ; remédier aux alertes ZAP ; Nuclei complet ; preuves WAF/rate limit ou décision documentée de blocage. |
+| **BB-03** | Recette React accueil : cartes, footer, images, liens, quatre langues | **MERGED / PASS automatique / RECETTE PARTIELLE** | Confronter le Preview publié aux pages approuvées, impressions, textes et liens ; consigner les écarts réels. |
+| **BB-04** | Bascule de `/` vers l’accueil React | **NO-GO** | BB-01/02/03/08/09, SEO/canonical, rollback vérifié et **GO distinct** avant changement de route. |
+| **BB-05** | Contacts et personnes contactées React | **MERGED / GO REDIRECTION ABSENT** | Parité `public/arf.json`, navigation clavier, liens et versions historiques ; décision de redirection explicite. |
+| **BB-08** | FinOps et garde-fous Vercel | **NOT_MEASURED / BLOCKED** | Export officiel sur période datée, budgets et seuils 50/75/90 %, sans inférence depuis un test de build. |
+| **BB-09** | WCAG 2.2 AA, responsive, i18n, SEO et impression | **PARTIEL** | Audit quatre langues, 320 px / 200 % zoom, trois moteurs, axe, focus, impression et pages historiques. |
+| **BB-01** | Classification des pièces publiques et sources privées | **APPROBATION REQUISE** | Inventaire par pièce + décision explicite de maintien/caviardage/retrait, sans traitement automatique. |
+| **BB-06** | NRE et registre probatoire | **PARTIEL** | Cohérence `data/nre-evidence.public.json`, week-ends, exceptions attestées, estimations d’heures et traductions ; aucune durée inventée. |
+| **BB-07** | Accès documentaire privé Docling/OpenRAG | **NON ACTIVÉ** | Cloudflare Access/MFA, ACL par pièce, validation JWT, 401/403, révocation, non-cache public et GO. |
+| **BB-10** | Dette CSS / composants et scripts | **PARTIEL** | Refactoriser les hotspots après parité ; ne pas utiliser `public/wireframe.css` pour les nouvelles pages React. |
+| **BB-11** | Archives des autorités et documents externes | **MERGED / RECETTE PARTIELLE** | Parité stricte des 13 messages, liens documentaires, traduction du chrome, impression et footer ; aucun « Request a copy » si la page publique approuvée est disponible ; GO des redirections. |
 
-## Documentation et propriétaires
+## Décisions et dépendances (sans créer un deuxième backlog)
 
-- [Exécution, contrôles et définition de terminé](engineering-roadmap.md) · [Exploitation](operations.md) · [Scripts canoniques](script-ownership.md)
-- [Correctifs ZAP / Vercel WAF](security-zap-waf-remediation.md) · [Conformité de publication](publication-redaction.md) · [Accès documentaire](sitewide-document-access.md)
-- [Parité de l'accueil React](homepage-migration-parity.md) · [GO/NO-GO](homepage-react-cutover.md) · [NRE](nre-visit-ledger.md)
-- [FinOps Vercel](vercel-finops.md) · [Hotspots et comparaison Site Alban](code-hotspots.md) · [Historique](archive/roadmap-through-2026-11-13.md)
+- **Exécutable dès maintenant :** clôturer les runs `master` en cours ; comparer ZAP Production et Preview ; examiner les résultats Nuclei ; vérifier les routes React et l’impression sur un SHA déployé ; collecter les métriques FinOps officielles.
+- **Dépendance externe :** vérifier l’éligibilité tarifaire Vercel avant le plan ciblé WAF `nabla-compose`; aucune configuration `deny` ni rate limit n’est appliquée sur la seule foi de la roadmap. Contrôler aussi les consommateurs DefectDojo du workflow renommé `master-dast.yml` dans `nabla-compose`.
+- **Décisions réservées :** BB-01 publication documentaire, BB-04 bascule de l’accueil, BB-05/11 redirections, BB-07 ouverture de l’accès privé. Les validations de code ne remplacent pas ces décisions.
 
-**Contrôles avant publication :** `just p0`, `just quality` et tests exact-SHA définis dans la [roadmap d’ingénierie](engineering-roadmap.md).\n\n**Aucun retrait de document, changement de forfait, application Terraform WAF ou bascule de l'accueil n'est autorisé par la simple fermeture d'une PR.**
+## Sources de référence
+
+[Gates techniques](engineering-roadmap.md) · [Exploitation](operations.md) · [Scripts canoniques](script-ownership.md) · [ZAP/WAF](security-zap-waf-remediation.md) · [FinOps](vercel-finops.md) · [Parité React](homepage-migration-parity.md) · [Bascule / rollback](homepage-react-cutover.md) · [NRE](nre-visit-ledger.md) · [Publication sûre](publication-redaction.md) · [Archives](archive/roadmap-loop-through-2026-12-02.md).
+
+**Aucun retrait de document, application Terraform WAF, achat de forfait ou changement de `/` n’est autorisé par cette consolidation.**
