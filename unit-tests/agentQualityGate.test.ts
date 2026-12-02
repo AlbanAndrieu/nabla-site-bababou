@@ -334,7 +334,7 @@ test("destructive-diff gate exempts only exact committed file moves", async () =
       { cwd: temp, encoding: "utf8" },
     );
   }
-  const fixture = "on:\\n  workflow_dispatch:\\n# verified DAST workflow\\n".repeat(150);
+  const fixture = "on:\n  workflow_dispatch:\n# verified DAST workflow\n".repeat(150);
   try {
     git("init", "-q");
     await writeFile(join(temp, "production-dast.yml"), fixture);
@@ -377,7 +377,7 @@ test("destructive-diff gate exempts only exact committed file moves", async () =
     const untracked = check("untracked.yml", baseline);
     assert.notEqual(untracked.status, 0, "untracked copy is not a move");
 
-    await writeFile(join(temp, "master-dast.yml"), fixture + "# changed\\n");
+    await writeFile(join(temp, "master-dast.yml"), fixture + "# changed\n");
     git("add", "master-dast.yml");
     git(
       "-c",
