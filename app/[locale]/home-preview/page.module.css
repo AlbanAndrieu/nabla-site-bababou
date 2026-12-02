@@ -14,7 +14,14 @@
 
 .hero {
   display: grid;
+  /* A min-content grid track would otherwise grow wider than the viewport
+   * when enlarged 200% root text contains long, non-breaking proper names. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
+}
+
+.hero > * {
+  min-width: 0;
 }
 
 .eyebrow {
@@ -25,6 +32,7 @@
 
 .hero h1 {
   max-width: 20ch;
+  overflow-wrap: anywhere;
   font-size: clamp(2rem, 5vw, 3.5rem);
   line-height: 1.2;
   text-wrap: balance;
@@ -40,6 +48,7 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
+  min-width: 0;
   gap: 1rem;
 }
 
@@ -54,6 +63,10 @@
 }
 
 .actions a {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   padding: .75rem 1.25rem;
   font-weight: 700;
   border: 2px solid currentColor;
@@ -133,6 +146,10 @@
 .sectionNav a {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   min-height: 2.75rem;
   padding: 0.45rem 0.8rem;
   border: 1px solid var(--ui-border, #d1d5db);
