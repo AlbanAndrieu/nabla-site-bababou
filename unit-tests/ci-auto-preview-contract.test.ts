@@ -154,10 +154,17 @@ test("CI publishes a short-lived exact-HEAD archive for disconnected agents", as
 
 test("missing ZAP Preview status triggers a bounded exact-SHA scanner fallback", async () => {
   const workflow = await readFile(ciUrl, "utf8");
-  const gate = workflow.split("name: Wait for Vercel, Playwright and ZAP Preview statuses")[1]
-    ?.split("      - name: Publish deferred ZAP workflow-bootstrap status")[0] ?? "";
+  const gate =
+    workflow
+      .split("name: Wait for Vercel, Playwright and ZAP Preview statuses")[1]
+      ?.split(
+        "      - name: Publish deferred ZAP workflow-bootstrap status",
+      )[0] ?? "";
 
-  assert.match(gate, /const zapFallbackDeadline = startedAt \+ 4 \* 60 \* 1000/);
+  assert.match(
+    gate,
+    /const zapFallbackDeadline = startedAt \+ 4 \* 60 \* 1000/,
+  );
   assert.match(gate, /!zapStatus &&\s*!zapFallbackDispatched/);
   assert.match(gate, /process\.env\.ZAP_BOOTSTRAP !== 'true'/);
   assert.match(gate, /vercelStatus\?\.state === 'success'/);
@@ -166,7 +173,10 @@ test("missing ZAP Preview status triggers a bounded exact-SHA scanner fallback",
   assert.match(gate, /parsedPreviewUrl\.hostname\.endsWith\('\.vercel\.app'\)/);
   assert.match(gate, /workflow_id: 'zap-preview\.yml'/);
   assert.match(gate, /ref: process\.env\.PR_HEAD_REF/);
-  assert.match(gate, /base_url: previewUrl,\s*git_sha: sha,\s*preview_ref: `vercel-preview-pr-\$\{prNumber\}`/);
+  assert.match(
+    gate,
+    /base_url: previewUrl,\s*git_sha: sha,\s*preview_ref: `vercel-preview-pr-\$\{prNumber\}`/,
+  );
   assert.match(gate, /zapFallbackDispatched = true/);
   assert.match(gate, /\[\.\.\.expected\]\.every/);
   assert.match(gate, /latest\.get\(context\)\?\.state === 'success'/);
