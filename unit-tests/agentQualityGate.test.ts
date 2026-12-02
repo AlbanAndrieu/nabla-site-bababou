@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import {
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -334,7 +341,8 @@ test("destructive-diff gate exempts only exact committed file moves", async () =
       { cwd: temp, encoding: "utf8" },
     );
   }
-  const fixture = "on:\n  workflow_dispatch:\n# verified DAST workflow\n".repeat(150);
+  const fixture =
+    "on:\n  workflow_dispatch:\n# verified DAST workflow\n".repeat(150);
   try {
     git("init", "-q");
     await writeFile(join(temp, "production-dast.yml"), fixture);
