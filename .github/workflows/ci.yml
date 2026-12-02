@@ -847,7 +847,11 @@ jobs:
             // Keep repository_dispatch as the fast path, but recover deterministically
             // when Vercel registered a successful deployment and Playwright did not.
             const playwrightFallbackDeadline = startedAt + 3 * 60 * 1000;
+            // A delayed Vercel repository_dispatch must never silently omit
+            // ZAP. Dispatch its exact-SHA workflow manually once if needed.
+            const zapFallbackDeadline = startedAt + 4 * 60 * 1000;
             let playwrightFallbackDispatched = false;
+            let zapFallbackDispatched = false;
 
             while (Date.now() < deadline) {
               const { data: livePr } = await github.rest.pulls.get({
@@ -895,11 +899,19 @@ jobs:
               }
 
               const playwrightStatus = latest.get('Playwright Preview E2E');
-              if (
-                vercelStatus?.state === 'success' &&
+              const zapStatus = latest.get('OWASP ZAP Preview');
+              const shouldDispatchPlaywright =
                 !playwrightStatus &&
                 !playwrightFallbackDispatched &&
-                Date.now() >= playwrightFallbackDeadline
+                Date.now() >= playwrightFallbackDeadline;
+              const shouldDispatchZap =
+                process.env.ZAP_BOOTSTRAP !== 'true' &&
+                !zapStatus &&
+                !zapFallbackDispatched &&
+                Date.now() >= zapFallbackDeadline;
+              if (
+                vercelStatus?.state === 'success' &&
+                (shouldDispatchPlaywright || shouldDispatchZap)
               ) {
                 const { data: deployments } = await github.rest.repos.listDeployments({
                   owner: context.repo.owner,
@@ -930,23 +942,57 @@ jobs:
                 }
 
                 if (previewUrl) {
-                  core.warning(
-                    'Playwright repository_dispatch status is still absent; dispatching the exact-SHA fallback against the successful Vercel deployment.',
-                  );
-                  await github.rest.actions.createWorkflowDispatch({
-                    owner: context.repo.owner,
-                    repo: context.repo.repo,
-                    workflow_id: 'playwright.yml',
-                    ref: process.env.PR_HEAD_REF,
-                    inputs: {
-                      base_url: previewUrl,
-                      git_sha: sha,
-                    },
-                  });
-                  playwrightFallbackDispatched = true;
+                  // Only the deployment's exact HTTPS Vercel host is allowed;
+                  // do not let an untrusted status redirect the DAST scanner.
+                  const parsedPreviewUrl = new URL(previewUrl);
+                  if (
+                    parsedPreviewUrl.protocol !== 'https:' ||
+                    !parsedPreviewUrl.hostname.endsWith('.vercel.app') ||
+                    parsedPreviewUrl.pathname !== '/' ||
+                    parsedPreviewUrl.search !== '' ||
+                    parsedPreviewUrl.hash !== '' ||
+                    parsedPreviewUrl.username !== '' ||
+                    parsedPreviewUrl.password !== ''
+                  ) {
+                    core.setFailed('Preview fallback requires an exact HTTPS *.vercel.app deployment URL.');
+                    return;
+                  }
+                  if (shouldDispatchPlaywright) {
+                    core.warning(
+                      'Playwright repository_dispatch status is absent; dispatching exact-SHA fallback.',
+                    );
+                    await github.rest.actions.createWorkflowDispatch({
+                      owner: context.repo.owner,
+                      repo: context.repo.repo,
+                      workflow_id: 'playwright.yml',
+                      ref: process.env.PR_HEAD_REF,
+                      inputs: {
+                        base_url: previewUrl,
+                        git_sha: sha,
+                      },
+                    });
+                    playwrightFallbackDispatched = true;
+                  }
+                  if (shouldDispatchZap) {
+                    core.warning(
+                      'ZAP repository_dispatch status is absent; dispatching exact-SHA baseline with full enforcement.',
+                    );
+                    await github.rest.actions.createWorkflowDispatch({
+                      owner: context.repo.owner,
+                      repo: context.repo.repo,
+                      workflow_id: 'zap-preview.yml',
+                      ref: process.env.PR_HEAD_REF,
+                      inputs: {
+                        base_url: previewUrl,
+                        git_sha: sha,
+                        preview_ref: `vercel-preview-pr-${prNumber}`,
+                      },
+                    });
+                    zapFallbackDispatched = true;
+                  }
                 } else {
                   core.info(
-                    'Playwright fallback is eligible, but no successful deployment environment_url is available yet.',
+                    'Preview fallback is eligible, but no successful deployment environment_url is available yet.',
                   );
                 }
               }
