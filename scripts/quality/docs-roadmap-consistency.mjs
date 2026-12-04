@@ -41,7 +41,9 @@ if (errors.length === 0) {
     !roadmap.includes("archive/roadmap-loop-through-2026-12-02.md") ||
     !engineering.includes("archive/roadmap-loop-through-2026-12-02.md")
   ) {
-    errors.push("Archive des anciennes passes non référencée dans les roadmaps");
+    errors.push(
+      "Archive des anciennes passes non référencée dans les roadmaps",
+    );
   }
   if (
     !roadmap.includes("(engineering-roadmap.md)") ||
