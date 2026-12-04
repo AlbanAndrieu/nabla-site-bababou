@@ -1,6 +1,6 @@
 # FinOps Vercel — Bababou (lecture seule)
 
-**Préparation du 9 novembre 2026.** Ce dépôt partage les quotas de l'équipe Vercel
+**Procédure préparée le 9 novembre, recontrôlée le 4 décembre 2026.** Ce dépôt partage les quotas de l'équipe Vercel
 `albanandrieus-projects` avec `nabla-site-alban`, `checklist` et
 `nabla-site-apache`.
 
@@ -22,7 +22,7 @@ node --test unit-tests/vercelUsageBudget.test.mjs
 
 # Depuis une workstation authentifiée Vercel :
 vercel usage --scope albanandrieus-projects \
-  --from 2026-10-11 --to 2026-11-09 --format json \
+  --from 2026-11-04 --to 2026-12-03 --format json \
   | node scripts/finops/vercel-usage-budget.mjs --stdin
 
 # Le code --strict retourne non-zéro à partir de WATCH (50 %).
@@ -37,14 +37,21 @@ fenêtre requise ; **`NOT_MEASURED`** lorsque la quantité/unité est
 absente ou inconnue. Une sortie JSON des **coûts** Vercel uniquement ne
 permet pas de calculer le CPU.
 
-Les API connectées du compte Hobby ont répondu `404 costs_not_found` pour
-Billing Charges et `404 not_found` pour Observability. Dans ce cas utiliser
+Le **4 décembre 2026**, la lecture de Billing Charges sur la fenêtre
+UTC du 04/11 au 04/12 a encore répondu **`404 costs_not_found`** pour
+l'équipe Vercel. Le schéma des métriques Observability est accessible en
+lecture, **mais ce schéma n'est pas une série de mesures**, et Query peut
+nécessiter Observability Plus suivant l'offre. Aucun coût, CPU ou quota
+numérique ne doit être inféré de ces réponses. Le précédent contrôle
+Observability avait également retourné `404 not_found`. Dans ce cas utiliser
 le [tableau de bord Usage](https://vercel.com/dashboard) pour relever les
 heures CPU réelles, la mémoire provisionnée, les invocations et la ventilation
 par projet. Les logs sans erreurs et la table SSG ne démontrent pas un gain
 CPU quantifiable.
 
-Documentation : https://vercel.com/docs/cli/usage et
+Documentation : https://vercel.com/docs/cli/usage,
+https://vercel.com/docs/observability,
+https://vercel.com/docs/query et
 https://vercel.com/docs/functions/usage-and-pricing.
 
 ## Smoke HTTP public, faible impact
