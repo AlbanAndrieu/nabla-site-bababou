@@ -2,6 +2,12 @@
 
 Révision du 17 novembre 2026 ; état WAF Vercel relu le 21 novembre 2026. Cette page documente **les alertes encore visibles**, les corrections progressives et les risques de blocage WAF. Elle ne contient ni requête HTTP brute, ni cookie, ni URL de pièces familiales.
 
+## Mise à jour des preuves — 4 décembre 2026
+
+- [DAST Production du 2 décembre, run #46957163033](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46957163033) : job **success** sur la branche `master`, synthèse de production expurgée **H0 / M5 / L4 / I6** (ligne `Production ZAP passed` du journal GitHub). Le relevé du 29 novembre était **H0 / M6 / L4 / I6**. Une diminution du nombre d'alertes ne démontre ni suppression d'une vulnérabilité ni couverture complète : comparer les identifiants des **SARIF minimisés** avant de clore un finding. Aucune URL d'instance ni contenu brut ne doit être publié.
+- Lecture API Vercel `active` du **4 décembre** : `firewallEnabled=true`, `bot_protection=challenge`, `gen/sqli/xss/rce=log`, `rules=[]`, `ips=[]`. La configuration déployée n'applique donc **aucun blocage OWASP ni limite personnalisée**. La [PR Compose #450](https://github.com/AlbanAndrieu/nabla-compose/pull/450), déjà fusionnée, contient la séparation entre rate limiting et OWASP avec contrôles statiques/plan ; elle n'atteste aucun déploiement. Le précédent refus `payment_required` reste bloquant sans validation du forfait.
+- Le diagnostic détaillé ci-dessous comporte des **observations historiques** du 17 au 29 novembre. Ne pas traiter les exemples historiques de `NOT_RUN` comme des relevés en temps réel ni relancer un scan pour obtenir une simple confirmation documentaire.
+
 ## Preuves exact-SHA
 
 - [Production DAST #44163310324](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/44163310324), SHA `d2367a7d0a88d32bbab5947028adbb31c02fc134` : ZAP **exit 0**, JSON valide, SARIF minimisé présent, **H0 / M4 / L4 / I5**. Un job vert sous la politique `WARN` n'est pas une remédiation.
