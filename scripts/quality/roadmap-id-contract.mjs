@@ -1,4 +1,4 @@
-// Contract for the one approved BB-xx backlog; no runtime, network or content data.
+// Contract for approved BB-xx priorities; no network or private data.
 export const approvedPriorityOrder = Object.freeze([
   "BB-02",
   "BB-03",
