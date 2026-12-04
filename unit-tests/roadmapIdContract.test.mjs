@@ -8,7 +8,9 @@ import {
 
 function documents(ids = approvedPriorityOrder, technicalIds = ids) {
   return {
-    roadmap: ids.map((id) => `| **${id}** | Chantier | État | Action |`).join("\n"),
+    roadmap: ids
+      .map((id) => `| **${id}** | Chantier | État | Action |`)
+      .join("\n"),
     engineering: technicalIds
       .map((id) => `| ${id} | Critère de réception |`)
       .join("\n"),
@@ -30,7 +32,10 @@ test("une suppression symétrique dans les deux documents échoue", () => {
 });
 
 test("un ajout non approuvé dans les deux documents échoue", () => {
-  const { roadmap, engineering } = documents([...approvedPriorityOrder, "BB-12"]);
+  const { roadmap, engineering } = documents([
+    ...approvedPriorityOrder,
+    "BB-12",
+  ]);
   assert.notDeepEqual(auditRoadmapIds(roadmap, engineering).errors, []);
 });
 
@@ -52,7 +57,10 @@ test("une divergence entre backlog et gates techniques échoue", () => {
 test("un doublon de BB-xx échoue", () => {
   const ids = [...approvedPriorityOrder, "BB-02"];
   const { roadmap, engineering } = documents(ids);
-  assert.match(auditRoadmapIds(roadmap, engineering).errors.join(" "), /dupliqués/);
+  assert.match(
+    auditRoadmapIds(roadmap, engineering).errors.join(" "),
+    /dupliqués/,
+  );
 });
 
 test("un backlog vide échoue", () => {
