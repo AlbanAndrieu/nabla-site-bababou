@@ -11,8 +11,7 @@ function documents(ids = approvedPriorityOrder, technicalIds = ids) {
     roadmap: ids.map((id) => `| **${id}** | Chantier | État | Action |`).join("\n"),
     engineering: technicalIds
       .map((id) => `| ${id} | Critère de réception |`)
-      .join("
-"),
+      .join("\n"),
   };
 }
 
