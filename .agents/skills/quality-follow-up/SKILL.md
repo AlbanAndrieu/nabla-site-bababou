@@ -79,10 +79,9 @@ reported by CI to a non-default branch, preferably as one atomic commit, then us
 remote CI as the authoritative validation. It must state the local-execution
 limitation and inspect the resulting CI immediately.
 
-Keep API-driven iterative PRs draft while assembling the patch so Quality stays
-on its Git-only preflight. Move to ready only at the publication checkpoint;
-maintenance-only changes then use the lightweight remote gate while
-runtime/source changes retain the full build/security path.
+Garder la PR en Draft et vérifier les contrôles réellement exécutés sur son
+HEAD. Reporter les contrôles réservés à une PR prête en `NOT_RUN`. Le passage
+en Ready nécessite une demande explicite.
 
 ## Automated GitHub issues: verified closure only
 
