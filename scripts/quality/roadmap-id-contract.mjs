@@ -14,8 +14,12 @@ export const approvedPriorityOrder = Object.freeze([
 ]);
 
 export function auditRoadmapIds(roadmap, engineering) {
-  const priorityIds = [...roadmap.matchAll(/^\| \*\*(BB-\d{2})\*\* \|/gm)].map((match) => match[1]);
-  const technicalIds = [...engineering.matchAll(/^\| (BB-\d{2}) \|/gm)].map((match) => match[1]);
+  const priorityIds = [...roadmap.matchAll(/^\| \*\*(BB-\d{2})\*\* \|/gm)].map(
+    (match) => match[1],
+  );
+  const technicalIds = [...engineering.matchAll(/^\| (BB-\d{2}) \|/gm)].map(
+    (match) => match[1],
+  );
   const errors = [];
   if (new Set(priorityIds).size !== priorityIds.length) {
     errors.push("IDs BB-xx dupliqués dans le backlog canonique");
@@ -25,10 +29,14 @@ export function auditRoadmapIds(roadmap, engineering) {
   }
   const expected = approvedPriorityOrder.join("|");
   if (priorityIds.join("|") !== expected) {
-    errors.push("Backlog incomplet, ajouté ou réordonné sans arbitrage explicite");
+    errors.push(
+      "Backlog incomplet, ajouté ou réordonné sans arbitrage explicite",
+    );
   }
   if (technicalIds.join("|") !== expected) {
-    errors.push("Critères techniques incomplets ou non alignés avec le backlog approuvé");
+    errors.push(
+      "Critères techniques incomplets ou non alignés avec le backlog approuvé",
+    );
   }
   return { priorityIds, technicalIds, errors };
 }
