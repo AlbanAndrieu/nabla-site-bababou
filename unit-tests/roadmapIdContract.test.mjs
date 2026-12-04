@@ -1,12 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { approvedPriorityOrder, auditRoadmapIds } from "../scripts/quality/roadmap-id-contract.mjs";
+import {
+  approvedPriorityOrder,
+  auditRoadmapIds,
+} from "../scripts/quality/roadmap-id-contract.mjs";
 
 function documents(ids = approvedPriorityOrder, technicalIds = ids) {
   return {
     roadmap: ids.map((id) => `| **${id}** | Chantier | État | Action |`).join("\n"),
-    engineering: technicalIds.map((id) => `| ${id} | Critère de réception |`).join("\n"),
+    engineering: technicalIds
+      .map((id) => `| ${id} | Critère de réception |`)
+      .join("
+"),
   };
 }
 
@@ -37,7 +43,10 @@ test("un réordonnancement symétrique échoue", () => {
 });
 
 test("une divergence entre backlog et gates techniques échoue", () => {
-  const { roadmap, engineering } = documents(approvedPriorityOrder, approvedPriorityOrder.slice(1));
+  const { roadmap, engineering } = documents(
+    approvedPriorityOrder,
+    approvedPriorityOrder.slice(1),
+  );
   assert.notDeepEqual(auditRoadmapIds(roadmap, engineering).errors, []);
 });
 
