@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { auditRoadmapIds } from "./roadmap-id-contract.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const files = [
@@ -15,6 +16,7 @@ const files = [
   "scripts/README.md",
   "scripts/audit-vercel-runtime.mjs",
   "docs/archive/roadmap-through-2026-11-13.md",
+  "docs/archive/roadmap-loop-through-2026-12-02.md",
 ];
 const errors = [];
 for (const file of files) {
@@ -30,26 +32,16 @@ if (errors.length === 0) {
   const scriptIndex = read("scripts/README.md");
   const just = read("justfile");
 
-  const ids = [...roadmap.matchAll(/^\| \*\*(BB-\d{2})\*\* \|/gm)].map(
-    (m) => m[1],
+  const { priorityIds: ids, errors: idErrors } = auditRoadmapIds(
+    roadmap,
+    engineering,
   );
-  const engineeringIds = [...engineering.matchAll(/^\| (BB-\d{2}) \|/gm)].map(
-    (m) => m[1],
-  );
-  const unique = new Set(ids);
-  if (ids.length === 0 || unique.size !== ids.length)
-    errors.push("IDs BB-xx absents ou dupliqués dans la roadmap générale");
-  if (engineeringIds.length !== new Set(engineeringIds).size)
-    errors.push("IDs techniques dupliqués");
-  for (const id of ids) {
-    if (!engineeringIds.includes(id))
-      errors.push(`Critère technique manquant : ${id}`);
-  }
-  for (const id of engineeringIds) {
-    if (!unique.has(id)) errors.push(`Backlog technique orphelin : ${id}`);
-  }
-  if (ids.join("|") !== engineeringIds.join("|")) {
-    errors.push("Ordre BB-xx différent entre roadmaps");
+  errors.push(...idErrors);
+  if (
+    !roadmap.includes("archive/roadmap-loop-through-2026-12-02.md") ||
+    !engineering.includes("archive/roadmap-loop-through-2026-12-02.md")
+  ) {
+    errors.push("Archive des anciennes passes non référencée dans les roadmaps");
   }
   if (
     !roadmap.includes("(engineering-roadmap.md)") ||
