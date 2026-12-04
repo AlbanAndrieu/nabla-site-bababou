@@ -2,17 +2,14 @@
 
 Le site `bababou.com` utilise **Next.js App Router** et `next-intl` (FR/EN/DE/NO), tout en préservant les pages historiques de `public/`.
 
-**État au 14 novembre 2026 :** les PR #266 (préparation de la bascule React) et #269 (documents sources) sont fusionnées sur `master`. La [PR #270](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/270) reste **ouverte, Ready for review**, avec une sixième carte sur sa branche ; les cinq cartes indiquées ci-dessous restent celles de `master`. La validation éditoriale ne vaut pas activation de `/` : l'accueil public historique reste servi tant que les gates exact-SHA ne sont pas approuvées.
+**État au 2 décembre 2026 :** les PR [#270](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/270), [#291](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/291) et [#294](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/294) sont **fusionnées**. Les pages React sont disponibles pour **revue** ; la publication de l’accueil `/` conserve sa version historique et sa procédure de GO/NO-GO.
 
-Deux pages React principales sont disponibles pour revue, **non indexables par configuration** :
-
-| Public | Français | English | Deutsch | Norsk |
+| Surface React de revue | Français | English | Deutsch | Norsk |
 | --- | --- | --- | --- | --- |
-| Messages personnels — 5 cartes | `/home-preview` | `/en/home-preview` | `/de/home-preview` | `/no/home-preview` |
-| Parents et traducteurs — 7 cartes | `/abduction` | `/en/abduction` | `/de/abduction` | `/no/abduction` |
+| Accueil familial | `/home-preview` | `/en/home-preview` | `/de/home-preview` | `/no/home-preview` |
+| Parents et traducteurs | `/abduction` | `/en/abduction` | `/de/abduction` | `/no/abduction` |
 
-`/fr/home-preview` redirige vers `/home-preview`. Les documents historiques et destinations externes peuvent avoir leur propre langue. **Ne pas recopier de données identifiantes ou de localisations précises depuis l'ancien index sans revue et approbation spécifiques.**
-
+`/fr/home-preview` redirige vers `/home-preview`. Ces routes de revue restent non indexables ; ne pas déduire d’une PR fusionnée un GO de bascule, de redirection des archives, d’exposition de pièces ou de modification du contenu juridique.
 ## Démarrer et valider
 
 Les versions sont verrouillées par `mise.toml`, `mise.lock` et le lockfile npm. `justfile` est l'interface canonique ; `Makefile` reste pour compatibilité.
@@ -31,7 +28,7 @@ just p0
 just quality
 ```
 
-Les contrats hors ligne ne remplacent ni le build, ni Playwright/axe, ni Betterleaks/SAST/SCA/ZAP. Ne déclencher aucun GitHub Actions simplement pour obtenir une preuve lorsque les crédits sont indisponibles ; ne pas contourner les gates. Les nouvelles PR documentaires restent Draft en absence de preuve complète ; la PR #270 est Ready for review mais ses contrôles GitHub ne sont pas tous verts. Aucune fusion automatique.
+Les contrats hors ligne ne remplacent ni le build, ni Playwright/axe, ni Betterleaks/SAST/SCA/ZAP. Ne déclencher aucun GitHub Actions simplement pour obtenir une preuve lorsque les crédits sont indisponibles ; ne pas contourner les gates. Les PR documentaires restent en Draft tant que les contrôles applicables ne sont pas prouvés. Les contrôles locaux ne remplacent pas la CI du SHA publié ; aucune fusion automatique.
 
 ## Documentation — une autorité par sujet
 
