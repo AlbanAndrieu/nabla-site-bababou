@@ -58,7 +58,11 @@ def checkout(directory):
     sha = run(["git", "rev-parse", "HEAD"], root)
     if len(sha) != 40 or any(c not in "0123456789abcdef" for c in sha):
         raise Refused("SHA_INVALIDE")
-    if not run(["git", "remote", "get-url", "origin"], root):
+    try:
+        origin = run(["git", "remote", "get-url", "origin"], root)
+    except Refused as exc:
+        raise Refused("ORIGIN_ABSENT") from exc
+    if not origin:
         raise Refused("ORIGIN_ABSENT")
     gitdir = Path(run(["git", "rev-parse", "--absolute-git-dir"], root))
     home = gitdir / "agent-pass-triage" / sha
