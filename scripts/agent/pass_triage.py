@@ -307,20 +307,27 @@ def report(ctx):
     # Live CI status can change without a Git commit; never reuse stale CI evidence.
     facts = snapshot(ctx)
     master, current = facts.get("master", []), facts.get("current", [])
-    red = (any(is_red(x) for x in master[:1] + current[:1]) or
+    # PR workflows from an older head are not evidence about this checkout.
+    current_exact = [
+        x for x in current[:1] if x.get("headSha") == ctx["sha"]
+    ]
+    red = (any(is_red(x) for x in master[:1] + current_exact) or
            "FAIL" in tests.values())
-    ci_ok = (bool(current) and current[0].get("headSha") == ctx["sha"]
-             and current[0].get("conclusion") == "success"
-             and current[0].get("status") == "completed")
+    ci_ok = (bool(current_exact)
+             and current_exact[0].get("conclusion") == "success"
+             and current_exact[0].get("status") == "completed")
     tested = tests.get("POLICY_TESTS") == "PASS" or tests.get("P0") == "PASS"
     local_fail = "FAIL" in tests.values()
     coded = bool(facts.get("changed"))
-    icon = "❌" if red else "✅" if tested and ci_ok else "⚠️"
+    master_ok = (bool(master) and master[0].get("status") == "completed"
+                 and master[0].get("conclusion") == "success")
+    icon = "❌" if red else "✅" if tested and ci_ok and master_ok else "⚠️"
     two_green = len(master) >= 2 and all(
         x.get("conclusion") == "success" and x.get("status") == "completed"
         for x in master)
-    silence = (two_green and facts.get("count") == 0 and not red
-               and not current and tested)
+    silence = (state.get("item") == "REPORT" and two_green
+               and facts.get("count") == 0 and not red
+               and not current_exact and tested and not facts.get("changed"))
     print("ICONE=" + icon)
     print("SILENCE=" + ("AUTORISE" if silence else "INTERDIT"))
     print("HEAD=" + ctx["sha"])
