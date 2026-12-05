@@ -98,3 +98,25 @@ jobs:
           npm run test:unit
           npm run build
           npm run privacy:check:build
+
+  checksum-npm:
+    name: Verify registry integrity of pinned npm tarball (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Hash pinned registry tarball against npmjs integrity metadata
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, urllib.request
+          version = "12.2.1"
+          registry = "https://registry.npmjs.org/npm/" + version
+          metadata = json.load(urllib.request.urlopen(registry, timeout=30))
+          url = metadata["dist"]["tarball"]
+          assert url == "https://registry.npmjs.org/npm/-/npm-12.2.1.tgz"
+          payload = urllib.request.urlopen(url, timeout=30).read()
+          expected = metadata["dist"]["integrity"]
+          actual = "sha512-" + base64.b64encode(hashlib.sha512(payload).digest()).decode()
+          assert actual == expected, "NPM_REGISTRY_INTEGRITY_MISMATCH"
+          print("VERIFIED_NPM_VERSION=" + version)
+          print("VERIFIED_NPM_SHA256=" + hashlib.sha256(payload).hexdigest())
+          PY
