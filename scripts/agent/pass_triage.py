@@ -170,7 +170,7 @@ def choose(ctx, facts, checks):
         return "P0", ctx["repo"]["gate"]
     return "REPORT", []
 
-def refresh(ctx):
+def refresh(ctx, *, advance=False):
     state_path, result_path, lock_path = paths(ctx)
     with lock_path.open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -180,7 +180,7 @@ def refresh(ctx):
             state.setdefault("checks", {})[result["item"]] = (
                 "PASS" if result.get("returncode") == 0 else "FAIL"
             )
-        if state.get("status") == "RUNNING" and result is None:
+        if state.get("status") == "RUNNING" and (result is None or not advance):
             return state
         facts = snapshot(ctx)
         item, command = choose(ctx, facts, state.get("checks", {}))
@@ -344,7 +344,7 @@ def main():
         return 0
     if args.action == "report":
         return report(ctx)
-    state = refresh(ctx)
+    state = refresh(ctx, advance=args.action == "start")
     if args.action == "start":
         show(ctx, state)
         return 0
