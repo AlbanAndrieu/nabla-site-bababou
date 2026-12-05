@@ -262,7 +262,9 @@ sys.exit(15)
         self.assertIn("supports_reasoning: true", p.stdout)
         self.assertIn("supports_reasoning: false", p.stdout)
         self.assertIn("drop_params: true", p.stdout)
-        self.assertIn('"gpt-4.1": 0.5', p.stdout)
+        self.assertIn('"gpt-4.1": {"budget_limit": 0.5, "time_period": "1d"}', p.stdout)
+        self.assertIn('"gpt-5.3-codex": {"budget_limit": 2.0, "time_period": "1d"}', p.stdout)
+        self.assertIn('"claude": {"budget_limit": 3.0, "time_period": "1d"}', p.stdout)
         self.assertIn("EXEMPLE_NON_DEPLOYE", p.stdout)
 
     def test_no_model_can_infer_success_from_failures(self):
