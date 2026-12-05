@@ -22,7 +22,7 @@ REPOS = {
         "sources": ["AGENTS.md", "CLAUDE.md", "docs/roadmap.md",
                     ".agents/skills/roadmap-local-first/SKILL.md"],
         "priority": ["MASTER_RED", "MASTER_RUNNING", "MASTER_MISSING",
-                     "BASE_STALE", "PR_NOT_DRAFT", "PR_CREATE",
+                     "BASE_STALE", "PR_NOT_DRAFT", "PR_EXISTING", "PR_CREATE",
                      "PR_RED", "PR_RUNNING", "POLICY_TESTS", "P0"],
     },
 }
@@ -107,7 +107,7 @@ def gh(ctx, *args):
 def snapshot(ctx):
     owner = ctx["repo"]["github"]
     prs = gh(ctx, "pr", "list", "--repo", owner, "--state", "open",
-             "--limit", "50", "--json", "number,headRefName,baseRefName,isDraft")
+             "--limit", "50", "--json", "number,headRefName,baseRefName,isDraft,files")
     master = gh(ctx, "run", "list", "--repo", owner, "--workflow", "ci.yml",
                 "--branch", "master", "--limit", "2", "--json",
                 "databaseId,status,conclusion,headSha")
@@ -126,8 +126,22 @@ def snapshot(ctx):
         raise Refused("BASE_INVALIDE")
     changed = run(["git", "diff", "--name-only",
                    "refs/remotes/origin/master...HEAD"], ctx["root"]).splitlines()
-    return {"pr": own[0] if own else None, "count": len(prs),
-            "master": master[:2], "current": current[:1],
+    overlapping = []
+    if not own and changed:
+        targets = set(changed)
+        for candidate in prs:
+            if not isinstance(candidate, dict) or candidate.get("baseRefName") != "master":
+                continue
+            files = candidate.get("files")
+            if not isinstance(files, list):
+                raise Refused("PR_FILES_NON_VERIFIES")
+            if any(isinstance(file, dict) and file.get("path") in targets
+                   for file in files):
+                overlapping.append(candidate)
+    if len(overlapping) > 1:
+        raise Refused("PR_COMPATIBLE_AMBIGUE")
+    return {"pr": own[0] if own else None, "compatible": overlapping[0] if overlapping else None,
+            "count": len(prs), "master": master[:2], "current": current[:1],
             "behind": int(behind), "changed": changed}
 
 def is_red(item):
@@ -162,10 +176,17 @@ def choose(ctx, facts, checks):
         candidates["BASE_STALE"] = ["git", "fetch", "origin", "master"]
     pr = facts["pr"]
     if pr is None:
-        candidates["PR_CREATE"] = [
-            "gh", "pr", "create", "--repo", owner, "--draft", "--base",
-            "master", "--fill",
-        ]
+        compatible = facts["compatible"]
+        if compatible is not None:
+            candidates["PR_EXISTING"] = [
+                "gh", "pr", "view", str(compatible["number"]), "--repo", owner,
+                "--json", "number,headRefName,baseRefName,isDraft,files",
+            ]
+        else:
+            candidates["PR_CREATE"] = [
+                "gh", "pr", "create", "--repo", owner, "--draft", "--base",
+                "master", "--fill",
+            ]
     elif not pr.get("isDraft"):
         candidates["PR_NOT_DRAFT"] = [
             "gh", "pr", "ready", "--undo", str(pr["number"]), "--repo", owner,
@@ -213,7 +234,7 @@ def refresh(ctx, *, advance=False):
             state = {"sha": ctx["sha"], "item": item, "command": command,
                      "checks": state.get("checks", {}), "status": "PENDING"}
         state["facts"] = {key: facts[key] for key in
-                          ("pr", "count", "master", "current", "behind")}
+                          ("pr", "compatible", "count", "master", "current", "behind")}
         save(state_path, state)
         return state
 
@@ -230,7 +251,8 @@ def show(ctx, state):
 
 LONG = ("POLICY_TESTS", "P0", "PR_CREATE", "PR_NOT_DRAFT",
         "MASTER_RUNNING", "PR_RUNNING")
-STOP = ("MASTER_RED", "PR_RED", "BASE_STALE", "MASTER_MISSING")
+STOP = ("MASTER_RED", "PR_RED", "BASE_STALE", "MASTER_MISSING",
+        "PR_EXISTING")
 
 def _worker(ctx, state_path, result_path):
     state = load(state_path)
@@ -299,7 +321,10 @@ def check(ctx, state, seconds):
         print("READY_FOR_REPORT: verdict uniquement par la sous-commande report")
         return 0
     if item in STOP:
-        print("NEEDS_FIX: traiter ce seul ITEM; une CI rouge n'est jamais un PASS")
+        if item == "PR_EXISTING":
+            print("REUSE_PR_REQUIRED: reprendre la PR existante avant toute création")
+        else:
+            print("NEEDS_FIX: traiter ce seul ITEM; une CI rouge n'est jamais un PASS")
         show(ctx, state)
         if item in ("MASTER_RED", "PR_RED"):
             print_first_failed_job(ctx, state)
