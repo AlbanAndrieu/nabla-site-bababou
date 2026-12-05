@@ -271,6 +271,43 @@ sys.exit(15)
         self.assertIn("ITEM=PR_RED", self.cli("start").stdout)
         self.assertIn("ICONE=❌", self.cli("report").stdout)
 
+    def test_old_sha_failed_pr_run_is_not_our_failure(self):
+        self.set_gh(current=[{
+            "databaseId": 35, "headSha": "f" * 40,
+            "status": "completed", "conclusion": "failure",
+        }])
+        self.assertIn("ITEM=P0", self.cli("start").stdout)
+        report = self.cli("report").stdout
+        self.assertIn("ICONE=⚠️", report)
+        self.assertIn("CI=NOT_RUN", report)
+        self.assertIn("SILENCE=INTERDIT", report)
+
+    def test_silence_disallowed_while_work_item_pending(self):
+        report = self.cli("report")
+        self.assertNotEqual(report.returncode, 0)
+        self.assertIn("PREUVE_ABSENTE", report.stderr)
+        self.assertIn("ITEM=P0", self.cli("start").stdout)
+        report = self.cli("report").stdout
+        self.assertIn("SILENCE=INTERDIT", report)
+        self.assertNotIn("ICONE=✅", report)
+
+    def test_red_master_overrides_current_green(self):
+        self.set_gh(
+            master=[{
+                "databaseId": 39, "status": "completed",
+                "conclusion": "failure", "headSha": "c" * 40,
+            }],
+            current=[{
+                "databaseId": 38, "status": "completed",
+                "conclusion": "success", "headSha": self.sha,
+            }],
+        )
+        self.assertIn("ITEM=MASTER_RED", self.cli("start").stdout)
+        report = self.cli("report").stdout
+        self.assertIn("ICONE=❌", report)
+        self.assertIn("CI=FAIL", report)
+        self.assertIn("SILENCE=INTERDIT", report)
+
 
 if __name__ == "__main__":
     unittest.main()
