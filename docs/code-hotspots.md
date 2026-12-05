@@ -2,6 +2,17 @@
 
 **Référence : arbre Git master du 14 novembre 2026 (SHA ae5f8f1f502a), volumes de blobs en KiB.** Les volumes ne sont pas une mesure du code exécuté ni des coûts Vercel. La nouvelle commande locale fournit les lignes physiques exactes au SHA examiné. Markdown, documents privés et fichiers PDF/Office ne sont pas inclus.
 
+## Delta au 5 décembre 2026 — contrôle BB-10
+
+Le contrat `unit-tests/reactLegacyStyleOwnership.test.mjs`, exécuté par
+`npm run test:unit`, inspecte les fichiers React `.tsx` et les modules CSS
+dans `app/` et `components/`. Il refuse les nouveaux liens/imports vers
+`wireframe.css`, `landing-sections.css`, `style.css` et `theme.css`.
+Les HTML historiques de `public/` continuent d'utiliser leurs propres
+styles pour assurer le rollback. Ce contrôle **ne supprime pas** la dette
+legacy et ne prouve pas une réduction du volume de code : cette mesure
+reste un critère de sortie BB-10.
+
 ## Emplacements principaux
 
 | Source | KiB avant exclusion de Pingendo | Analyse |

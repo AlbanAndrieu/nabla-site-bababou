@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const documents = [
@@ -44,9 +44,17 @@ test("roadmap and engineering reference the same active BB items and canonical r
   const roadmap = read("docs/roadmap.md");
   const engineering = read("docs/engineering-roadmap.md");
   const readme = read("README.md");
-  const roadmapIds = [...roadmap.matchAll(/^\| \*\*(BB-\d{2})\*\* \|/gm)].map((match) => match[1]);
-  const engineeringIds = [...engineering.matchAll(/^\| (BB-\d{2}) \|/gm)].map((match) => match[1]);
-  assert.equal(roadmapIds.length, 11, "Canonical backlog must contain eleven decisions");
+  const roadmapIds = [...roadmap.matchAll(/^\| \*\*(BB-\d{2})\*\* \|/gm)].map(
+    (match) => match[1],
+  );
+  const engineeringIds = [...engineering.matchAll(/^\| (BB-\d{2}) \|/gm)].map(
+    (match) => match[1],
+  );
+  assert.equal(
+    roadmapIds.length,
+    11,
+    "Canonical backlog must contain eleven decisions",
+  );
   assert.equal(new Set(roadmapIds).size, roadmapIds.length);
   assert.deepEqual(engineeringIds, roadmapIds);
   assert.match(roadmap, /NO-GO/);
@@ -55,18 +63,24 @@ test("roadmap and engineering reference the same active BB items and canonical r
   assert.match(roadmap, /AppSec|SAST/);
   assert.match(roadmap, /operations\.md/);
   assert.match(readme, /\[Roadmap générale\]\(docs\/roadmap\.md\)/);
-  assert.match(readme, /\[Roadmap d.ingénierie\]\(docs\/engineering-roadmap\.md\)/);
+  assert.match(
+    readme,
+    /\[Roadmap d.ingénierie\]\(docs\/engineering-roadmap\.md\)/,
+  );
   assert.match(readme, /\[Runbook opérationnel\]\(docs\/operations\.md\)/);
-  assert.match(readme, /\[Procédure de bascule\]\(docs\/homepage-react-cutover\.md\)/);
+  assert.match(
+    readme,
+    /\[Procédure de bascule\]\(docs\/homepage-react-cutover\.md\)/,
+  );
   assert.doesNotMatch(roadmap, /## Travail restant — ordre P1 → P5|- \[x\] /);
 });
 
-test("cutover and parity reflect five child cards and seven parent cards", () => {
+test("cutover and parity reflect six child cards and seven parent cards", () => {
   const read = (name) => readFileSync(resolve(root, name), "utf8");
   const parity = read("docs/homepage-migration-parity.md");
   const cutover = read("docs/homepage-react-cutover.md");
   for (const source of [parity, cutover]) {
-    assert.match(source, /5 cartes/);
+    assert.match(source, /6 cartes/);
     assert.match(source, /7 cartes/);
     assert.match(source, /noindex|non indexable/);
   }

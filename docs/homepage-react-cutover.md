@@ -2,7 +2,7 @@
 
 **Décision du propriétaire, 9 novembre 2026 : page d'accueil validée sur le plan éditorial et visuel.** L'accord est enregistré pour la préparation de la migration React, mais **ne vaut pas à lui seul validation des contrôles navigateur/sécurité ni activation en production**. Le verrou de bascule conserve sa vérification stricte du SHA et des gates ; `proxy.ts` continue par défaut de servir `public/index.html` jusqu'au GO technique.
 
-La future Home propose **5 cartes** centrées sur les messages personnels ; la page distincte `/abduction` comporte **7 cartes** pour les parents, associations et traducteurs. Les deux parcours existent en FR/EN/DE/NO et doivent être vérifiés ensemble.
+La future Home propose **6 cartes** centrées sur les messages personnels ; la page distincte `/abduction` comporte **7 cartes** pour les parents, associations et traducteurs. Les deux parcours existent en FR/EN/DE/NO et doivent être vérifiés ensemble.
 
 ## Décisions et éléments encore attendus
 
@@ -19,7 +19,15 @@ La validation de l'accueil ne constitue **pas** une autorisation de recopier les
 ## Conditions de GO — toutes obligatoires
 
 1. **Éditorial / vie privée** : approbation explicite du contenu public exact, des quatre traductions, des omissions par rapport à `public/index.html` et du périmètre de publication des références d'identité ou de localisation. Ne pas republier automatiquement des données personnelles sensibles ou des accusations nominatives.
-2. **P1 / P3 — parité** : contrôler en navigateur les **5 + 7 cartes**, leurs images, liens, accès au contact, ressources, associations, navigation et traduction FR/EN/DE/NO. Vérifier thème clair/sombre, mobile, liens historiques, PDF/impression et RSS. La homepage React ne doit plus télécharger /wireframe.css ; l'archive index.html conserve ce CSS pour rollback. Contrôler titres, listes, thèmes, mobile, liens et impression. Vérifier aussi zéro requête vers landing-sections.css et style.css depuis les routes React. Pour le thème : vérifier la palette native (clair, sombre, auto) sans requête vers theme.css, y compris lors du premier chargement pour éviter tout clignotement Vérifier zéro requête vers les quatre CSS historiques (`wireframe.css`, `landing-sections.css`, `style.css`, `theme.css`), la palette native clair/sombre/auto, la stabilité des titres, listes, contacts, liens d'évitement et impressions. Vérifier aussi le PDF A4 avec l'impression native (contenu visible, header/footer masqués, bouton PDF accessible sur `/email`) et l'absence de CSS historiques autres que les icônes. Les composants React ne doivent déclencher aucune requête Font Awesome CSS ou JS ; recetter aussi les commandes flottantes avec pictogrammes sans police.
+2. **P1 / P3 — parité** : contrôler en navigateur les **6 + 7 cartes**, leur contenu
+   approuvé, les images, liens/ancres, footer, contacts, ressources et les quatre langues.
+   Vérifier le thème clair/sombre/auto, l'absence de flash de thème, le mobile, les
+   liens historiques, les impressions/PDF A4 (notamment `/email`) et les commandes
+   flottantes sans police d'icônes. Les routes React ne doivent télécharger **aucun**
+   des CSS historiques `wireframe.css`, `landing-sections.css`, `style.css`,
+   `theme.css`, ni les feuilles Font Awesome : ces fichiers restent réservés aux
+   archives HTML pour rollback. Confirmer clavier, focus, contrastes et médias de
+   secours sur Preview au SHA exact.
 3. **P2 — accessibilité** : Chromium, Firefox, WebKit, axe/WCAG 2.2 AA, clavier/focus, zoom 200 %, reflow, lecteur d'écran et mouvement réduit.
 4. **P4 — sécurité, SEO et comportement effectif** : HTTP 200/307/404, `noindex` / `private, no-store` des Previews, sitemap, canonical/hreflang et métadonnées sociales ; vérifier les requêtes réseau, WebSockets, Service Workers et les redirections avant/après activation. **Prouver que le verrou fonctionne lors de la génération statique Next.js ET au runtime** ; ne pas inférer son comportement de la lecture des variables seule. Ne jamais contourner Vercel Security Checkpoint.
 5. **P5 — qualité** : checkout complet au SHA candidat, `just homepage-validation`, `just p0`, `just quality` et contrôles obligatoires BetterLeaks, SAST, SCA, ZAP, confidentialité. Aucune gate requise ne doit être contournée sous prétexte de crédits GitHub Actions.

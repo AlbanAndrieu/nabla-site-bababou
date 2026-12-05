@@ -29,6 +29,39 @@ public/eml/
 Conserver également l'archive de récupération hors du dépôt. Ne jamais déplacer l'archive
 dans un chemin suivi par Git.
 
+## BB-01 — Inventaire physique des documents déjà servis par `public/`
+
+L'inventaire est **une lecture des métadonnées** de fichiers (extension et taille),
+sans ouvrir leur contenu ni présumer qu'un document est publiable. Il repère
+les PDF et formats bureautiques/texte, y compris les extensions historiques
+non recommandées : leur présence sous `public/` déclenche une revue, et non
+une autorisation de publication.
+
+```bash
+node --test unit-tests/publicDocumentsInventory.test.mjs
+just public-documents-inventory
+# Seulement depuis un poste privé, avec .redaction-work/ protégé en 0700 :
+just public-documents-review-manifest
+```
+
+- **Sortie par défaut :** uniquement le nombre et le volume des documents ;
+  aucun nom, URL, contenu ou chemin n'est imprimé ni transmis.
+- **Option de revue explicite :** crée exclusivement
+  `.redaction-work/public-document-inventory.json` avec permissions `0600`,
+  dans un dossier privé `0700` déjà ignoré par Git. Le fichier contient les
+  chemins pour revue locale et **n'est jamais remplacé automatiquement**.
+  Le supprimer ou l'archiver en dehors du dépôt après la revue si nécessaire.
+- **Fail closed :** refus des liens symboliques, fichiers spéciaux, inventaires
+  vides, chemins hors portée et répertoires de sortie trop permissifs.
+- Chaque ligne porte `PENDING_MANUAL_APPROVAL` : classification
+  maintenir/caviarder/retirer, vérification des références juridiques,
+  des effets sur les liens et décision d'édition **restent manuelles**.
+  Ni ce scan ni son manifeste ne suppriment de fichier ni ne purgent le CDN.
+- Une ressource déjà présente dans `public/` est potentiellement publique :
+  un lien d'interface « demander l'accès » ne peut pas la rendre privée.
+  Pour BB-07, les originaux privés restent en dehors de ce répertoire et
+  exigent un contrôle d'accès réel.
+
 ## Audit privé avant publication
 
 Auditer les originaux directement dans le workspace ignoré par Git :

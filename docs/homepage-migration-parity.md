@@ -20,7 +20,7 @@
 
 ## Parcours à comparer en navigateur
 
-| Locale | Home personnelle — 5 cartes | Abduction — 7 cartes |
+| Locale | Home personnelle — 6 cartes | Abduction — 7 cartes |
 | --- | --- | --- |
 | FR | `/home-preview` | `/abduction` |
 | EN | `/en/home-preview` | `/en/abduction` |
@@ -31,7 +31,7 @@ L'alias `/fr/home-preview` doit rediriger vers `/home-preview`. Tant que la basc
 
 ## Contrat de contenu
 
-**Home — 5 cartes** : « My Dear Daughter » avec l'ouverture historique et les deux paragraphes, « Patience and hope », « A long search », « Daddy loves you more than yesterday and less than tomorrow », « People I contacted ». Vérifier la disponibilité du contact et des liens d'archives ; le récit de la recherche doit rester **historique**, sans localiser actuellement l'enfant.
+**Home — 6 cartes** : « My Dear Daughter » avec l'ouverture historique et les deux paragraphes, « Patience and hope », « A long search », « Daddy loves you more than yesterday and less than tomorrow », « People I contacted » et notice d'identité sans nouveau détail personnel. Vérifier la disponibilité du contact et des liens d'archives ; le récit de la recherche doit rester **historique**, sans localiser actuellement l'enfant.
 
 **Abduction — 7 cartes** : sensibilisation à l'enlèvement d'enfants, lien de contact pour parents, ressources pour les pères, appels aux traducteurs norvégiens/suédois et allemands, notice de traitement des documents, explication de confidentialité. Vérifier les associations et les liens vers NRE/autorités centrales. Le contenu ne doit pas tirer de conclusion juridique sur un dossier individuel.
 
@@ -51,4 +51,3 @@ L'alias `/fr/home-preview` doit rediriger vers `/home-preview`. Tant que la basc
 Valider successivement **contenu**, images chargées (`naturalWidth > 0`), liens/ancres, traductions, clavier, modes d'affichage, réseau et SEO. Ne pas déduire la parité du nombre de tests de source ni de la présence d'un fichier dans GitHub. Les contrôles Playwright sur Chromium/Firefox/WebKit, WCAG 2.2 AA et la revue éditoriale demeurent ouverts selon la [roadmap](roadmap.md).
 
 Pour l'exploitation, les seules instructions de bascule sont dans [homepage-react-cutover.md](homepage-react-cutover.md). Pour les signatures d'incidents non déductibles du code, utiliser [operations.md](operations.md).
-
