@@ -254,6 +254,38 @@ def _worker(ctx, state_path, result_path):
             code = 127
     save(result_path, {"sha": ctx["sha"], "item": item, "returncode": code})
 
+def print_first_failed_job(ctx, state):
+    """Structured GitHub triage: no raw log bodies or accidental PASS."""
+    args = state.get("command", [])
+    if args[:3] != ["gh", "run", "view"]:
+        raise Refused("RUN_VIEW_INVALIDE")
+    data = gh(ctx, *args[1:])
+    if not isinstance(data, dict) or not isinstance(data.get("jobs"), list):
+        raise Refused("GH_JOBS_INVALIDE")
+    failures = [job for job in data["jobs"]
+                if isinstance(job, dict) and job.get("conclusion") == "failure"]
+    if not failures:
+        print("PREUVE=aucun job échoué identifiable ; examiner la conclusion du run")
+        return
+    first = failures[0]
+    job_id = first.get("databaseId")
+    if type(job_id) is int and job_id > 0:
+        print("JOB_ID=" + str(job_id))
+        print("COMMANDE_LOG=cd " + shlex.quote(str(ctx["root"])) +
+              " && gh run view --repo " + shlex.quote(ctx["repo"]["github"]) +
+              " --job " + str(job_id) + " --log-failed")
+    steps = first.get("steps")
+    if isinstance(steps, list):
+        step = next((x for x in steps if isinstance(x, dict) and
+                     x.get("conclusion") == "failure"), None)
+        if step is not None:
+            # No free-form step names or log payloads in the public report.
+            index = step.get("number")
+            if type(index) is int and index > 0:
+                print("FIRST_FAILED_STEP=" + str(index))
+    else:
+        print("STEPS=NOT_RUN")
+
 def check(ctx, state, seconds):
     state_path, result_path, lock_path = paths(ctx)
     item = state["item"]
@@ -263,6 +295,8 @@ def check(ctx, state, seconds):
     if item in STOP:
         print("NEEDS_FIX: traiter ce seul ITEM; une CI rouge n'est jamais un PASS")
         show(ctx, state)
+        if item in ("MASTER_RED", "PR_RED"):
+            print_first_failed_job(ctx, state)
         return 2
     if item not in LONG:
         raise Refused("ITEM_NON_AUTORISE")
