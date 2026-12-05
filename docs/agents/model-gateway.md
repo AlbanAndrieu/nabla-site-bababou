@@ -10,6 +10,13 @@ python3 scripts/agent/pass_triage.py gateway-example
 ```
 
 La commande produit un **exemple**, pas une configuration activée.
+Les limites par modèle doivent avoir **à la fois** `budget_limit` (USD)
+et `time_period` (`1d` dans le POC). Une valeur numérique isolée dans
+`model_max_budget` ne garantit pas l'application du plafond. Le
+`budget_duration` de la clé ne remplace pas la fenêtre de chaque modèle.
+Le budget total de clé est distinct de la somme des limites individuelles.
+La période et les compteurs effectifs doivent être vérifiés via l'API
+authentifiée du proxy.
 Elle prévoit l'ordre Codex puis Claude puis GPT-4.1, le mode raisonnement
 et l'effort medium pour Codex, ainsi que l'abandon des paramètres non pris
 en charge par les modèles de repli. La passerelle doit posséder les vrais
