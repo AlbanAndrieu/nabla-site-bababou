@@ -357,13 +357,16 @@ def gateway_example():
             print("      reasoning_effort: medium")
         else:
             print("      drop_params: true")
-    print("# model_max_budget par clé virtuelle, USD par période : " +
-          json.dumps(MODEL_CAPS, sort_keys=True))
+    # LiteLLM per-model caps are NOT enforced without an explicit time_period.
+    per_model = {name: {"budget_limit": cap, "time_period": "1d"}
+                 for name, cap in MODEL_CAPS.items()}
+    key_payload = {"models": FALLBACKS, "model_max_budget": per_model,
+                   "max_budget": sum(MODEL_CAPS.values()),
+                   "budget_duration": "1d"}
     print("# Virtual key payload example for /key/generate (review before using):")
-    print("# " + json.dumps({"models": FALLBACKS, "model_max_budget": MODEL_CAPS,
-                              "max_budget": sum(MODEL_CAPS.values()),
-                              "budget_duration": "1d"}, sort_keys=True))
-    print("# Configurer budget_duration, max_budget et accès modèles sur une clé dédiée.")
+    print("# " + json.dumps(key_payload, sort_keys=True))
+    print("# Each per-model limit requires budget_limit AND time_period.")
+    print("# Apply only through an approved private LiteLLM operator, never in CI.")
 
 def main():
     parser = argparse.ArgumentParser()
