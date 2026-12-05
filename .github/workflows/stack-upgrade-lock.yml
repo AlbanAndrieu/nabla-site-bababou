@@ -98,4 +98,3 @@ jobs:
           npm run test:unit
           npm run build
           npm run privacy:check:build
-
