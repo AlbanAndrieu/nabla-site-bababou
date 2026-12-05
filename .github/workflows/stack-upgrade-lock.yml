@@ -3,6 +3,11 @@ name: Stack upgrade regression (read-only Draft)
 on:
   pull_request:
     paths:
+      - "components/home/**"
+      - "lib/homeAudienceCopy.mjs"
+      - "unit-tests/homeCardsRecette.test.mjs"
+      - ".github/workflows/agent-triage-contract.yml"
+      - "mise.lock"
       - "package.json"
       - "package-lock.json"
       - ".nvmrc"
@@ -34,9 +39,14 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
+      - name: Install checksum-locked npm 12 via reviewed Mise action
+        uses: jdx/mise-action@08ae2a091c038e1e05ec6f5115dc5c69d5a2a6b8 # v5.1.2
+        with:
+          install_args: npm
+
       - name: Use pinned npm and immutable package lock
         run: |
-          npm install --global npm@12.2.1 --no-audit --no-fund
+          test "$(npm --version)" = "12.2.1"
           npm ci --no-audit --no-fund
 
       - name: Verify Next React intl and lockfile alignment
@@ -91,11 +101,66 @@ jobs:
           print("MISE_NODE_LOCK_OK:", production)
           PY
 
+      - name: Install checksum-locked npm 12 via reviewed Mise action
+        uses: jdx/mise-action@08ae2a091c038e1e05ec6f5115dc5c69d5a2a6b8 # v5.1.2
+        with:
+          install_args: npm
+
       - name: Test full unit suite, build and generated privacy under Node 24
         run: |
-          npm install --global npm@12.2.1 --no-audit --no-fund
+          test "$(npm --version)" = "12.2.1"
           npm ci --no-audit --no-fund
           npm run test:unit
           npm run build
           npm run privacy:check:build
 
+  workflow-audit:
+    name: Validate workflow safety and pre-commit formatting (Draft allowed)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout without credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Python for pinned pre-commit hooks
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+
+      - name: Install reviewed pre-commit CLI
+        run: python -m pip install --disable-pip-version-check pre-commit==4.6.2
+
+      - name: Run existing actionlint and zizmor audits without suppressions
+        run: |
+          pre-commit run actionlint --all-files
+          pre-commit run zizmor --all-files
+
+      - name: Check committed workflow EOF formatting
+        run: |
+          pre-commit run end-of-file-fixer --files .github/workflows/agent-triage-contract.yml .github/workflows/stack-upgrade-lock.yml
+          git diff --exit-code -- .github/workflows/agent-triage-contract.yml .github/workflows/stack-upgrade-lock.yml
+
+      - name: Validate React gallery, test and roadmap formatter parity
+        run: |
+          biome_rc=0
+          pre-commit run biome-check --files components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs || biome_rc=$?
+          if (( biome_rc != 0 )); then
+            echo "DETERMINISTIC_BIOME_PATCH_BEGIN"
+            git diff -- components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs
+            echo "DETERMINISTIC_BIOME_PATCH_END"
+            exit "$biome_rc"
+          fi
+          prettier_rc=0
+          pre-commit run prettier --files components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs docs/roadmap.md || prettier_rc=$?
+          if (( prettier_rc != 0 )); then
+            echo "DETERMINISTIC_PRETTIER_PATCH_BEGIN"
+            git diff -- components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs docs/roadmap.md
+            echo "DETERMINISTIC_PRETTIER_PATCH_END"
+            exit "$prettier_rc"
+          fi
+          pre-commit run trailing-whitespace --files components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs docs/roadmap.md
+          pre-commit run end-of-file-fixer --files components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs docs/roadmap.md
+          git diff --exit-code -- components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs docs/roadmap.md

@@ -82,21 +82,27 @@ specifiers = ["12.2.1"]
 
 [tools.npm."platforms.linux-arm64"]
 url = "https://registry.npmjs.org/npm/-/npm-12.2.1.tgz"
+checksum = "sha256:228bd64aaef23270dbdbd2cf3d5ef5c467602ef38c4066246cef1984adab9a67"
 
 [tools.npm."platforms.linux-arm64-musl"]
 url = "https://registry.npmjs.org/npm/-/npm-12.2.1.tgz"
+checksum = "sha256:228bd64aaef23270dbdbd2cf3d5ef5c467602ef38c4066246cef1984adab9a67"
 
 [tools.npm."platforms.linux-x64"]
 url = "https://registry.npmjs.org/npm/-/npm-12.2.1.tgz"
+checksum = "sha256:228bd64aaef23270dbdbd2cf3d5ef5c467602ef38c4066246cef1984adab9a67"
 
 [tools.npm."platforms.linux-x64-musl"]
 url = "https://registry.npmjs.org/npm/-/npm-12.2.1.tgz"
+checksum = "sha256:228bd64aaef23270dbdbd2cf3d5ef5c467602ef38c4066246cef1984adab9a67"
 
 [tools.npm."platforms.macos-arm64"]
 url = "https://registry.npmjs.org/npm/-/npm-12.2.1.tgz"
+checksum = "sha256:228bd64aaef23270dbdbd2cf3d5ef5c467602ef38c4066246cef1984adab9a67"
 
 [tools.npm."platforms.macos-x64"]
 url = "https://registry.npmjs.org/npm/-/npm-12.2.1.tgz"
+checksum = "sha256:228bd64aaef23270dbdbd2cf3d5ef5c467602ef38c4066246cef1984adab9a67"
 
 [[tools.pre-commit]]
 version = "4.6.2"
