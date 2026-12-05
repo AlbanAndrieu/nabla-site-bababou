@@ -1,59 +1,70 @@
 # Repository agent policy — Bababou
 
-**Canonical et court.** `docs/roadmap.md` décide des priorités BB-xx, `docs/engineering-roadmap.md` des conditions de sortie et `docs/agent-execution-modes.md` de l'utilisation de la workstation. Ne jamais charger toutes les roadmaps, tous les skills ni les journaux complets pour une seule tâche.
+**Autorité :** `docs/roadmap.md` porte les décisions BB-xx ;
+`docs/engineering-roadmap.md` porte les critères de réception.
+`scripts/agent/pass_triage.py` possède les priorités, les sources, les
+contrôles calculables et le verdict du compte rendu. Ne les recopier ni dans
+un prompt ni dans une skill.
 
-## Invariants de sécurité et publication
+## Sécurité et propriété du travail
 
-- Branche dédiée et PR Draft durant les modifications (**Keep the PR draft**). Ne jamais modifier `master`, fusionner automatiquement, activer Vercel/Cloudflare, détruire ou rediriger un ancien document sans autorisation spécifique. Keep pull-request descriptions in French.
-- Pas de `[skip ci]`, `[ci skip]`, `skip-checks: true` ni `git push --no-verify`. Conserver BetterLeaks, pre-commit, privacy, SAST/SCA/DAST, Playwright/axe, règles des branches et contrôles exact-SHA. Le `justfile` est l'interface locale canonique ; pas de seconde quality gate.
-- Contenu familial, juridique, identités, lieux et pièces : charger **à la demande** `.agents/skills/protect-family-privacy/SKILL.md` ; préserver les exceptions de publication approuvées, `public/index.html`, `public/404.html`, les archives HTML et les règles de parité/rollback. Un original public ne devient pas privé par un cadenas.
-- Ne jamais transmettre `.private-publication-source/**`, `.redaction-work/**`, secrets, données d'authentification ni originaux privés à GitHub, Context7, Dagger, Vercel ou un autre service tiers.
-- **Never claim a check passed unless it was actually executed** sur le SHA indiqué. `READY`, `skipped`, `steps=null`, une lecture API ou une PR fusionnée ne démontrent pas un PASS. Signaler `NOT_RUN`, `MISSING_TOOL` et `BLOCKED_NETWORK` lorsque nécessaire.
-- Lorsqu'un bot suit un échec post-merge, ne clore qu'après les deux derniers runs Quality `master` effectivement verts et ne jamais modifier une issue ayant reçu une intervention humaine.
+- Examiner les PR ouvertes **avant toute modification** ; reprendre la PR
+  compatible en priorité. Travailler sur une branche dédiée, synchronisée avec
+  `master`, et conserver la **PR Draft**. **Jamais de push direct sur
+  `master`, jamais de merge ni de publication Vercel/Cloudflare automatique.**
+- Aucun `[skip ci]`, `[ci skip]`, `skip-checks: true`, `--no-verify` ;
+  conserver BetterLeaks, privacy, pre-commit, SAST/SCA/DAST, Playwright/axe,
+  les protections de branches et les preuves au SHA exact.
+- Les documents familiaux, identités, pièces et sources privées nécessitent
+  `.agents/skills/protect-family-privacy/SKILL.md` avant toute édition.
+  Les originaux, `public/index.html`, `public/404.html` et les archives
+  conservent leurs exceptions approuvées et leur capacité de rollback.
+  Ne transmettre aucun secret ni fichier `.private-publication-source/**` ou
+  `.redaction-work/**` à un service externe.
+- Ne pas modifier des issues comportant une intervention humaine.
+  Ne pas clôturer une panne `master` sans deux derniers runs Quality
+  `master` effectivement réussis. Une fusion, un job `skipped`, un
+  artefact absent ou une lecture de code ne sont pas un test exécuté.
 
-## Exécution selon les capacités réellement observées
+## Protocole commun aux trois familles de modèles
 
-- **Claude Code sur workstation** : avec checkout Git et outils disponibles, exploiter CPU/RAM/caches **locaux**. `just agent-plan` est en lecture seule ; `just agent-verify offline`, `p0`, `publish` ou `browser` lancent les contrôles locaux correspondant aux ressources. `AGENT_WORKERS` peut réduire le nombre de workers ; aucun téléchargement implicite.
-- **Codex avec checkout réel** : mêmes commandes uniquement si exécutables, sans supposer SSH, navigateur, accès homelab, secrets ou mémoire/caches de la workstation.
-- **Codex/API sans checkout** : GitHub connector ciblé, PR/base/HEAD, diff, premier job/step échoué puis extrait pertinent. Préparer un commit atomique via l'API ; déclarer local L3, navigateur, build et scanners **NOT_RUN**. Pas de répétition d'essais réseau équivalents ni de prétendue utilisation de workstation.
-- Si l'outillage manque, poursuivre ce qui est faisable sans accès et noter le blocage réel. Aucun contournement des gates pour économiser des tokens ou crédits CI. Voir `docs/agent-execution-modes.md`.
+1. **Workspace explicite :** partir de la racine du clone Git, obtenue par
+   `git rev-parse --show-toplevel` ; passer `--root /chemin/absolu/du/clone`
+   à `python3 scripts/agent/pass_triage.py`. Un outil API sans clone ne
+   prétend jamais avoir exécuté ces commandes.
+2. **Lancer l'outil dès l'action suivante :**
+   `python3 scripts/agent/pass_triage.py start --root "$PWD"`.
+   Traiter **un seul ITEM imposé**, puis
+   `python3 scripts/agent/pass_triage.py check --root "$PWD"`.
+   Si la sortie demande une relance identique, appeler à nouveau `check` ;
+   le script attend et conserve la même exécution.
+3. **Jugement du modèle :** réparer le premier défaut constaté, faire la
+   revue de sécurité/confidentialité pertinente et committer un lot cohérent.
+   Le script ne corrige jamais le code métier. Pour un correctif déterministe,
+   `just quality-fix` puis revue du diff ; ne pas neutraliser les gates.
+4. **Jusqu'au compte rendu final, chaque message de l'agent contient un
+   appel d'outil effectif.** Les messages de simple intention ne constituent
+   pas un progrès. Le dernier appel est
+   `python3 scripts/agent/pass_triage.py report --root "$PWD"` ;
+   reprendre strictement son icône, son droit au silence et les états
+   `CODED`, `TESTED`, `DEPLOYED`, `ACCEPTED`, `NOT_RUN`.
+5. **Sans runtime local :** utiliser uniquement les connecteurs GitHub
+   ciblés, signaler `NOT_RUN` pour tout test non exécuté et proposer la
+   commande de réception Workstation. Aucun succès implicite.
 
-## Propriété des PR, rebase et cadence de publication
+**Skills de jugement à charger uniquement selon le sujet :**
+`roadmap-local-first`, `quality-follow-up`, `protect-family-privacy`,
+`next-migrate-locale-pages`, `next-dev-loop`, `agent-browser`.
+L'exécuteur doit suivre les chemins réels et les budgets du clone, sans
+supposer que le LAN, Docker, les navigateurs ou les secrets sont accessibles.
+Un seul lot révisable, jamais de micro-PR ou de merge.
 
-- **PR existante en priorité :** examiner les PR ouvertes, leur base, HEAD
-  et fichiers en commun. Réutiliser la PR compatible, et désigner une seule
-  PR propriétaire par `AGENTS.md`, `CLAUDE.md`, skill ou roadmap. Si aucune
-  PR ne convient, regrouper une unité testable avant d'en créer une nouvelle.
-- **Avant toute édition :** synchroniser la branche avec `master`, faire le
-  rebase et résoudre les conflits dans une worktree dédiée ; contrôler SHA,
-  diff et tests. Pas de `git push --force` aveugle ni suppression d'un
-  changement concurrent ; un historique réécrit exige un lease SHA vérifié.
-- **Une publication par lot cohérent :** accumuler les petites corrections
-  dans la PR Draft jusqu'à ce qu'elles forment un ensemble testé et révisé.
-  Exceptions : correctif urgent de sécurité/stabilité en production à
-  déployer, ou migration importante achevée exigeant la mise à jour
-  coordonnée des autres services. Ni micro-push ni rerun CI de confort.
-- Les gates de confidentialité familiale, BetterLeaks, SAST/SCA, DAST,
-  Playwright/axe et L3 restent obligatoires. **Pas de `[skip ci]` dans
-  Bababou**, pas de fusion ou cutover automatique. `NOT_RUN` n'est pas PASS.
+**Next.js 16 :** consulter, si présents, les guides locaux correspondants
+dans `node_modules/next/dist/docs/` avant de modifier une API Next.
+Ne jamais lancer un téléchargement ou codemod implicite pour reconstruire
+les consignes. `next.config.mjs` conserve `agentRules: false`.
 
-## OpenCode / small-model execution protocol
-
-1. Vérifier le checkout, la base distante et le HEAD actuel de la PR avant de reprendre une session. Un checkout vide ou un remote absent se résout en vérifiant le dépôt exact avant toute édition. Sélectionner **un** BB-xx et le skill correspondant. Passation : `PR@SHA | échec | fichiers | preuve | action`.
-2. Workstation uniquement : `node scripts/agent/capability-plan.mjs --json` puis `bash scripts/agent-quality-gate.sh --preflight` pour le scope. Aucun préflight shell présumé possible en mode API.
-3. Skills : `roadmap-local-first` pour plan/CI ; `quality-follow-up` pour échec et clôture ; `protect-family-privacy` avant publication familiale ; `next-migrate-locale-pages` avant migration ; `next-dev-loop` / `agent-browser` si serveur/navigateur réellement disponibles.
-4. Patch court puis test ciblé ; `bash scripts/agent-p0-check.sh` pour outillage agent. Converger les formateurs avec `bash scripts/agent-quality-gate.sh --fix`, examiner le diff, committer ; exécuter **une fois** `bash scripts/agent-publish.sh`, puis `bash scripts/agent-publish.sh --status`. Ne pas exécuter `just quality` suivi de `publish` sans besoin concret.
-5. `QG_AUTOFIX_REQUIRED` : corriger les mutations déterministes ; `QG_BASE_STALE` : inspecter/rebaser ; `QG_PUBLISH_PROOF_STALE` : refaire la preuve ; `QG_PUBLISH_PROTECTED_BRANCH` : arrêter. Si `steps=null`, investiguer runner/quota sans interpréter un code d'erreur inexistant.
-6. Résumé final : SHA, modifications, preuves réellement exécutées et résiduels dans la roadmap. **Never merge unless explicitly asked.**
-
-**Compléments :** agent `bababou` et relecteur `bababou-reviewer` indépendant en lecture seule ; `scripts/quality-gate.sh` est le contrôle commun. **Context7 is an optional documentation MCP** : **Prefer repository-local/versioned documentation first** ; P0/quality/publication **must remain fully usable offline without it**. Charger un seul passage de documentation Next réellement utile. Les hooks de Git s'installent avec `mise run hooks` lors du bootstrap d'un vrai checkout ; ne jamais les installer depuis un agent isolé.
-
-<!-- NEXT-AGENTS-MD-START -->[Next.js Docs Index]|root: ./node_modules/next/dist/docs|STOP. What you remember about Next.js is WRONG for this project. Always search docs and read before any task.|If docs missing, run this command first: npx @next/codemod agents-md --output AGENTS.md|01-app:{04-glossary.md}|01-app/01-getting-started:{01-installation.md,02-project-structure.md,03-layouts-and-pages.md,04-linking-and-navigating.md,05-server-and-client-components.md,06-fetching-data.md,07-mutating-data.md,08-caching.md,09-revalidating.md,10-error-handling.md,11-css.md,12-images.md,13-fonts.md,14-metadata-and-og-images.md,15-route-handlers.md,16-proxy.md,17-deploying.md,18-upgrading.md}|01-app/02-guides:{adopting-partial-prefetching.md,ai-agents.md,analytics.md,authentication.md,backend-for-frontend.md,building.md,caching-without-cache-components.md,cdn-caching.md,ci-build-caching.md,content-security-policy.md,css-in-js.md,custom-server.md,data-security.md,debugging.md,deploying-to-platforms.md,draft-mode.md,environment-variables.md,forms.md,how-revalidation-works.md,incremental-static-regeneration-cache-components.md,incremental-static-regeneration.md,instant-navigation.md,instrumentation.md,interactive-apps.md,internationalization.md,json-ld.md,lazy-loading.md,local-development.md,mcp.md,mdx.md,memory-usage.md,migrating-to-cache-components.md,multi-tenant.md,multi-zones.md,open-telemetry.md,package-bundling.md,ppr-platform-guide.md,prefetching.md,preserving-ui-state.md,preventing-flash-before-hydration.md,production-checklist.md,progressive-web-apps.md,public-static-pages.md,redirecting.md,rendering-philosophy.md,runtime-prefetching.md,sass.md,scripts.md,self-hosting.md,server-actions.md,single-page-applications.md,static-exports.md,streaming.md,tailwind-v3-css.md,third-party-libraries.md,videos.md,view-transitions.md}|01-app/02-guides/migrating:{app-router-migration.md,from-create-react-app.md,from-vite.md}|01-app/02-guides/testing:{cypress.md,jest.md,playwright.md,vitest.md}|01-app/02-guides/upgrading:{codemods.md,version-14.md,version-15.md,version-16.md}|01-app/03-api-reference:{07-edge.md,08-turbopack.md}|01-app/03-api-reference/01-directives:{use-cache-private.md,use-cache-remote.md,use-cache.md,use-client.md,use-server.md}|01-app/03-api-reference/02-components:{font.md,form.md,image.md,link.md,script.md}|01-app/03-api-reference/03-file-conventions/01-metadata:{app-icons.md,manifest.md,opengraph-image.md,robots.md,sitemap.md}|01-app/03-api-reference/03-file-conventions/02-route-segment-config:{dynamicParams.md,instant.md,maxDuration.md,preferredRegion.md,prefetch.md,runtime.md}|01-app/03-api-reference/03-file-conventions:{default.md,dynamic-routes.md,error.md,forbidden.md,instrumentation-client.md,instrumentation.md,intercepting-routes.md,layout.md,loading.md,mdx-components.md,middleware.md,not-found.md,page.md,parallel-routes.md,proxy.md,public-folder.md,route-groups.md,route.md,src-folder.md,template.md,unauthorized.md}|01-app/03-api-reference/04-functions:{after.md,cacheLife.md,cacheTag.md,catchError.md,connection.md,cookies.md,draft-mode.md,fetch.md,forbidden.md,generate-image-metadata.md,generate-metadata.md,generate-sitemaps.md,generate-static-params.md,generate-viewport.md,headers.md,image-response.md,io.md,next-request.md,next-response.md,next-root-params.md,not-found.md,permanentRedirect.md,redirect.md,refresh.md,revalidatePath.md,revalidateTag.md,unauthorized.md,unstable_cache.md,unstable_noStore.md,unstable_rethrow.md,updateTag.md,use-link-status.md,use-params.md,use-pathname.md,use-report-web-vitals.md,use-router.md,use-search-params.md,use-selected-layout-segment.md,use-selected-layout-segments.md,userAgent.md}|01-app/03-api-reference/05-config/01-next-config-js:{adapterPath.md,allowedDevOrigins.md,appDir.md,assetPrefix.md,authInterrupts.md,basePath.md,cacheComponents.md,cacheHandlers.md,cacheLife.md,compress.md,crossOrigin.md,cssChunking.md,deploymentId.md,devIndicators.md,distDir.md,env.md,expireTime.md,exportPathMap.md,generateBuildId.md,generateEtags.md,headers.md,htmlLimitedBots.md,httpAgentOptions.md,images.md,incrementalCacheHandlerPath.md,inlineCss.md,instrumentationClientInject.md,logging.md,mdxRs.md,onDemandEntries.md,optimizePackageImports.md,output.md,outputHashSalt.md,pageExtensions.md,partialPrefetching.md,poweredByHeader.md,prefetchInlining.md,productionBrowserSourceMaps.md,proxyClientMaxBodySize.md,reactCompiler.md,reactMaxHeadersLength.md,reactStrictMode.md,redirects.md,rewrites.md,sassOptions.md,serverActions.md,serverComponentsHmrCache.md,staleTimes.md,staticGeneration.md,supportsImmutableAssets.md,taint.md,trailingSlash.md,transpilePackages.md,turbopack.md,turbopackFileSystemCache.md,turbopackIgnoreIssue.md,turbopackMemoryEviction.md,turbopackRustReactCompiler.md,typedRoutes.md,typescript.md,urlImports.md,useLightningcss.md,useTypeScriptCli.md,webVitalsAttribution.md,webpack.md}|01-app/03-api-reference/05-config:{02-typescript.md,03-eslint.md}|01-app/03-api-reference/06-cli:{create-next-app.md,next.md}|01-app/03-api-reference/07-adapters:{01-configuration.md,02-creating-an-adapter.md,03-api-reference.md,04-testing-adapters.md,05-routing-with-next-routing.md,06-implementing-ppr-in-an-adapter.md,07-runtime-integration.md,08-invoking-entrypoints.md,09-output-types.md,10-routing-information.md,11-use-cases.md,12-immutable-static-assets.md}|02-pages/01-getting-started:{01-installation.md,02-project-structure.md,04-images.md,05-fonts.md,06-css.md,11-deploying.md}|02-pages/02-guides:{analytics.md,authentication.md,babel.md,ci-build-caching.md,content-security-policy.md,css-in-js.md,custom-server.md,debugging.md,deploying-to-platforms.md,draft-mode.md,environment-variables.md,forms.md,incremental-static-regeneration.md,instrumentation.md,internationalization.md,lazy-loading.md,mdx.md,multi-zones.md,open-telemetry.md,package-bundling.md,post-css.md,preview-mode.md,production-checklist.md,redirecting.md,sass.md,scripts.md,self-hosting.md,static-exports.md,tailwind-v3-css.md,third-party-libraries.md}|02-pages/02-guides/migrating:{app-router-migration.md,from-create-react-app.md,from-vite.md}|02-pages/02-guides/testing:{cypress.md,jest.md,playwright.md,vitest.md}|02-pages/02-guides/upgrading:{codemods.md,version-10.md,version-11.md,version-12.md,version-13.md,version-14.md,version-9.md}|02-pages/03-building-your-application/01-routing:{01-pages-and-layouts.md,02-dynamic-routes.md,03-linking-and-navigating.md,05-custom-app.md,06-custom-document.md,07-api-routes.md,08-custom-error.md}|02-pages/03-building-your-application/02-rendering:{01-server-side-rendering.md,02-static-site-generation.md,04-automatic-static-optimization.md,05-client-side-rendering.md}|02-pages/03-building-your-application/03-data-fetching:{01-get-static-props.md,02-get-static-paths.md,03-get-server-side-props.md,05-client-side.md}|02-pages/03-building-your-application/06-configuring:{12-error-handling.md}|02-pages/04-api-reference:{06-edge.md,08-turbopack.md}|02-pages/04-api-reference/01-components:{font.md,form.md,head.md,image-legacy.md,image.md,link.md,script.md}|02-pages/04-api-reference/02-file-conventions:{instrumentation.md,proxy.md,public-folder.md,src-folder.md}|02-pages/04-api-reference/03-functions:{get-initial-props.md,get-server-side-props.md,get-static-paths.md,get-static-props.md,next-request.md,next-response.md,use-params.md,use-report-web-vitals.md,use-router.md,use-search-params.md,userAgent.md}|02-pages/04-api-reference/04-config/01-next-config-js:{adapterPath.md,allowedDevOrigins.md,assetPrefix.md,basePath.md,bundlePagesRouterDependencies.md,compress.md,crossOrigin.md,deploymentId.md,devIndicators.md,distDir.md,env.md,exportPathMap.md,generateBuildId.md,generateEtags.md,headers.md,httpAgentOptions.md,images.md,logging.md,onDemandEntries.md,optimizePackageImports.md,output.md,pageExtensions.md,poweredByHeader.md,productionBrowserSourceMaps.md,proxyClientMaxBodySize.md,reactStrictMode.md,redirects.md,rewrites.md,serverExternalPackages.md,trailingSlash.md,transpilePackages.md,turbopack.md,typescript.md,urlImports.md,useLightningcss.md,useTypeScriptCli.md,webVitalsAttribution.md,webpack.md}|02-pages/04-api-reference/04-config:{01-typescript.md,02-eslint.md}|02-pages/04-api-reference/05-cli:{create-next-app.md,next.md}|02-pages/04-api-reference/06-adapters:{01-configuration.md,02-creating-an-adapter.md,03-api-reference.md,04-testing-adapters.md,05-routing-with-next-routing.md,06-implementing-ppr-in-an-adapter.md,07-runtime-integration.md,08-invoking-entrypoints.md,09-output-types.md,10-routing-information.md,11-use-cases.md}|03-architecture:{accessibility.md,fast-refresh.md,nextjs-compiler.md,supported-browsers.md}|04-community:{01-contribution-guide.md,02-rspack.md}<!-- NEXT-AGENTS-MD-END -->
-
-### Next.js docs before code
-
-Next.js 16 differs from older training data: read the matching guide in `node_modules/next/dist/docs/` before changing Next APIs or conventions. `agentRules: false` in `next.config.mjs` stops `next dev` from rewriting this file.
-
-### Measure before expanding CI
-
-Run `python3 scripts/github-actions-usage.py --days 30` locally with authenticated `gh` to compare per-workflow job wall time and retained artifacts for the four active repositories. The inventory is read-only and uses GitHub REST; it is intentionally **not** scheduled in GitHub Actions to avoid consuming the very credits it audits. Job wall minutes are only an operational proxy, **not** invoiced minutes; rely on GitHub Billing for authoritative usage. Run `--repo NAME` to narrow scope or repeat it to select multiple repositories. Review the worst offenders before adding jobs or artifacts, keep PDF uploads at one day, and preserve mandatory security checks on Ready for review.
+**Usage CI :** mesures GitHub Actions en lecture seule via
+`python3 scripts/github-actions-usage.py --days 30` si `gh` est authentifié.
+Les minutes de jobs ne sont pas des minutes facturées ; le budget reste
+distinct du verdict sécurité.
