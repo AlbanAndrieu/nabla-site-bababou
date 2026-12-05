@@ -11,6 +11,7 @@ import sys
 import time
 
 WAIT_LIMIT = 110.0
+COMMAND_LIMIT = 3600.0  # Bound background commands; never terminate an active job on re-entry.
 # Repository policy, source paths, priority and model caps live here, nowhere in prompts.
 REPOS = {
     "nabla-site-bababou": {
@@ -248,8 +249,13 @@ def _worker(ctx, state_path, result_path):
                  os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o600)
     with os.fdopen(fd, "wb") as stream:
         try:
-            code = subprocess.run(command, cwd=ctx["root"], stdin=subprocess.DEVNULL,
-                                  stdout=stream, stderr=subprocess.STDOUT).returncode
+            code = subprocess.run(
+                command, cwd=ctx["root"], stdin=subprocess.DEVNULL,
+                stdout=stream, stderr=subprocess.STDOUT,
+                timeout=COMMAND_LIMIT, check=False,
+            ).returncode
+        except subprocess.TimeoutExpired:
+            code = 124
         except OSError:
             code = 127
     save(result_path, {"sha": ctx["sha"], "item": item, "returncode": code})
