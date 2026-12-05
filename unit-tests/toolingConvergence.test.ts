@@ -5,7 +5,7 @@ import test from "node:test";
 const read = (path: string) =>
   readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("shared agent tooling follows the Node 26 Current development contract", async () => {
+test("shared agent tooling follows the Node 26 LTS development contract", async () => {
   const [setup, vscode, cursor, nextjs] = await Promise.all([
     read(".github/workflows/copilot-setup-steps.yml"),
     read(".vscode/copilot-instructions.md"),
@@ -53,7 +53,7 @@ test("GitHub primary Node workflows share .nvmrc as their source of truth", asyn
     read(".github/workflows/release.yml"),
   ]);
 
-  assert.equal(nvmrc.trim(), "v26.12.1");
+  assert.equal(nvmrc.trim(), "v26.13.1");
 
   for (const workflow of [quality, playwright, copilot, release]) {
     assert.match(workflow, /node-version-file:\s*"\.nvmrc"/);
@@ -149,7 +149,7 @@ test("security guidance reflects the current dependency and deployment boundary"
     security,
     /Vercel production uses its supported Node 24\.x runtime/,
   );
-  assert.match(security, /Node 26 Current/);
+  assert.match(security, /Node 26 LTS/);
   assert.match(
     security,
     /maintenance-only changes intentionally skip Semgrep, the production Next build and dependency scanning/,
