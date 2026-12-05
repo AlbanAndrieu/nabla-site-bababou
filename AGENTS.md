@@ -68,3 +68,7 @@ les consignes. `next.config.mjs` conserve `agentRules: false`.
 `python3 scripts/github-actions-usage.py --days 30` si `gh` est authentifié.
 Les minutes de jobs ne sont pas des minutes facturées ; le budget reste
 distinct du verdict sécurité.
+
+## Migration vers pass-triage commun
+
+Le [moteur principal](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/scripts/coder/devbox-pass-triage.py) et le [contrat d'extensions](https://github.com/AlbanAndrieu/nabla-openclaw/pull/57) sont maintenus par nabla-openclaw. Jusqu'à parité, continuer le protocole local ci-dessus. Cible BB-10 : convertir les faits P0, Quality et confidentialité propres à Bababou en extension contrôlée du moteur, sans rapport/triage autonome ni affaiblissement des protections. Pas d'installation automatique ; migration et recette `NOT_RUN` jusqu'aux preuves au SHA exact.
