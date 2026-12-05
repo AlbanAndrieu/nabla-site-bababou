@@ -284,6 +284,26 @@ sys.exit(15)
         self.assertIn("ITEM=P0", p.stdout)
         self.assertIn("STATUT=PENDING", p.stdout)
 
+    def test_worker_crash_cannot_become_infinite_in_progress(self):
+        self.assertIn("ITEM=P0", self.cli("start").stdout)
+        gitdir = Path(self.git("rev-parse", "--absolute-git-dir").stdout.strip())
+        cache = gitdir / "agent-pass-triage" / self.sha / "state.json"
+        state = json.loads(cache.read_text(encoding="utf-8"))
+        state["status"] = "RUNNING"
+        state["pid"] = 99999999
+        cache.write_text(json.dumps(state), encoding="utf-8")
+        p = self.cli("check", "--wait", "0.5")
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("WORKER_TERMINATED_WITHOUT_RESULT", p.stdout)
+        self.assertNotIn("just p0", self.calls())
+
+    def test_atomic_state_cache_leaves_no_fixed_tmp_file(self):
+        self.assertIn("ITEM=P0", self.cli("start").stdout)
+        gitdir = Path(self.git("rev-parse", "--absolute-git-dir").stdout.strip())
+        cache_dir = gitdir / "agent-pass-triage" / self.sha
+        self.assertTrue((cache_dir / "state.json").exists())
+        self.assertEqual(list(cache_dir.glob("*.tmp")), [])
+
     def test_wait_limit_110_seconds_for_120_second_tool(self):
         p = self.cli("check", "--wait", "111")
         self.assertEqual(p.returncode, 2)
