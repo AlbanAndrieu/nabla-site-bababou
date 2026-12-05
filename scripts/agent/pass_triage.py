@@ -8,6 +8,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 WAIT_LIMIT = 110.0
@@ -76,14 +77,19 @@ def paths(ctx):
     return d / "state.json", d / "result.json", d / "lock"
 
 def save(path, data):
-    tmp = path.with_suffix(".tmp")
-    fd = os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(data, f, sort_keys=True)
-        f.write("\n")
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, path)
+    """Atomic cache write. Unique temporary files survive concurrent/crashed writers."""
+    fd, filename = tempfile.mkstemp(prefix=path.name + "-", suffix=".tmp",
+                                     dir=path.parent)
+    temporary = Path(filename)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, sort_keys=True)
+            f.write("\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 def load(path):
     if not path.is_file():
@@ -314,6 +320,24 @@ def print_first_failed_job(ctx, state):
     else:
         print("STEPS=NOT_RUN")
 
+def worker_alive(pid):
+    if type(pid) is not int or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except (OSError, ValueError):
+        return False
+    # Linux processes in zombie state no longer execute their worker.
+    stat = Path("/proc") / str(pid) / "stat"
+    if stat.is_file():
+        try:
+            if stat.read_text(encoding="ascii").split(") ", 1)[1][:1] == "Z":
+                return False
+        except (OSError, IndexError):
+            return False
+    return True
+
+
 def check(ctx, state, seconds):
     state_path, result_path, lock_path = paths(ctx)
     item = state["item"]
@@ -348,6 +372,9 @@ def check(ctx, state, seconds):
     until = time.monotonic() + seconds
     while True:
         result = load(result_path)
+        if result is None and not worker_alive(latest.get("pid")):
+            print("FAILED: WORKER_TERMINATED_WITHOUT_RESULT ; aucune nouvelle exécution automatique")
+            return 2
         if result and result.get("item") == item:
             if result.get("returncode") == 0:
                 print("PASS: " + item + " HEAD=" + ctx["sha"])
