@@ -51,4 +51,3 @@ L'alias `/fr/home-preview` doit rediriger vers `/home-preview`. Tant que la basc
 Valider successivement **contenu**, images chargées (`naturalWidth > 0`), liens/ancres, traductions, clavier, modes d'affichage, réseau et SEO. Ne pas déduire la parité du nombre de tests de source ni de la présence d'un fichier dans GitHub. Les contrôles Playwright sur Chromium/Firefox/WebKit, WCAG 2.2 AA et la revue éditoriale demeurent ouverts selon la [roadmap](roadmap.md).
 
 Pour l'exploitation, les seules instructions de bascule sont dans [homepage-react-cutover.md](homepage-react-cutover.md). Pour les signatures d'incidents non déductibles du code, utiliser [operations.md](operations.md).
-
