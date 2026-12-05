@@ -35,21 +35,21 @@ contrôler le nouveau commit puis vérifier les **deux derniers runs Quality
 sur `master` réussis**, conformément à `AGENTS.md`. Aucune correction
 n'est revendiquée par cette simple documentation.
 
-## Critères par BB-xx — ordre propriétaire inchangé
+## Critères par BB-xx — ordre propriétaire A → B → E → D → C
 
 | ID | Critère de sortie factuel |
 | --- | --- |
 | BB-02 | Quality `master` restaurée sur nouveau SHA + deux derniers runs réussis ; qualification des cinq MEDIUM ZAP, Nuclei complet après restriction, SAST/SCA/Trivy maintenus, WAF mesuré ou blocage forfait explicitement signalé. |
 | BB-03 | Recette sur Preview exact-SHA des 6 cartes Home et 7 Abduction, contenu approuvé, liens, images, footer, 4 langues et styles sans réintroduction du CSS legacy. |
-| BB-04 | BB-01/02/03/08/09 reçus, conformité des URLs/canonical/hreflang, rollback testé et **GO distinct** avant bascule de `/`. |
-| BB-05 | Parité contacts, `public/arf.json`, navigation clavier, liens historiques et approbation indépendante des redirections. |
-| BB-08 | Export Vercel Usage 30 jours daté, périmètre d'équipe, unités réelles CPU/mémoire/invocations/coûts, seuils 50/75/90 %, budget et droits WAF documentés. |
 | BB-09 | WCAG 2.2 AA, 320 px/200 %, axe, trois moteurs, 4 locales, clavier/focus, impression/PDF et métadonnées SEO sur déploiement nommé. |
+| BB-05 | Parité contacts, `public/arf.json`, navigation clavier, liens historiques et approbation indépendante des redirections. |
+| BB-11 | Parité des 13 messages et documents externes, liens/ancres, PDF, impression, footer ; décision de redirection explicite. |
+| BB-10 | Contrat `reactLegacyStyleOwnership.test.mjs`, refactorings soumis à parité ; PR #300 : tests hermétiques agents, exécution réelle sur GPT-4.1/Codex/Claude au même SHA avec coûts/durées, budget LiteLLM appliqué et reçu séparément. |
 | BB-01 | Inventaire local des métadonnées `public/` en lecture seule et manifeste privé facultatif `0600`, puis maintien/caviardage/retrait **approuvés pièce par pièce**. |
 | BB-06 | `data/nre-evidence.public.json` cohérent avec week-ends, exceptions attestées, sources et i18n ; estimations distinguées des faits. |
 | BB-07 | Cloudflare Access/MFA et ACL, validation `iss/aud/exp`, tests 401/403 et révocation, interdiction de cache public, GO d'ouverture. |
-| BB-10 | Contrat `reactLegacyStyleOwnership.test.mjs`, refactorings soumis à parité ; PR #300 : tests hermétiques agents, exécution réelle sur GPT-4.1/Codex/Claude au même SHA avec coûts/durées, budget LiteLLM appliqué et reçu séparément. |
-| BB-11 | Parité des 13 messages et documents externes, liens/ancres, PDF, impression, footer ; décision de redirection explicite. |
+| BB-08 | Export Vercel Usage 30 jours daté, périmètre d'équipe, unités réelles CPU/mémoire/invocations/coûts, seuils 50/75/90 %, budget et droits WAF documentés. |
+| BB-04 | BB-01/02/03/08/09 reçus, conformité des URLs/canonical/hreflang, rollback testé et **GO distinct** avant bascule de `/`. |
 
 ## Procédures ciblées de réception — sans relancer les scans inutiles
 
