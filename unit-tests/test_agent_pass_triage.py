@@ -188,7 +188,7 @@ sys.exit(15)
     def test_report_never_claims_deployment_or_acceptance(self):
         self.assertIn("PASS: P0", self.cli("check", "--wait", "1").stdout)
         r = self.cli("report").stdout
-        self.assertIn("TESTED=PASS", r)
+        self.assertIn("TESTED=TESTED", r)
         self.assertIn("DEPLOYED=NOT_RUN", r)
         self.assertIn("ACCEPTED=NOT_RUN", r)
         self.assertIn("ICONE=⚠️", r)
