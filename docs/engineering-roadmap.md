@@ -1,6 +1,6 @@
 # Roadmap d’ingénierie — Site Bababou
 
-**Mise à jour le 2 décembre 2026 — référence `master@38df8902`.** Ce document complète l’unique [roadmap des priorités](roadmap.md) : **méthodes, critères de sortie et commandes**, sans répliquer une liste de tâches par passe. Les détails d’exécution historiques sont conservés dans [l’archive](archive/roadmap-loop-through-2026-12-02.md).
+**Mise à jour le 4 décembre 2026 — références `master@38df8902` et DAST du 2 décembre.** Ce document complète l’unique [roadmap des priorités](roadmap.md) : **méthodes, critères de sortie et commandes**, sans répliquer une liste de tâches par passe. Les détails d’exécution historiques sont conservés dans [l’archive](archive/roadmap-loop-through-2026-12-02.md).
 
 ## Définition de terminé
 
@@ -32,14 +32,14 @@
 | --- | --- | --- |
 | CI / Node 24 / Docker | [#294](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/294) fusionnée ; [Quality #46954105163](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46954105163) et [Docker #46954105207](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46954105207) PASS sur `b386aa7e`. Les corrections Stylelint/npm de [#291](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/291) sont fusionnées. | [Quality `master@38df8902` #46956951299](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46956951299) **PASS** le 02/12 ; maintenir la surveillance des nouveaux commits sans rouvrir les défauts du 29/11. |
 | ZAP Preview | [#46955401748](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46955401748) PASS, exact SHA #294 ; fallback automatique ZAP si `repository_dispatch` manque. | Garder l’obligation d’un vrai statut `OWASP ZAP Preview=success`, le checkout SHA, l’auth Vercel et la suppression des preuves brutes. |
-| ZAP Production | [#46274112576](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46274112576) : scan PASS, H0/M6/L4/I6 ; exécution [#46957163033](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46957163033) non terminée à la réconciliation. | Traiter les WARN (CSP 10055, CORS 10098, code disclosure 10099, SRI 90003), distinguer faux positif démontré et finding, relancer ; SARIF **expurgé** uniquement. |
+| ZAP Production | Le 02/12 et le [04/12 sur `master@83c8ee26`](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47347374873), jobs réussis et SARIF minimisés concordants : **H0 M5**, trois `10055`, un `10099` et un `90003`. | Qualifier les cinq alertes avec les preuves autorisées. Comparatif M6 → M5 bloqué par l'absence de SARIF du 29/11 dans GitHub. Voir le [relevé ZAP/WAF](security-zap-waf-remediation.md). |
 | Nuclei | 55 min max de scan, 2 req/s, conditions CVE restreintes à la pile servie. | Produire la preuve d’une exécution **complète**, nombre de modèles chargés, statut, couverture et éventuel WAF 429 ; aucun doublon de planning ni contournement. |
-| WAF | Dernier état vérifié du 29/11 : règles en `log`, tentative `deny` refusée `payment_required`. | Dans [nabla-compose](https://github.com/AlbanAndrieu/nabla-compose), inventaire/import, compatibilité forfait, plan Terraform ciblé approuvé, test et rollback ; **aucun apply automatique**. |
+| WAF | Configuration active Vercel relue le **04/12** : SQLi/XSS/RCE et générique en `log`, Bot Protection en `challenge`, aucune règle de débit. [Compose #450](https://github.com/AlbanAndrieu/nabla-compose/pull/450) fusionnée (tests/contrôle de plan seulement). | Éligibilité du forfait (`payment_required` connu), plan importé vérifié dans Garage, revue de la règle 300/60/IP et validation financière avant tout apply, puis recette 429/403/Preview et rollback. **Aucun apply automatique**. |
 
 Commandes canoniques, dans l’ordre correspondant au périmètre :
 
 ```bash
-just docs-audit
+just docs-audit                  # 11 IDs BB-xx, ordre approuvé, tests négatifs
 just nuclei-zap-parity-test
 just zap-report-privacy-test
 just waf-snapshot-test

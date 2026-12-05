@@ -103,6 +103,7 @@ P0_TESTS=(
     "unit-tests/opencodeAgentContract.test.ts"
     "unit-tests/migration-structure.test.ts"
     "unit-tests/verifySecurityAuditSkill.test.mjs"
+    "unit-tests/roadmapIdContract.test.mjs"
 )
 
 if [[ "${VERBOSE}" == true ]]; then
@@ -112,6 +113,8 @@ else
 fi
 
 require_supported_js_toolchain QG_P0
+
+run_compact_report "P0 roadmap documentation" node scripts/quality/docs-roadmap-consistency.mjs
 
 if [[ "${VERBOSE}" == true ]]; then
     node --experimental-strip-types --test "${P0_TESTS[@]}"

@@ -33,4 +33,13 @@ Ne pas lancer simultanément deux builds Next / ZAP / Playwright complets par d�
 4. Ne pas répéter des polls d'un même run inchangé, ni recopier des logs entiers, des SHAs historiques ou les contenus détaillés des skills.
 5. États explicites : `PASS` (test réellement exécuté), `FAIL`, `NOT_RUN`, `BLOCKED_NETWORK`, `MISSING_TOOL`. Un `READY` ou un test L0 n'est pas une recette E2E.
 
+## Configuration Codex du dépôt
+
+Sur un projet approuvé dans Codex, [`.codex/config.toml`](../.codex/config.toml)
+fixe un effort de raisonnement moyen par défaut. La session choisit son modèle
+et peut augmenter l'effort pour une décision complexe. Les consignes communes
+restent dans `AGENTS.md` et les procédures ciblées dans `.agents/skills/`.
+Conserver les identifiants, les réglages de confiance locaux et les accès MCP
+privés dans la configuration personnelle.
+
 **Invariants** : publication familiale uniquement après `protect-family-privacy` ; données sensibles hors cloud public ; anciennes pages, pièces et 404 conservées jusqu'au GO ; SAST/SCA/DAST, BetterLeaks, privacy et protections de branches jamais neutralisés. PR Draft, aucun merge automatique.

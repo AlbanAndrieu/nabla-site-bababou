@@ -39,7 +39,7 @@
 
 ## OpenCode / small-model execution protocol
 
-1. Lire la PR courante, `git status --short`, HEAD et diff limité ; **une** section BB-xx et **un** skill correspondant. Passation en une ligne : `PR@SHA | échec | fichiers | preuve | action`.
+1. Vérifier le checkout, la base distante et le HEAD actuel de la PR avant de reprendre une session. Un checkout vide ou un remote absent se résout en vérifiant le dépôt exact avant toute édition. Sélectionner **un** BB-xx et le skill correspondant. Passation : `PR@SHA | échec | fichiers | preuve | action`.
 2. Workstation uniquement : `node scripts/agent/capability-plan.mjs --json` puis `bash scripts/agent-quality-gate.sh --preflight` pour le scope. Aucun préflight shell présumé possible en mode API.
 3. Skills : `roadmap-local-first` pour plan/CI ; `quality-follow-up` pour échec et clôture ; `protect-family-privacy` avant publication familiale ; `next-migrate-locale-pages` avant migration ; `next-dev-loop` / `agent-browser` si serveur/navigateur réellement disponibles.
 4. Patch court puis test ciblé ; `bash scripts/agent-p0-check.sh` pour outillage agent. Converger les formateurs avec `bash scripts/agent-quality-gate.sh --fix`, examiner le diff, committer ; exécuter **une fois** `bash scripts/agent-publish.sh`, puis `bash scripts/agent-publish.sh --status`. Ne pas exécuter `just quality` suivi de `publish` sans besoin concret.

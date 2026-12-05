@@ -163,6 +163,7 @@ code-footprint-test:
 
 # Dependency-free documentation, script-entrypoint and roadmap parity audit.
 docs-audit:
+    node --test unit-tests/roadmapIdContract.test.mjs
     node scripts/quality/docs-roadmap-consistency.mjs
 
 # Read-only SSG/ISR/Function audit, adapted from nabla-site-alban; no API or CPU estimate.
