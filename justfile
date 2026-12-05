@@ -77,6 +77,20 @@ alias test-unit := unit
 
 alias test-a11y := a11y
 
+# Dedicated stdlib contracts; never installs Python packages or contacts providers.
+agent-triage-test:
+    python3 -m unittest discover -s unit-tests -p 'test_agent_*.py' -v
+
+# The only deterministic first action in a real branch/PR worktree.
+agent-triage-start:
+    python3 scripts/agent/pass_triage.py start --root "$PWD"
+
+agent-triage-check:
+    python3 scripts/agent/pass_triage.py check --root "$PWD"
+
+agent-triage-report:
+    python3 scripts/agent/pass_triage.py report --root "$PWD"
+
 preflight:
     bash scripts/agent-quality-gate.sh --preflight
 
