@@ -133,11 +133,8 @@ La nouvelle version transitive `@swc/core` est `1.16.30` :
 version a été révisé explicitement. Les politiques Renovate (âge minimal
 des releases de routine, absence d'automerge) restent intactes.
 
-**Résiduel** : `mise.toml` garde Node 24 par choix de compatibilité ;
-`mise.lock` est toujours à `24.22.1` et doit être régénéré
-avec les vraies empreintes checksum avant d'annoncer le runtime
-local Mise mis à niveau. La version Node du déploiement Vercel
-nécessite une observation réelle. Aucune mise en production autorisée.
+**Mise verrouillé** : `mise.toml` garde Node 24 par choix de compatibilité ;
+`mise.lock` référence désormais `24.23.0` avec **7 empreintes SHA-256** de plateformes obtenues et vérifiées par la CLI Mise, sans installation d'un outil additionnel. La version Node du déploiement Vercel exige toujours une observation réelle. Aucune mise en production autorisée.
 
 ## Enregistrement de la preuve et dépendances externes
 
