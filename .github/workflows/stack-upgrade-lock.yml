@@ -61,3 +61,76 @@ jobs:
         run: npm run check
 
       # Zero write permissions; no mutation of PR, deployment, WAF or workflows.
+
+  node24:
+    name: Node 24 production compatibility (Draft allowed, read-only)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Checkout without credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Node 24 from production compatibility pin
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: ".nvmrc-production"
+
+      - name: Test full unit suite, build and generated privacy under Node 24
+        run: |
+          npm install --global npm@12.2.1 --no-audit --no-fund
+          npm ci --no-audit --no-fund
+          npm run test:unit
+          npm run build
+          npm run privacy:check:build
+
+  mise-lock:
+    name: Regenerate cryptographically pinned Node 24 Mise lock (read-only)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout without credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Mise action (no repository token)
+        uses: jdx/mise-action@08ae2a091c038e1e05ec6f5115dc5c69d5a2a6b8 # v5.1.2
+        with:
+          install_args: npm
+
+      - name: Resolve verified Node 24.23.0 checksums without installing it
+        run: |
+          MISE_SAFE=1 mise lock node@24.23.0
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, re, subprocess
+          old = subprocess.check_output(["git", "show", "HEAD:mise.lock"], text=True)
+          new = Path("mise.lock").read_text(encoding="utf-8")
+          begin = "[[tools.node]]\n"
+          end = "[[tools.npm]]\n"
+          assert old.count(begin) == new.count(begin) == 1
+          assert old.count(end) == new.count(end) == 1
+          oa, ob = old.split(begin, 1)
+          na, nb = new.split(begin, 1)
+          oldnode, otail = ob.split(end, 1)
+          newnode, ntail = nb.split(end, 1)
+          assert oa == na and otail == ntail, "non-Node lock entries changed"
+          assert 'version = "24.23.0"' in newnode
+          assert 'v24.22.1' not in newnode
+          checksum_count = len(re.findall(r'checksum = "sha256:[0-9a-f]{64}"', newnode))
+          assert checksum_count >= 7, "missing platform integrity checksums"
+          payload = begin + newnode
+          pieces = [payload[n:n + 1000] for n in range(0, len(payload), 1000)]
+          print("MISE_NODE_BEGIN=" + str(len(pieces)), flush=True)
+          for idx, part in enumerate(pieces):
+              print("MISE_NODE_PART_" + str(idx).zfill(5) + "=" +
+                    json.dumps(part), flush=True)
+          print("MISE_NODE_END=" + str(len(pieces)), flush=True)
+          print("MISE_LOCK_NODE_VERIFIED checksum_count=" + str(checksum_count))
+          PY
+
+      # Strictly read-only, no push and no credentials persisted.
