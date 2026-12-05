@@ -51,45 +51,18 @@ function assertAncestor(tag) {
   }
 }
 
-try {
-  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-  const packageVersion = pkg.version;
-  semverParts(packageVersion);
-  const tags = run("git", ["tag", "--list"]).split("\n");
-  const existing = latest(tags, true);
-  const legacy = latest(tags, false);
-  if (existing) {
-    if (legacy && compareVersions(legacy, existing.slice(1)) > 0) {
-      throw new Error(
-        "Numeric release is newer than the latest v-tag; manual audit required",
-      );
-    }
-    assertAncestor(existing);
-    if (compareVersions(existing.slice(1), packageVersion) > 0) {
-      throw new Error("Latest v-prefixed release is newer than package.json");
-    }
-    console.log(`RELEASE_TAG_OK existing=${existing}`);
-    process.exit(0);
-  }
-
-  if (!legacy || compareVersions(legacy, packageVersion) > 0) {
-    throw new Error("No valid legacy baseline compatible with package.json");
-  }
-  assertAncestor(legacy);
-  const repository = process.env.GITHUB_REPOSITORY;
-  if (!repository || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
-    throw new Error("GITHUB_REPOSITORY must be an owner/repo identifier");
-  }
+function assertReleaseExists(repository, tag) {
   try {
-    run("gh", ["release", "view", legacy, "--repo", repository]);
+    run("gh", ["release", "view", tag, "--repo", repository]);
   } catch {
     throw new Error("Legacy tag has no verifiable GitHub Release");
   }
+}
 
-  const target = run("git", ["rev-parse", `${legacy}^{commit}`]);
-  if (args[0] !== "--apply") {
+function publishAlias(repository, legacy, target, apply) {
+  if (!apply) {
     console.log(`RELEASE_TAG_CHECK alias=v${legacy} target=${target}`);
-    process.exit(0);
+    return;
   }
 
   // A failed POST may have persisted server-side even when its response was lost.
@@ -132,6 +105,49 @@ try {
   console.log(
     `RELEASE_TAG_${created ? "CREATED" : "REUSED"} alias=v${legacy} target=${target}`,
   );
+}
+
+try {
+  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  const packageVersion = pkg.version;
+  semverParts(packageVersion);
+  const tags = run("git", ["tag", "--list"]).split("\n");
+  const existing = latest(tags, true);
+  const legacy = latest(tags, false);
+  const repository = process.env.GITHUB_REPOSITORY;
+  if (!repository || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
+    throw new Error("GITHUB_REPOSITORY must be an owner/repo identifier");
+  }
+
+  if (existing) {
+    assertAncestor(existing);
+    if (compareVersions(existing.slice(1), packageVersion) > 0) {
+      throw new Error("Latest v-prefixed release is newer than package.json");
+    }
+
+    if (legacy && compareVersions(legacy, existing.slice(1)) > 0) {
+      if (compareVersions(legacy, packageVersion) > 0) {
+        throw new Error("No valid legacy baseline compatible with package.json");
+      }
+      assertAncestor(legacy);
+      assertReleaseExists(repository, legacy);
+      const target = run("git", ["rev-parse", `${legacy}^{commit}`]);
+      publishAlias(repository, legacy, target, args[0] === "--apply");
+      process.exit(0);
+    }
+
+    console.log(`RELEASE_TAG_OK existing=${existing}`);
+    process.exit(0);
+  }
+
+  if (!legacy || compareVersions(legacy, packageVersion) > 0) {
+    throw new Error("No valid legacy baseline compatible with package.json");
+  }
+  assertAncestor(legacy);
+  assertReleaseExists(repository, legacy);
+
+  const target = run("git", ["rev-parse", `${legacy}^{commit}`]);
+  publishAlias(repository, legacy, target, args[0] === "--apply");
 } catch (error) {
   console.error(`RELEASE_TAG_BLOCKED: ${error.message}`);
   process.exit(1);
