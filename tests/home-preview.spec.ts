@@ -69,7 +69,7 @@ for(const {code,home,fathers} of locales){
       await expect(page.locator(`#preview-story-gallery a[href="${card.href}"]`)).toHaveCount(1);
     }
   });
-  test(`${code} parent page: native resources, six cards and disclosure`,async({page})=>{
+  test(`${code} parent page: native resources, seven cards and disclosure`,async({page})=>{
     const r=await page.goto(fathers);
     expect(r?.status()).toBe(200);
     const c=homeAudienceCopy(code).fathers;
@@ -89,6 +89,36 @@ for(const {code,home,fathers} of locales){
     await notice.locator("summary").click();
     await expect(notice).toHaveAttribute("open","");
     await expect(notice).toContainText(c.noticeText);
+  });
+
+  test(`${code} print keeps the review cards together without site controls`, async ({ page }) => {
+    const surfaces = [
+      { path: home, gallery: "#preview-story-gallery", count: 6 },
+      { path: fathers, gallery: "#abduction-cards", count: 7 },
+    ];
+
+    for (const { path, gallery, count } of surfaces) {
+      await page.emulateMedia({ media: "screen", colorScheme: "dark" });
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      const print = page.locator("[data-site-print-control]");
+      const footer = page.getByRole("contentinfo");
+      await expect(print).toBeVisible();
+      await expect(footer).toBeVisible();
+
+      await page.emulateMedia({ media: "print", colorScheme: "dark" });
+      await expect(print).toBeHidden();
+      await expect(footer).toBeHidden();
+      await expect(page.locator("main h1")).toBeVisible();
+      await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+
+      const cards = page.locator(gallery).getByRole("listitem");
+      await expect(cards).toHaveCount(count);
+      const breakPolicies = await cards.evaluateAll((items) =>
+        items.map((item) => getComputedStyle(item).breakInside),
+      );
+      expect(breakPolicies, path).toEqual(Array(count).fill("avoid"));
+    }
   });
 }
 
