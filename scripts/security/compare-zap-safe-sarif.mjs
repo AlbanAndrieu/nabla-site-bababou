@@ -24,7 +24,9 @@ function countRules(report) {
 export function compareSafeZapReports(before, after) {
   const baseline = countRules(before);
   const current = countRules(after);
-  const ids = [...new Set([...baseline.counts.keys(), ...current.counts.keys()])].sort();
+  const ids = [
+    ...new Set([...baseline.counts.keys(), ...current.counts.keys()]),
+  ].sort();
   const changes = ids.map((key) => {
     const [level, ruleId] = key.split(":");
     const previousCount = baseline.counts.get(key) ?? 0;
@@ -73,12 +75,18 @@ function main(argv) {
     readMinimized(argv[1]),
   );
   console.log(JSON.stringify(comparison));
-  if (argv[2] === "--strict" && comparison.status === "FINDING_COUNT_INCREASE") {
+  if (
+    argv[2] === "--strict" &&
+    comparison.status === "FINDING_COUNT_INCREASE"
+  ) {
     process.exitCode = 2;
   }
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+if (
+  process.argv[1] &&
+  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
+) {
   try {
     main(process.argv.slice(2));
   } catch {
