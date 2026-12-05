@@ -56,6 +56,29 @@ dans le retour d'expérience sont **externes** à ce dépôt : taille initiale
 45 Ko, version 31→18 Ko et mesures annoncées sont des données de référence,
 pas une validation locale de Bababou.
 
+## Taille avant/après des consignes allégées (octets Git)
+
+| Texte | Avant | Après | Réduction |
+| --- | ---: | ---: | ---: |
+| `AGENTS.md` | 16 259 | 4 108 | 74.7 % |
+| `CLAUDE.md` | 2 212 | 1 286 | 41.9 % |
+| `.agents/skills/roadmap-local-first/SKILL.md` | 3 144 | 1 255 | 60.1 % |
+| `.agents/skills/quality-follow-up/SKILL.md` | 7 365 | 1 800 | 75.6 % |
+| `.agents/skills/local-first-quality/SKILL.md` | 2 258 | 1 026 | 54.6 % |
+| `.opencode/agents/bababou.md` | 1 606 | 959 | 40.3 % |
+| `.github/copilot-instructions.md` | 1 759 | 1 397 | 20.6 % |
+
+Les trois skills d'exécution ainsi allégées restent chacune sous **20 KiB**.
+La skill de confidentialité (>20 KiB) n'a **pas** été tronquée : elle contient
+des obligations de publication et un dictionnaire de détection sensibles,
+hors contexte par défaut. Les autres skills vendor >20 KiB sont optionnelles.
+
+**Inventaire exhaustif horodaté :**
+[184 textes et gabarits identifiés](agent-text-inventory-20261205.tsv),
+issus des tailles Git de `master`. Cette annexe distingue les règles Cursor
+conditionnelles, les prompts juridiques publics non injectés et les workflows
+non-LLM. L'exécution effective d'un modèle n'est pas déduite d'un chemin.
+
 ## Classement des règles d'origine
 
 Chaque ligne est un **ensemble normatif atomique** du snapshot indiqué ;
