@@ -82,7 +82,8 @@ test("BB-03 recette: internal card links keep the locale prefix, external ones a
         if (href.startsWith("https://")) continue;
         assert.match(href, /^\/[a-z-]/, href);
         if (href.endsWith(".html")) continue; // published archive, unlocalised
-        if (prefix) assert.ok(href.startsWith(prefix + "/"), `${locale} ${href}`);
+        if (prefix)
+          assert.ok(href.startsWith(prefix + "/"), `${locale} ${href}`);
         else assert.doesNotMatch(href, /^\/(en|de|no)\//, href);
       }
     }
@@ -101,11 +102,16 @@ test("BB-03 accessibility: every gallery link has a unique accessible name and k
       assert.ok(names.every((name, i) => name.startsWith(cards[i].link)));
     }
   }
-  const galleryCss = read("components/home/LegacyStoryGallerySection.module.css");
+  const galleryCss = read(
+    "components/home/LegacyStoryGallerySection.module.css",
+  );
   assert.match(galleryCss, /\.body a:focus-visible\s*\{/);
   assert.match(galleryCss, /min-height:\s*2\.75rem/);
   const media = read("components/home/GalleryCardMedia.tsx");
   assert.match(media, /alt=""/);
   assert.match(media, /aria-hidden="true"/);
-  assert.match(sources.fathers, /rel=\{card\.href\.startsWith\("https:\/\/"\) \? "noopener noreferrer" : undefined\}/);
+  assert.match(
+    sources.fathers,
+    /rel=\{card\.href\.startsWith\("https:\/\/"\) \? "noopener noreferrer" : undefined\}/,
+  );
 });
