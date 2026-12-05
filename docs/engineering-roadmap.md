@@ -1,85 +1,132 @@
 # Roadmap d’ingénierie — Site Bababou
 
-**Mise à jour le 5 décembre 2026 — preuves DAST des 2/4 décembre, contrôles BB-01 et BB-02 préparés.** Ce document complète l’unique [roadmap des priorités](roadmap.md) : **méthodes, critères de sortie et commandes**, sans répliquer une liste de tâches par passe. Les détails d’exécution historiques sont conservés dans [l’archive](archive/roadmap-loop-through-2026-12-02.md).
+**Gates techniques réconciliées le 5 décembre 2026.** Ce document complète l'unique [roadmap des priorités](roadmap.md) : **critères de réception, commandes et preuves**, sans deuxième backlog. Les décisions et preuves anciennes sont dans l'[archive](archive/roadmap-loop-through-2026-12-02.md).
 
-## Définition de terminé
+## Chaîne de preuves (ne pas confondre les états)
 
-1. **L0 — Source** : branche isolée, diff limité, synchronisation `master`, inventaire des consommateurs, aucune modification des pièces publiques ou originales sans autorisation.
-2. **L1 — Contrats locaux** : `just toolchain-check`, `just docs-audit`, `just offline-l1`, `just offline-contracts`, tests ciblés ; conserver les patches autoformatés dans le commit.
-3. **L2 — Qualité** : `just p0`, `just quality` et `just publish` en environnement disponible ; BetterLeaks, npm audit, Semgrep, Trivy, CodeQL et confidentialité jamais neutralisés pour « passer ».
-4. **L3 — CI/déploiement** : CI GitHub sur SHA exact, Preview Vercel liée au SHA, Playwright/axe et OWASP ZAP avec statuts réellement `success`, puis smoke et DAST Production sur le nouveau `master`.
-5. **Décision** : `MERGED`, `READY`, `SKIPPED` et `IN_PROGRESS` ne sont pas des preuves de couverture ; une redirection, une nouvelle donnée publique, un changement WAF ou une bascule d’accueil nécessitent un GO séparé.
-
-## Gates minimales par BB-xx (ordre identique à la roadmap)
-
-| ID | Critère de réception technique |
-| --- | --- |
-| BB-02 | Quality `master` et SAST/SCA/Trivy verts, ZAP Production avec triage explicite (comparaison SARIF expurgés), Nuclei complet et WAF mesuré ou blocage forfait documenté ; scanner non contourné. |
-| BB-03 | Recette exacte des cartes, composants, pied de page, liens, quatre langues et images ; Playwright/axe sur Preview SHA. |
-| BB-04 | BB-01/02/03/08/09, revue SEO, rollback vérifié et GO explicite avant modification de `/`. |
-| BB-05 | Parité ARF/contacts, navigation clavier et links ; URL historiques préservées jusqu’au GO de redirection. |
-| BB-08 | Export Vercel Usage 30 jours, unités et fenêtre vérifiées, Active CPU/mémoire/invocations, seuils et alertes définis. |
-| BB-09 | WCAG 2.2 AA, 320 px/200 %, axe, trois moteurs, quatre locales, impression, SEO/canonical/hreflang. |
-| BB-01 | Inventaire de **métadonnées** de `public/` en lecture seule, manifeste privé optionnel `0600`, puis classification/maintien/caviardage/retrait approuvés pièce par pièce. Le scan n'autorise ni suppression ni publication. |
-| BB-06 | Ledger NRE, exceptions documentées, sources et i18n concordants, estimations explicitement distinguées des faits. |
-| BB-07 | Cloudflare Access/MFA, ACL, contrôle `iss`/`aud`/`exp`, tests refus/révocation et absence de cache public. |
-| BB-10 | `reactLegacyStyleOwnership.test.mjs` interdit l'import des feuilles historiques dans les sources React tout en préservant les pages `public/`; extractions CSS/modules couvertes par tests de parité et baisse mesurée du volume/complexité. |
-| BB-11 | Transcription exacte des 13 messages, ancres, PDF, impression, footer et navigation ; GO avant redirection des HTML. |
-
-## Exécution ciblée — BB-02
-
-| Sous-système | Référence validée | Condition avant clôture |
+| Niveau | Ce qu'il démontre | Ce qu'il **ne** démontre **pas** |
 | --- | --- | --- |
-| CI / Node 24 / Docker | [#294](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/294) fusionnée ; [Quality #46954105163](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46954105163) et [Docker #46954105207](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46954105207) PASS sur `b386aa7e`. Les corrections Stylelint/npm de [#291](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/291) sont fusionnées. | [Quality `master@38df8902` #46956951299](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46956951299) **PASS** le 02/12 ; maintenir la surveillance des nouveaux commits sans rouvrir les défauts du 29/11. |
-| ZAP Preview | [#46955401748](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46955401748) PASS, exact SHA #294 ; fallback automatique ZAP si `repository_dispatch` manque. | Garder l’obligation d’un vrai statut `OWASP ZAP Preview=success`, le checkout SHA, l’auth Vercel et la suppression des preuves brutes. |
-| ZAP Production | Le 02/12 et le [04/12 sur `master@83c8ee26`](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47347374873), jobs réussis et SARIF minimisés concordants : **H0 M5**, trois `10055`, un `10099` et un `90003`. | Qualifier les cinq alertes avec les preuves autorisées. Comparatif M6 → M5 bloqué par l'absence de SARIF du 29/11 dans GitHub. Voir le [relevé ZAP/WAF](security-zap-waf-remediation.md). |
-| Nuclei | 55 min max de scan, 2 req/s, conditions CVE restreintes à la pile servie. | Produire la preuve d’une exécution **complète**, nombre de modèles chargés, statut, couverture et éventuel WAF 429 ; aucun doublon de planning ni contournement. |
-| WAF | Configuration active Vercel relue le **04/12** : SQLi/XSS/RCE et générique en `log`, Bot Protection en `challenge`, aucune règle de débit. [Compose #450](https://github.com/AlbanAndrieu/nabla-compose/pull/450) fusionnée (tests/contrôle de plan seulement). | Éligibilité du forfait (`payment_required` connu), plan importé vérifié dans Garage, revue de la règle 300/60/IP et validation financière avant tout apply, puis recette 429/403/Preview et rollback. **Aucun apply automatique**. |
+| **L0 · CODED** | Branch/HEAD, diff, fichiers, scripts et contrôles définis | Exécution locale, déploiement, conformité |
+| **L1 · TESTED ciblé** | Tests hermétiques/ciblés réellement exécutés sur SHA et environnement nommés | Qualité globale, couverture DAST, fonctionnement en Production |
+| **L2 · Quality** | `just p0`, `just quality` et publication `just publish`, BetterLeaks/privacy/pre-commit/SAST/SCA selon scope | Un job `skipped`, la CI d'un autre SHA ou une exception de qualité |
+| **L3 · DEPLOYED/ACCEPTED** | CI `success` exacte, Preview Vercel sur SHA, Playwright/axe, ZAP et smoke/DAST selon cible ; GO utilisateur distinct | Un `MERGED` isolé, une HTML 200 ou un ancien Preview |
 
-Commandes canoniques, dans l’ordre correspondant au périmètre :
+Les scénarios locaux à outils manquants conservent **NOT_RUN**, jamais PASS.
+Un contrôle CI lancé mais non terminé conserve **IN_PROGRESS**. La politique
+`AGENTS.md` interdit tout contournement des vérifications et tout merge
+d'agent sans décision.
+
+## Incident P0 préalable — Quality `master`
+
+[Quality #47548076552](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47548076552)
+a échoué le **05/12** sur `master@b960e769`.
+Premier job rouge : `quality`, étape **Enforce canonical changed-file quality gate**,
+raison exacte : hook `check-shebang-scripts-are-executable` sur
+`scripts/ci/release-tag-bridge.mjs` (shebang `#!/usr/bin/env node` et mode
+Git non exécutable). Le workflow de suivi post-merge a pu réussir sans
+réparer cette gate. Les Quality réussies sur `a39e3768` et `7631b380`
+sont **antérieures**, non des preuves du dernier HEAD.
+
+**Réparation sûre, à choisir selon l'usage réel du script :**
+`git add --chmod=+x scripts/ci/release-tag-bridge.mjs` **ou** retirer le
+shebang si toutes les invocations sont `node scripts/ci/release-tag-bridge.mjs`.
+Revoir les consommateurs avant la décision ; conserver le hook, faire
+contrôler le nouveau commit puis vérifier les **deux derniers runs Quality
+sur `master` réussis**, conformément à `AGENTS.md`. Aucune correction
+n'est revendiquée par cette simple documentation.
+
+## Critères par BB-xx — ordre propriétaire inchangé
+
+| ID | Critère de sortie factuel |
+| --- | --- |
+| BB-02 | Quality `master` restaurée sur nouveau SHA + deux derniers runs réussis ; qualification des cinq MEDIUM ZAP, Nuclei complet après restriction, SAST/SCA/Trivy maintenus, WAF mesuré ou blocage forfait explicitement signalé. |
+| BB-03 | Recette sur Preview exact-SHA des 6 cartes Home et 7 Abduction, contenu approuvé, liens, images, footer, 4 langues et styles sans réintroduction du CSS legacy. |
+| BB-04 | BB-01/02/03/08/09 reçus, conformité des URLs/canonical/hreflang, rollback testé et **GO distinct** avant bascule de `/`. |
+| BB-05 | Parité contacts, `public/arf.json`, navigation clavier, liens historiques et approbation indépendante des redirections. |
+| BB-08 | Export Vercel Usage 30 jours daté, périmètre d'équipe, unités réelles CPU/mémoire/invocations/coûts, seuils 50/75/90 %, budget et droits WAF documentés. |
+| BB-09 | WCAG 2.2 AA, 320 px/200 %, axe, trois moteurs, 4 locales, clavier/focus, impression/PDF et métadonnées SEO sur déploiement nommé. |
+| BB-01 | Inventaire local des métadonnées `public/` en lecture seule et manifeste privé facultatif `0600`, puis maintien/caviardage/retrait **approuvés pièce par pièce**. |
+| BB-06 | `data/nre-evidence.public.json` cohérent avec week-ends, exceptions attestées, sources et i18n ; estimations distinguées des faits. |
+| BB-07 | Cloudflare Access/MFA et ACL, validation `iss/aud/exp`, tests 401/403 et révocation, interdiction de cache public, GO d'ouverture. |
+| BB-10 | Contrat `reactLegacyStyleOwnership.test.mjs`, refactorings soumis à parité ; PR #300 : tests hermétiques agents, exécution réelle sur GPT-4.1/Codex/Claude au même SHA avec coûts/durées, budget LiteLLM appliqué et reçu séparément. |
+| BB-11 | Parité des 13 messages et documents externes, liens/ancres, PDF, impression, footer ; décision de redirection explicite. |
+
+## Procédures ciblées de réception — sans relancer les scans inutiles
+
+**BB-02 — sécurité :** [DAST du 05/12](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47548153408)
+**PASS H0 M5 L4 I6** sur `master@b960e769`. Les MEDIUM restent
+`10055×3` (CSP), `10099×1` et `90003×1`. Une différence de décompte,
+notamment M6 → M5 depuis le 29/11, ne prouve pas une remédiation. Les
+SARIF bruts doivent rester privés ; comparer seulement les fichiers
+**préalablement minimisés**. Le Nuclei du [30/11](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46449516294)
+a **TIMEOUT** ; la preuve d'un scan *complet après restriction* reste
+**NOT_RUN**. Conserver les limites de trafic. [WAF](security-zap-waf-remediation.md)
+: dernière lecture `active` du 05/12, bots `challenge`, groupes SQLi/XSS/RCE
+`log`, aucune règle de débit ; `payment_required` empêche de prétendre
+que le rate limit Terraform de nabla-compose est déployé.
 
 ```bash
-just docs-audit                  # 11 IDs BB-xx, ordre approuvé, tests négatifs
+# Exécuter depuis la racine d'un vrai clone — aucune donnée ZAP brute en CI :
+just docs-audit
 just nuclei-zap-parity-test
 just zap-report-privacy-test
+node --test unit-tests/zapSafeComparison.test.mjs
+node scripts/security/compare-zap-safe-sarif.mjs "$OLD_MINIMIZED_SARIF" "$NEW_MINIMIZED_SARIF" --strict
 just waf-snapshot-test
-just workflow-audit
 just p0
 just quality
 ```
 
-### Contrôles supplémentaires sans accès aux pièces brutes
+**BB-03/05/09/11 — UI et conformité :** la [recette React](homepage-migration-parity.md)
+et le [runbook de bascule](homepage-react-cutover.md) exigent les captures
+et traces d'un Preview au SHA exact, les quatre locales, les 13 messages
+publiés, les contrôles clavier/axe/zoom/impression et les URL historiques.
+Le [Playwright du 05/12](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47548153349)
+a réussi le smoke **Production** ; l'étape **Preview était `skipped`**.
+Ce résultat n'est pas une recette de migration React. **BB-04 demeure NO-GO.**
+
+**BB-08 — FinOps :** suivre [l'audit Vercel](vercel-finops.md) et
+rapprocher les mesures officielles des projets de l'équipe avant un nouveau
+budget, forfait ou `apply`. La réponse `404 costs_not_found` du 04/12 n'est
+**pas** un montant nul.
+
+**BB-01/06/07 — documents :** utiliser uniquement l'inventaire local,
+sans lire/publier les pièces brutes. Vérifier les sources, dates et
+exceptions du ledger NRE sans déductions inventées. Conserver Docling/OpenRAG
+privé jusqu'aux tests MFA/ACL/révocation et au GO.
 
 ```bash
-# BB-02 : rapports ZAP déjà expurgés, jamais les sorties JSON brutes du scan
-node --test unit-tests/zapSafeComparison.test.mjs
-node scripts/security/compare-zap-safe-sarif.mjs \
-  "$OLD_MINIMIZED_SARIF" "$NEW_MINIMIZED_SARIF" --strict
-
-# BB-01 : uniquement les métadonnées des documents physiquement publics
 node --test unit-tests/publicDocumentsInventory.test.mjs
 just public-documents-inventory
-node --test unit-tests/reactLegacyStyleOwnership.test.mjs  # BB-10
-# Option explicite, sur poste privé seulement ; crée un manifeste non versionné :
+# Seulement sur poste privé avec décision explicite :
 just public-documents-review-manifest
+node --test unit-tests/reactLegacyStyleOwnership.test.mjs
 ```
 
-La sortie ZAP ne contient que les IDs numériques HIGH/MEDIUM et les deltas ;
-un compteur inférieur n'est **pas** une preuve de correction. L'inventaire
-public ne lit aucun contenu : il prépare une **revue humaine distincte** sans
-changer les accès ni les URL du site.
+**BB-10 — agents :** [PR Draft #300](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/300)
+contrôlée par [38 tests Python stdlib PASS sur `44712254`](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47550813963).
+La Quality générale de cette PR était `skipped`. Les benchmarks 3 modèles,
+`just p0` sur Workstation, coût réel LiteLLM et la réception des outils
+sont **NOT_RUN**.
 
-Le DAST Production doit rester à trafic borné (hook ZAP 1 req/s), rapport privé minimisé, rétention courte. L’actif ne cible qu’une Preview explicitement autorisée, jamais la Production. Le collecteur DefectDojo inter-dépôts doit être revu après le renommage `production-dast.yml` → `master-dast.yml` ([références ZAP/WAF](security-zap-waf-remediation.md), [ingestion](security-defectdojo-ingestion.md)).
+```bash
+# Workstation ; root explicite, HEAD propre, PR Draft existante :
+just agent-triage-test
+python3 scripts/agent/pass_triage.py start --root "$PWD"
+python3 scripts/agent/pass_triage.py check --root "$PWD"
+python3 scripts/agent/pass_triage.py report --root "$PWD"
+```
 
-## Autres critères sans duplication des tâches
+## Enregistrement de la preuve et dépendances externes
 
-- **React (BB-03/05/11)** : comparer le contenu de revue avec les anciennes pages accessibles (cartes, contacts ARF, 13 courriels juridiques approuvés), les quatre locales, la version imprimée et les liens ; les citations et correspondances juridiques ne doivent pas être retraduites ou réécrites automatiquement.
-- **Cutover (BB-04)** : vérifier les barrières de confidentialité, FinOps, SEO, WCAG et le [runbook de bascule](homepage-react-cutover.md), puis GO séparé. Jamais de redirection depuis une simple migration de code.
-- **Pièces/NRE/accès (BB-01/06/07)** : revue humaine des pièces, `data/nre-evidence.public.json`, estimations vs preuve attestée, accès Docling/OpenRAG entièrement privé et tests 401/403.
-- **FinOps/a11y/refactoring (BB-08/09/10)** : mesurer CPU sur données Vercel Usage réelles, tester 320 px/200 % et impression sur tous les moteurs, refactoriser CSS/`homeAudienceCopy.mjs`/politiques seulement après tests de parité ; les archives `public/` et `public/wireframe.css` ne sont pas des styles de base pour de nouvelles pages.
+Pour chaque sortie : **SHA complet**, branch/PR, cible réelle
+(`master` / Preview / Production / Workstation), outil et commande,
+`success/failure/skipped/NOT_RUN`, date et mesure. Un test local n'atteste
+ni la Production ni l'approbation éditoriale ; **le GO propriétaire reste
+séparé**. Le collecteur DefectDojo inter-dépôts doit connaître le renommage
+`production-dast.yml` → `master-dast.yml` ([ingestion](security-defectdojo-ingestion.md)).
+Aucun DAST actif n'est autorisé sur Production par ce document.
 
-## Propriétaires des procédures
+[Exploitation](operations.md) · [Scripts canoniques](script-ownership.md) · [FinOps](vercel-finops.md) · [NRE](nre-visit-ledger.md) · [Publication sûre](publication-redaction.md) · [Archive](archive/roadmap-loop-through-2026-12-02.md).
 
-[Roadmap générale](roadmap.md) · [Exploitation](operations.md) · [Commandes et scripts](script-ownership.md) · [Vercel Usage](vercel-finops.md) · [NRE](nre-visit-ledger.md) · [Publication](publication-redaction.md) · [Archives](archive/roadmap-loop-through-2026-12-02.md).
-
-**Pas de validation inventée : les statuts historiques sont horodatés et les contrôles nouveaux doivent être constatés sur le SHA réellement publié.**
+**Aucun achat, suppression de pièce, redirection, merge ni changement de Production n'est implicite dans ces gates.**
