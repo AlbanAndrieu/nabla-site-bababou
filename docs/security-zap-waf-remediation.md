@@ -9,6 +9,31 @@ Révision du 17 novembre 2026 ; état WAF Vercel relu le 21 novembre 2026. Cette
 - Lecture API Vercel `active` du **4 décembre** : `firewallEnabled=true`, `bot_protection=challenge`, `gen/sqli/xss/rce=log`, `rules=[]`, `ips=[]`. La configuration déployée n'applique donc **aucun blocage OWASP ni limite personnalisée**. La [PR Compose #450](https://github.com/AlbanAndrieu/nabla-compose/pull/450), déjà fusionnée, contient la séparation entre rate limiting et OWASP avec contrôles statiques/plan ; elle n'atteste aucun déploiement. Le précédent refus `payment_required` reste bloquant sans validation du forfait.
 - Le diagnostic détaillé ci-dessous comporte des **observations historiques** du 17 au 29 novembre. Ne pas traiter les exemples historiques de `NOT_RUN` comme des relevés en temps réel ni relancer un scan pour obtenir une simple confirmation documentaire.
 
+## BB-02 — Comparaison reproductible des SARIF expurgés
+
+L'outil `scripts/security/compare-zap-safe-sarif.mjs` accepte **uniquement**
+les rapports minimisés déjà validés par le schéma strict du producteur
+`render-zap-safe-report.mjs`. Il ne lit jamais un rapport ZAP brut, ne publie
+aucun chemin, cookie, URL, contenu HTTP ou message libre et ne modifie aucun
+finding de la base de suivi.
+
+```bash
+node --test unit-tests/zapSafeComparison.test.mjs
+
+# Exécuter uniquement sur deux artefacts déjà expurgés et décompressés
+# dans un espace privé (les paramètres sont des chemins locaux).
+node scripts/security/compare-zap-safe-sarif.mjs \
+  "$OLD_MINIMIZED_SARIF" "$NEW_MINIMIZED_SARIF" --strict
+```
+
+La sortie indique seulement les règles numériques HIGH/MEDIUM, le décompte
+précédent/courant et le delta. Un nouveau finding rend `--strict` non nul ;
+une baisse devient `LOWER_COUNT_UNVERIFIED`, **jamais** « vulnérabilité
+corrigée ». Une identité des comptes `UNCHANGED` ne prouve pas la couverture
+des mêmes URLs, ni une meilleure détection. Les rapports du 02/12 et 04/12
+sont concordants (H0/M5), mais celui du 29/11 n'est plus accessible via les
+artefacts GitHub relevés ; **la différence M6 → M5 ne peut pas être attribuée**.
+
 ## Preuves exact-SHA
 
 - [Production DAST #44163310324](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/44163310324), SHA `d2367a7d0a88d32bbab5947028adbb31c02fc134` : ZAP **exit 0**, JSON valide, SARIF minimisé présent, **H0 / M4 / L4 / I5**. Un job vert sous la politique `WARN` n'est pas une remédiation.
