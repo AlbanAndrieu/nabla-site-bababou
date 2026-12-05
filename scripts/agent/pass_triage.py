@@ -342,7 +342,8 @@ def gateway_example():
     for name in FALLBACKS:
         env = "MODEL_PROVIDER_ID_" + name.upper().replace("-", "_").replace(".", "_")
         print("  - model_name: " + name)
-        print("    # reasoning: " + ("true" if MODEL_REASONING[name] else "false"))
+        print("    model_info:")
+        print("      supports_reasoning: " + ("true" if MODEL_REASONING[name] else "false"))
         print("    litellm_params:")
         print("      model: $" + "{" + env + "}")
         if name == "gpt-5.3-codex":
