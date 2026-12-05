@@ -19,3 +19,9 @@ Le formatage suit `just quality-fix` sans désactivation de hook.
 Une PR existante compatible est prioritaire. Travailler en PR Draft,
 sans merge, push master ni déploiement. Les modes API sans checkout
 rapportent `NOT_RUN` pour les contrôles Workstation.
+
+Documentation technique ciblée : `copilot-instructions-nextjs.md` et
+`copilot-instructions-cicd.md` uniquement si ces surfaces sont modifiées.
+La gate canonique reste `just publish` après commit et preuve valide ;
+`QG_AUTOFIX_REQUIRED` exige `just quality-fix` puis revue du diff.
+L'ITEM à traiter est toujours choisi par `pass_triage.py`.
