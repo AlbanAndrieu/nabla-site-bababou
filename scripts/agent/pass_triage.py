@@ -138,40 +138,58 @@ def is_running(item):
     return item.get("status") in ("queued", "in_progress", "pending", "requested", "waiting")
 
 def choose(ctx, facts, checks):
+    """Owner priority table is executable: only the first eligible item wins."""
     owner = ctx["repo"]["github"]
+    candidates = {}
     master = facts["master"]
     if not master:
-        return "MASTER_MISSING", ["gh", "run", "list", "--repo", owner,
-                                  "--workflow", "ci.yml", "--branch", "master"]
-    if is_red(master[0]):
-        return "MASTER_RED", ["gh", "run", "view", str(master[0]["databaseId"]),
-                              "--repo", owner, "--json", "jobs"]
-    if is_running(master[0]):
-        return "MASTER_RUNNING", ["gh", "run", "watch", str(master[0]["databaseId"]),
-                                  "--repo", owner, "--exit-status"]
+        candidates["MASTER_MISSING"] = [
+            "gh", "run", "list", "--repo", owner, "--workflow", "ci.yml",
+            "--branch", "master",
+        ]
+    elif is_red(master[0]):
+        candidates["MASTER_RED"] = [
+            "gh", "run", "view", str(master[0]["databaseId"]),
+            "--repo", owner, "--json", "jobs",
+        ]
+    elif is_running(master[0]):
+        candidates["MASTER_RUNNING"] = [
+            "gh", "run", "watch", str(master[0]["databaseId"]),
+            "--repo", owner, "--exit-status",
+        ]
     if facts["behind"]:
-        return "BASE_STALE", ["git", "fetch", "origin", "master"]
+        candidates["BASE_STALE"] = ["git", "fetch", "origin", "master"]
     pr = facts["pr"]
     if pr is None:
-        return "PR_CREATE", ["gh", "pr", "create", "--repo", owner,
-                              "--draft", "--base", "master", "--fill"]
-    if not pr.get("isDraft"):
-        return "PR_NOT_DRAFT", ["gh", "pr", "ready", "--undo", str(pr["number"]),
-                                "--repo", owner]
+        candidates["PR_CREATE"] = [
+            "gh", "pr", "create", "--repo", owner, "--draft", "--base",
+            "master", "--fill",
+        ]
+    elif not pr.get("isDraft"):
+        candidates["PR_NOT_DRAFT"] = [
+            "gh", "pr", "ready", "--undo", str(pr["number"]), "--repo", owner,
+        ]
     current = facts["current"]
     if current and current[0].get("headSha") == ctx["sha"]:
         if is_red(current[0]):
-            return "PR_RED", ["gh", "run", "view", str(current[0]["databaseId"]),
-                              "--repo", owner, "--json", "jobs"]
-        if is_running(current[0]):
-            return "PR_RUNNING", ["gh", "run", "watch", str(current[0]["databaseId"]),
-                                  "--repo", owner, "--exit-status"]
+            candidates["PR_RED"] = [
+                "gh", "run", "view", str(current[0]["databaseId"]),
+                "--repo", owner, "--json", "jobs",
+            ]
+        elif is_running(current[0]):
+            candidates["PR_RUNNING"] = [
+                "gh", "run", "watch", str(current[0]["databaseId"]),
+                "--repo", owner, "--exit-status",
+            ]
     if any(p == prefix or p.startswith(prefix)
            for p in facts["changed"] for prefix in POLICY_PATHS):
         if checks.get("POLICY_TESTS") != "PASS":
-            return "POLICY_TESTS", ctx["repo"]["policy_gate"]
+            candidates["POLICY_TESTS"] = ctx["repo"]["policy_gate"]
     if checks.get("P0") != "PASS":
-        return "P0", ctx["repo"]["gate"]
+        candidates["P0"] = ctx["repo"]["gate"]
+    for item in ctx["repo"]["priority"]:
+        if item in candidates:
+            return item, candidates[item]
     return "REPORT", []
 
 def refresh(ctx, *, advance=False):
@@ -200,6 +218,7 @@ def refresh(ctx, *, advance=False):
 
 def show(ctx, state):
     print("HEAD=" + ctx["sha"])
+    print("SOURCES=" + ",".join(ctx["repo"]["sources"]))
     print("ITEM=" + state["item"])
     print("STATUT=" + state.get("status", "PENDING"))
     if state.get("command"):
