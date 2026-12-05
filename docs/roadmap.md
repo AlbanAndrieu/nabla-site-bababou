@@ -25,7 +25,7 @@
 
 | ID | Chantier | État au 04/12 | Prochaine preuve de sortie |
 | --- | --- | --- | --- |
-| **BB-02** | Sécurité CI, ZAP, Nuclei, WAF, SCA | **PARTIEL / WAF BLOCKED ; COMPARATEUR CODED** | Comparer les SARIF **expurgés uniquement** avec `compare-zap-safe-sarif.mjs`, qualifier les 5 MEDIUM ZAP, confirmer un Nuclei complet et vérifier l'éligibilité du WAF. Ne pas assimiler baisse de compteur et correctif. |
+| **BB-02** | Sécurité CI, ZAP, Nuclei, WAF, SCA | **PARTIEL / WAF BLOCKED ; COMPARATEUR CODED ; TAG_BRIDGE CODED** | Comparer les SARIF **expurgés uniquement** avec `compare-zap-safe-sarif.mjs`, qualifier les 5 MEDIUM ZAP, confirmer un Nuclei complet et vérifier l'éligibilité du WAF. Pont de tags release (legacy numérique > `v*`) corrigé via `scripts/ci/release-tag-bridge.mjs` + `unit-tests/releaseTagBridge.test.mjs` (05/12, commit `9e49fa60`). Ne pas assimiler baisse de compteur et correctif. |
 | **BB-03** | Recette React accueil : cartes, footer, images, liens, quatre langues | **MERGED / PASS automatique / RECETTE PARTIELLE** | Vérifier les **6 cartes Home et 7 Abduction**, les quatre langues, images, footer et impression sur le Preview exact-SHA ; consigner les écarts réels. |
 | **BB-04** | Bascule de `/` vers l’accueil React | **NO-GO** | BB-01/02/03/08/09, SEO/canonical, rollback vérifié et **GO distinct** avant changement de route. |
 | **BB-05** | Contacts et personnes contactées React | **MERGED / GO REDIRECTION ABSENT** | Parité `public/arf.json`, navigation clavier, liens et versions historiques ; décision de redirection explicite. |
