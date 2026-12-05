@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Compare only validated, minimized Bababou ZAP SARIF reports.
  * No hostnames, file paths, free-form messages or HTTP evidence in output.
