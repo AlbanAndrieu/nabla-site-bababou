@@ -141,7 +141,7 @@ test("release bridge preserves history and validates without fake tag equality",
   assert.match(workflow, /node scripts\/ci\/release-tag-bridge\.mjs --apply/);
   assert.match(bridge, /Latest v-prefixed release is newer than package\.json/);
   assert.match(bridge, /merge-base/);
-  assert.match(bridge, /release", "view", legacy/);
+  assert.match(bridge, /release", "view", tag/);
   assert.match(bridge, /"git", \["tag", `v\$\{legacy\}`, target\]/);
   assert.doesNotMatch(workflow, /git tag v0\.0\.0/);
 });
