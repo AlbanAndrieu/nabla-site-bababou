@@ -202,6 +202,38 @@ sys.exit(15)
         self.assertIn("PASS: PR_CREATE", self.cli("check", "--wait", "1").stdout)
         self.assertTrue(json.loads((self.base / "prs.json").read_text())[0]["isDraft"])
 
+    def test_overlapping_pr_is_selected_before_pr_create(self):
+        self.set_gh(prs=[{
+            "number": 44, "headRefName": "feat/existing",
+            "baseRefName": "master", "isDraft": True,
+            "files": [{"path": "README.md"}],
+        }])
+        started = self.cli("start")
+        self.assertIn("ITEM=PR_EXISTING", started.stdout)
+        self.assertIn("gh pr view 44", started.stdout)
+        self.assertEqual(self.cli("check").returncode, 2)
+        self.assertNotIn("gh pr create", self.calls())
+
+    def test_missing_pr_file_inventory_fails_closed(self):
+        self.set_gh(prs=[{
+            "number": 44, "headRefName": "feat/existing",
+            "baseRefName": "master", "isDraft": True,
+        }])
+        started = self.cli("start")
+        self.assertEqual(started.returncode, 2)
+        self.assertIn("PR_FILES_NON_VERIFIES", started.stderr)
+
+    def test_two_overlapping_prs_never_pick_an_arbitrary_owner(self):
+        self.set_gh(prs=[
+            {"number": number, "headRefName": "feat/" + str(number),
+             "baseRefName": "master", "isDraft": True,
+             "files": [{"path": "README.md"}]} for number in (44, 45)
+        ])
+        started = self.cli("start")
+        self.assertEqual(started.returncode, 2)
+        self.assertIn("PR_COMPATIBLE_AMBIGUE", started.stderr)
+        self.assertNotIn("gh pr create", self.calls())
+
     def test_non_draft_pr_is_returned_to_draft(self):
         self.set_gh(prs=[{"number": 7, "headRefName": "feat/triage",
                            "baseRefName": "master", "isDraft": False}])
