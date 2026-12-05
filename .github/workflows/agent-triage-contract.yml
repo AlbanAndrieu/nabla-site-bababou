@@ -3,6 +3,10 @@ name: Agent triage contracts (no secrets)
 on:
   pull_request:
     paths:
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - ".nvmrc-production"
       - "AGENTS.md"
       - "CLAUDE.md"
       - ".agents/skills/roadmap-local-first/**"
@@ -46,3 +50,53 @@ jobs:
           python3 -m unittest discover -s unit-tests -p 'test_agent_*.py' -v
 
       # No provider keys, model calls, GitHub actions reruns or production writes.
+
+  stack-lock:
+    name: One-time stack lock regeneration evidence (read-only)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/agent-pass-triage-multimodel-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout without credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Node LTS from pinned nvmrc
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Rebuild npm lock and verify locked install
+        run: |
+          npm install --global npm@12.2.1 --no-audit --no-fund
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Emit lockfile graph delta without publishing or writing the branch
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          old = json.loads(subprocess.check_output(
+              ["git", "show", "HEAD:package-lock.json"], text=True
+          ))
+          with open("package-lock.json", encoding="utf-8") as handle:
+              new = json.load(handle)
+          before, after = old.get("packages", {}), new.get("packages", {})
+          delta = {
+              "top": {k: v for k, v in new.items()
+                      if k != "packages" and old.get(k) != v},
+              "changed": {k: v for k, v in after.items()
+                          if before.get(k) != v},
+              "removed": [k for k in before if k not in after],
+              "order": list(after),
+          }
+          payload = json.dumps(delta, ensure_ascii=True, separators=(",", ":"))
+          parts = [payload[n:n + 1400] for n in range(0, len(payload), 1400)]
+          print("LOCK_DELTA_BEGIN=" + str(len(parts)), flush=True)
+          for i, part in enumerate(parts):
+              print("LOCK_DELTA_PART_" + str(i).zfill(5) + "=" +
+                    json.dumps(part), flush=True)
+          print("LOCK_DELTA_END=" + str(len(parts)), flush=True)
+          print("STACK_LOCK_RESOLVED: npm ci passed, no branch mutation")
+          PY
