@@ -54,6 +54,9 @@ jobs:
             assert.equal(lock.packages["node_modules/react"].version,lock.packages["node_modules/react-dom"].version);
           '
 
+      - name: Verify canonical roadmap IDs and references
+        run: node scripts/quality/docs-roadmap-consistency.mjs
+
       - name: Full local application contracts including privacy and production build
         run: npm run check
 

@@ -117,6 +117,28 @@ python3 scripts/agent/pass_triage.py check --root "$PWD"
 python3 scripts/agent/pass_triage.py report --root "$PWD"
 ```
 
+## Montée de version web — lot intégré à BB-02 / BB-10
+
+**Candidat en PR Draft #300** : Next.js `16.4.6 → 16.5.0`,
+`eslint-config-next` aligné, React / React DOM `19.2.x → 19.3.1`,
+`next-intl` `4.9.x → 4.16.3`, Node GitHub CI `26.12.1 → 26.13.1 LTS`
+et contrat Node 24 `24.22.1 → 24.23.0`. La CI
+`stack-upgrade-lock.yml` effectue `npm ci` et `npm run check`
+(lint, typecheck, unitaires, privacy source/build et build Next)
+sur la **PR Draft en lecture seule**. Le résultat de chaque gate
+reste lié au SHA exact, sans réduire les vérifications.
+
+La nouvelle version transitive `@swc/core` est `1.16.30` :
+`allowScripts["@swc/core"]=false` reste obligatoire, et le contrat de
+version a été révisé explicitement. Les politiques Renovate (âge minimal
+des releases de routine, absence d'automerge) restent intactes.
+
+**Résiduel** : `mise.toml` garde Node 24 par choix de compatibilité ;
+`mise.lock` est toujours à `24.22.1` et doit être régénéré
+avec les vraies empreintes checksum avant d'annoncer le runtime
+local Mise mis à niveau. La version Node du déploiement Vercel
+nécessite une observation réelle. Aucune mise en production autorisée.
+
 ## Enregistrement de la preuve et dépendances externes
 
 Pour chaque sortie : **SHA complet**, branch/PR, cible réelle

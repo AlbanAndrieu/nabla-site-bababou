@@ -87,7 +87,9 @@ test("local-first skill forbids CI-skip and preserves the blocking guard", () =>
     new URL("../scripts/agent-quality-gate.sh", import.meta.url),
     "utf8",
   );
-  assert.ok(skill.includes("N'utilise pas `[skip ci]`"));
-  assert.match(skill, /PR en Draft/);
+  const policy = readFileSync(new URL("../AGENTS.md", import.meta.url), "utf8");
+  assert.match(policy, /\[skip ci\]/);
+  assert.match(skill, /AGENTS\.md/);
+  assert.match(skill, /PR Draft/);
   assert.match(gate, /QG_CI_SKIP_DIRECTIVE/);
 });

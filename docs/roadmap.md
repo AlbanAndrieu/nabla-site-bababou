@@ -26,7 +26,7 @@ Les pages historiques et les pièces approuvées restent accessibles : ni suppre
 
 | ID | Périmètre canonique | État au 05/12 | Prochaine preuve de sortie |
 | --- | --- | --- | --- |
-| **BB-02** | CI, ZAP, Nuclei, WAF, SAST/SCA/Trivy | **PARTIEL · P0 CI ROUGE · WAF BLOCKED** | Faire repasser Quality `master` sur nouveau SHA et confirmer deux PASS successifs ; qualifier les 5 MEDIUM ZAP, Nuclei complet, WAF et couverture contrôlés. Le pont de tags de la PR #299 est **CODED**, non validé par le dernier Quality. |
+| **BB-02** | CI, ZAP, Nuclei, WAF, SAST/SCA/Trivy | **PARTIEL · P0 CI ROUGE · WAF BLOCKED** | Faire repasser Quality `master` sur nouveau SHA et confirmer deux PASS successifs ; qualifier les 5 MEDIUM ZAP, Nuclei complet, WAF et couverture contrôlés. Le pont de tags de la PR #299 est **CODED** ; la permission exécutable est corrigée dans la PR Draft #300 mais non validée sur `master`. Stack candidate Next.js 16.5.0 / React 19.3.1 / next-intl 4.16.3, lock npm régénéré : recette applicative complète exigée. |
 | **BB-03** | Accueil React et parité des contenus | **MERGED · RECETTE PARTIELLE** | Recette sur Preview exact-SHA : 6 cartes Home et 7 Abduction, liens, images, footer, 4 langues, impression, anciennes URL et non-indexation. |
 | **BB-09** | WCAG 2.2 AA, responsive, i18n, SEO, PDF | **PARTIEL** | Quatre langues, 320 px/200 % de zoom, clavier/focus, axe, trois moteurs, impression et SEO sur SHA ciblé. |
 | **BB-05** | Contacts et personnes contactées React | **MERGED · REDIRECTION NON AUTORISÉE** | Parité `public/arf.json`, clavier, contacts, liens historiques ; accepter les redirections séparément. |
