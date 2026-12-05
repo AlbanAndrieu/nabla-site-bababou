@@ -1,6 +1,6 @@
 # Scripts et commandes canoniques — Site Bababou
 
-**Répertoire opérationnel, 14 novembre 2026.** Le point d'entrée utilisateur est `justfile`, pas une seconde liste de pipelines shell. `Makefile` conserve les anciennes commandes compatibles. Les scripts ci-dessous sont des implémentations, **pas** des chemins alternatifs équivalents vers une quality gate.
+**Répertoire opérationnel, réconcilié le 5 décembre 2026.** Le point d'entrée utilisateur est `justfile`, pas une seconde liste de pipelines shell. `Makefile` conserve les anciennes commandes compatibles. Les scripts ci-dessous sont des implémentations, **pas** des chemins alternatifs équivalents vers une quality gate.
 
 | Besoin | Commande canonique | Implémentation / distinction |
 | --- | --- | --- |
@@ -17,6 +17,8 @@
 | Contrôle de pages publiques | Procédure [FinOps](vercel-finops.md) | `scripts/finops/vercel-public-smoke.mjs` ; faible trafic, pas de mesure CPU |
 | Budget Vercel | Procédure [FinOps](vercel-finops.md) | `scripts/finops/vercel-usage-budget.mjs` ; export explicite et daté |
 | Audit SSG / ISR / fonctions | `just vercel-runtime-audit` / `just vercel-runtime-test` | `scripts/audit-vercel-runtime.mjs` ; reprend la méthode de Site Alban #293 mais réutilise `verify-next-prerender.mjs` et les 4 locales Bababou ; **aucune mesure CPU** |
+| Comparaison ZAP (BB-02) | `node scripts/security/compare-zap-safe-sarif.mjs "$OLD_MINIMIZED_SARIF" "$NEW_MINIMIZED_SARIF" --strict` | Contrôle d'identifiants numériques uniquement, jamais de rapport brut ni preuve de remédiation |
+| Inventaire de pièces (BB-01) | `just public-documents-inventory` | `scripts/security/public-document-inventory.mjs`, métadonnées seules ; manifeste privé seulement sur `just public-documents-review-manifest` |
 | Documentation et scripts | `just docs-audit` | `scripts/quality/docs-roadmap-consistency.mjs` ; liens et IDs, sans réseau |
 | Audit du volume du code | `just code-footprint` / `just code-footprint-test` | `scripts/quality/source-footprint.mjs` ; Git suivi uniquement, Ko et lignes, sujets ; tiers exclus par défaut, lecture seule |
 | Dagger (optionnel) | `just dagger-p0` | `scripts/dagger-ci.sh` ; POC sans parité sécurité complète |
