@@ -302,6 +302,20 @@ sys.exit(15)
         self.assertIn("STEPS=NOT_RUN", p.stdout)
         self.assertNotIn("PASS: ", p.stdout)
 
+    def test_skipped_master_cannot_make_current_pr_ci_pass(self):
+        self.set_gh(
+            master=[{"databaseId": 10, "status": "completed",
+                     "conclusion": "skipped", "headSha": "a" * 40}],
+            current=[{"databaseId": 11, "status": "completed",
+                      "conclusion": "success", "headSha": self.sha}],
+        )
+        self.assertIn("ITEM=P0", self.cli("start").stdout)
+        self.assertIn("PASS: P0", self.cli("check", "--wait", "1").stdout)
+        reported = self.cli("report").stdout
+        self.assertIn("CI=NOT_RUN", reported)
+        self.assertIn("ICONE=⚠️", reported)
+        self.assertIn("SILENCE=INTERDIT", reported)
+
     def test_old_sha_failed_pr_run_is_not_our_failure(self):
         self.set_gh(current=[{
             "databaseId": 35, "headSha": "f" * 40,
