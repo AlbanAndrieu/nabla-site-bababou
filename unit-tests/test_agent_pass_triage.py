@@ -33,6 +33,7 @@ class TriageTests(unittest.TestCase):
             "GH_PRS": str(self.base / "prs.json"),
             "GH_MASTER": str(self.base / "master.json"),
             "GH_CURRENT": str(self.base / "current.json"),
+            "GH_JOBS": str(self.base / "jobs.json"),
             "FAKE_CALLS": str(self.base / "calls.log"),
         })
         self.git("init", "--bare", "--initial-branch=master", str(self.origin),
@@ -59,6 +60,8 @@ class TriageTests(unittest.TestCase):
                     {"databaseId": 9, "status": "completed", "conclusion": "success",
                      "headSha": "b" * 40}],
             current=[],
+            jobs={"jobs": [{"databaseId": 81, "conclusion": "failure",
+                             "steps": [{"number": 3, "conclusion": "failure"}]}]},
         )
         self.make_fake("gh", '''
 import json, os, pathlib, sys, time
@@ -71,7 +74,7 @@ if args[:2] == ["pr", "list"]: print(json.dumps(read("GH_PRS")))
 elif args[:2] == ["run", "list"]:
     print(json.dumps(read("GH_MASTER") if args[args.index("--branch")+1] == "master"
                      else read("GH_CURRENT")))
-elif args[:2] == ["run", "view"]: print(json.dumps({"jobs":[{"conclusion":"failure"}]}))
+elif args[:2] == ["run", "view"]: print(json.dumps(read("GH_JOBS")))
 elif args[:2] == ["pr", "create"]:
     write("GH_PRS", [{"number": 7, "headRefName": "feat/triage",
                        "baseRefName": "master", "isDraft": True}])
@@ -272,6 +275,32 @@ sys.exit(15)
                              "status": "completed", "conclusion": "failure"}])
         self.assertIn("ITEM=PR_RED", self.cli("start").stdout)
         self.assertIn("ICONE=❌", self.cli("report").stdout)
+
+    def test_first_failed_job_is_reported_without_log_contents(self):
+        self.set_gh(master=[
+            {"databaseId": 99, "status": "completed", "conclusion": "failure",
+             "headSha": "a" * 40},
+        ])
+        self.assertIn("ITEM=MASTER_RED", self.cli("start").stdout)
+        p = self.cli("check")
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("JOB_ID=81", p.stdout)
+        self.assertIn("FIRST_FAILED_STEP=3", p.stdout)
+        self.assertIn("--log-failed", p.stdout)
+        self.assertNotIn("SECRET", p.stdout)
+
+    def test_missing_steps_are_never_reported_as_success(self):
+        self.set_gh(
+            master=[{"databaseId": 99, "status": "completed",
+                     "conclusion": "failure", "headSha": "a" * 40}],
+            jobs={"jobs": [{"databaseId": 81, "conclusion": "failure",
+                            "steps": None}]},
+        )
+        self.assertIn("ITEM=MASTER_RED", self.cli("start").stdout)
+        p = self.cli("check")
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("STEPS=NOT_RUN", p.stdout)
+        self.assertNotIn("PASS: ", p.stdout)
 
     def test_old_sha_failed_pr_run_is_not_our_failure(self):
         self.set_gh(current=[{
