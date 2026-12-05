@@ -370,7 +370,8 @@ def report(ctx):
     print("TESTED=" + ("FAIL" if local_fail else "TESTED" if tested else "NOT_RUN"))
     print("DEPLOYED=NOT_RUN")
     print("ACCEPTED=NOT_RUN")
-    print("CI=" + ("FAIL" if red else "PASS" if ci_ok else "NOT_RUN"))
+    print("CI=" + ("FAIL" if red else "PASS" if ci_ok and master_ok
+                   else "NOT_RUN"))
     print("ACTION=traiter l'ITEM imposé ; PR Draft ; jamais de merge")
     return 2 if red else 0
 
