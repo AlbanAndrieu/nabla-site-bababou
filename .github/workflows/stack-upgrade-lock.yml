@@ -3,6 +3,8 @@ name: Stack upgrade regression (read-only Draft)
 on:
   pull_request:
     paths:
+      - ".github/workflows/agent-triage-contract.yml"
+      - "mise.lock"
       - "package.json"
       - "package-lock.json"
       - ".nvmrc"
@@ -34,9 +36,14 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
+      - name: Install checksum-locked npm 12 via reviewed Mise action
+        uses: jdx/mise-action@08ae2a091c038e1e05ec6f5115dc5c69d5a2a6b8 # v5.1.2
+        with:
+          install_args: npm
+
       - name: Use pinned npm and immutable package lock
         run: |
-          npm install --global npm@12.2.1 --no-audit --no-fund
+          test "$(npm --version)" = "12.2.1"
           npm ci --no-audit --no-fund
 
       - name: Verify Next React intl and lockfile alignment
@@ -91,32 +98,44 @@ jobs:
           print("MISE_NODE_LOCK_OK:", production)
           PY
 
+      - name: Install checksum-locked npm 12 via reviewed Mise action
+        uses: jdx/mise-action@08ae2a091c038e1e05ec6f5115dc5c69d5a2a6b8 # v5.1.2
+        with:
+          install_args: npm
+
       - name: Test full unit suite, build and generated privacy under Node 24
         run: |
-          npm install --global npm@12.2.1 --no-audit --no-fund
+          test "$(npm --version)" = "12.2.1"
           npm ci --no-audit --no-fund
           npm run test:unit
           npm run build
           npm run privacy:check:build
 
-  checksum-npm:
-    name: Verify registry integrity of pinned npm tarball (read-only)
+  workflow-audit:
+    name: Validate workflow safety and pre-commit formatting (Draft allowed)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 10
     steps:
-      - name: Hash pinned registry tarball against npmjs integrity metadata
+      - name: Checkout without credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Python for pinned pre-commit hooks
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+
+      - name: Install reviewed pre-commit CLI
+        run: python -m pip install --disable-pip-version-check pre-commit==4.6.2
+
+      - name: Run existing actionlint and zizmor audits without suppressions
         run: |
-          python3 - <<'PY'
-          import base64, hashlib, json, urllib.request
-          version = "12.2.1"
-          registry = "https://registry.npmjs.org/npm/" + version
-          metadata = json.load(urllib.request.urlopen(registry, timeout=30))
-          url = metadata["dist"]["tarball"]
-          assert url == "https://registry.npmjs.org/npm/-/npm-12.2.1.tgz"
-          payload = urllib.request.urlopen(url, timeout=30).read()
-          expected = metadata["dist"]["integrity"]
-          actual = "sha512-" + base64.b64encode(hashlib.sha512(payload).digest()).decode()
-          assert actual == expected, "NPM_REGISTRY_INTEGRITY_MISMATCH"
-          print("VERIFIED_NPM_VERSION=" + version)
-          print("VERIFIED_NPM_SHA256=" + hashlib.sha256(payload).hexdigest())
-          PY
+          pre-commit run actionlint --all-files
+          pre-commit run zizmor --all-files
+
+      - name: Check committed workflow EOF formatting
+        run: |
+          pre-commit run end-of-file-fixer --files .github/workflows/agent-triage-contract.yml .github/workflows/stack-upgrade-lock.yml
+          git diff --exit-code -- .github/workflows/agent-triage-contract.yml .github/workflows/stack-upgrade-lock.yml
