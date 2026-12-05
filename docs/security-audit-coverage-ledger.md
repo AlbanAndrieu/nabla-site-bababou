@@ -5,6 +5,14 @@ Mise à jour : 18 octobre 2026. Référence source : `docs/security-audit-source
 **Ce registre est un suivi documentaire, pas le `coverage-ledger.json` validé du skill Cloudflare.**
 Une lecture de code n'est ni un scan exécuté ni une preuve d'absence de vulnérabilité.
 
+## Delta daté du 5 décembre 2026 (les lignes d'octobre restent historiques)
+
+- **DAST Production** : [2 décembre](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46957163033) et [4 décembre](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47347374873), **H0 M5**, dont `10055×3`, `10099×1` et `90003×1` sur les rapports expurgés. Les cinq MEDIUM restent à qualifier. Le nouveau comparateur valide le SARIF minimisé avant d'émettre des deltas numériques et n'assimile pas une disparition de compteur à une correction.
+- **WAF** : lecture `active` au 5 décembre, protections bots `challenge`, groupes générique/SQLi/XSS/RCE `log` ; aucune règle de débit. Le code Compose [#450](https://github.com/AlbanAndrieu/nabla-compose/pull/450) fusionné ne prouve aucun `apply`. Le précédent `payment_required` demeure un blocage de forfait.
+- **Nuclei** : bornes/contrats présents, mais un scan complet suivant la restriction des modèles n'est pas encore attesté. Aucun `PASS` de couverture à inventer.
+- **Confidentialité BB-01** : inventaire physique des types PDF/Office sous `public/` introduit en mode lecture seule ; chemins et décisions uniquement dans un manifeste local `0600` créé sur demande. Aucune classification juridique réalisée automatiquement.
+- **React BB-10** : contrat de non-régression des liens CSS legacy ajouté ; les fichiers d'archive restent disponibles jusqu'au GO de publication. Les statuts d'octobre ne sont pas réécrits rétroactivement.
+
 | Contrôle | Périmètre | État | Preuve et limite | Priorité |
 | --- | --- | --- | --- | --- |
 | Baseline production | `master@a0de8d9fdb31d646dffffd7dcb8a9beec380c932` | verified-external | Statuts GitHub Vercel, Production Post-deploy Smoke et Production DAST tous `success`, contrôlés le 14/10/2026. Ne concerne pas les autres SHAs. | P0 |
