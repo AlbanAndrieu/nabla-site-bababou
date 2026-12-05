@@ -23,8 +23,8 @@ test("shared platform hardening stays aligned with nabla-site-alban", async () =
   assert.match(nextConfig, /X-Content-Type-Options/);
   assert.match(nextConfig, /Referrer-Policy/);
   assert.match(nextConfig, /Permissions-Policy/);
-  assert.match(nvmrc, /26\.12\.1/);
-  assert.equal(productionNvmrc.trim(), "v24.22.1");
+  assert.match(nvmrc, /26\.13\.1/);
+  assert.equal(productionNvmrc.trim(), "v24.23.0");
   assert.match(
     nodeCompat,
     /node-version: \$\{\{ steps\.node-floor\.outputs\.version \}\}/,
