@@ -1,6 +1,6 @@
 # Roadmap d’ingénierie — Site Bababou
 
-**Mise à jour le 4 décembre 2026 — références `master@38df8902` et DAST du 2 décembre.** Ce document complète l’unique [roadmap des priorités](roadmap.md) : **méthodes, critères de sortie et commandes**, sans répliquer une liste de tâches par passe. Les détails d’exécution historiques sont conservés dans [l’archive](archive/roadmap-loop-through-2026-12-02.md).
+**Mise à jour le 5 décembre 2026 — preuves DAST des 2/4 décembre, contrôles BB-01 et BB-02 préparés.** Ce document complète l’unique [roadmap des priorités](roadmap.md) : **méthodes, critères de sortie et commandes**, sans répliquer une liste de tâches par passe. Les détails d’exécution historiques sont conservés dans [l’archive](archive/roadmap-loop-through-2026-12-02.md).
 
 ## Définition de terminé
 
@@ -14,13 +14,13 @@
 
 | ID | Critère de réception technique |
 | --- | --- |
-| BB-02 | Quality `master` et SAST/SCA/Trivy verts, ZAP Production avec triage explicite, Nuclei complet, WAF mesuré ou blocage forfait documenté ; scanner non contourné. |
+| BB-02 | Quality `master` et SAST/SCA/Trivy verts, ZAP Production avec triage explicite (comparaison SARIF expurgés), Nuclei complet et WAF mesuré ou blocage forfait documenté ; scanner non contourné. |
 | BB-03 | Recette exacte des cartes, composants, pied de page, liens, quatre langues et images ; Playwright/axe sur Preview SHA. |
 | BB-04 | BB-01/02/03/08/09, revue SEO, rollback vérifié et GO explicite avant modification de `/`. |
 | BB-05 | Parité ARF/contacts, navigation clavier et links ; URL historiques préservées jusqu’au GO de redirection. |
 | BB-08 | Export Vercel Usage 30 jours, unités et fenêtre vérifiées, Active CPU/mémoire/invocations, seuils et alertes définis. |
 | BB-09 | WCAG 2.2 AA, 320 px/200 %, axe, trois moteurs, quatre locales, impression, SEO/canonical/hreflang. |
-| BB-01 | Inventaire des pièces et classification approuvée pièce par pièce ; aucune purge ou suppression implicite. |
+| BB-01 | Inventaire de **métadonnées** de `public/` en lecture seule, manifeste privé optionnel `0600`, puis classification/maintien/caviardage/retrait approuvés pièce par pièce. Le scan n'autorise ni suppression ni publication. |
 | BB-06 | Ledger NRE, exceptions documentées, sources et i18n concordants, estimations explicitement distinguées des faits. |
 | BB-07 | Cloudflare Access/MFA, ACL, contrôle `iss`/`aud`/`exp`, tests refus/révocation et absence de cache public. |
 | BB-10 | Extractions CSS/modules couvertes par tests de parité et baisse mesurée du volume/complexité. |
@@ -47,6 +47,26 @@ just workflow-audit
 just p0
 just quality
 ```
+
+### Contrôles supplémentaires sans accès aux pièces brutes
+
+```bash
+# BB-02 : rapports ZAP déjà expurgés, jamais les sorties JSON brutes du scan
+node --test unit-tests/zapSafeComparison.test.mjs
+node scripts/security/compare-zap-safe-sarif.mjs \
+  "$OLD_MINIMIZED_SARIF" "$NEW_MINIMIZED_SARIF" --strict
+
+# BB-01 : uniquement les métadonnées des documents physiquement publics
+node --test unit-tests/publicDocumentsInventory.test.mjs
+just public-documents-inventory
+# Option explicite, sur poste privé seulement ; crée un manifeste non versionné :
+just public-documents-review-manifest
+```
+
+La sortie ZAP ne contient que les IDs numériques HIGH/MEDIUM et les deltas ;
+un compteur inférieur n'est **pas** une preuve de correction. L'inventaire
+public ne lit aucun contenu : il prépare une **revue humaine distincte** sans
+changer les accès ni les URL du site.
 
 Le DAST Production doit rester à trafic borné (hook ZAP 1 req/s), rapport privé minimisé, rétention courte. L’actif ne cible qu’une Preview explicitement autorisée, jamais la Production. Le collecteur DefectDojo inter-dépôts doit être revu après le renommage `production-dast.yml` → `master-dast.yml` ([références ZAP/WAF](security-zap-waf-remediation.md), [ingestion](security-defectdojo-ingestion.md)).
 
