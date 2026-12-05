@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import {
   chmodSync,
   lstatSync,
-  mkdtempSync,
   mkdirSync,
+  mkdtempSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -29,17 +29,28 @@ function fixture(fn) {
 
 test("inventories metadata only and leaves every document unapproved", () => {
   fixture((root) => {
-    writeFileSync(join(root, "public", "ca", "sensitive-title.PDF"), "PRIVATE BODY");
-    writeFileSync(join(root, "public", "ca", "draft.docx"), "NOT FOR PUBLICATION");
+    writeFileSync(
+      join(root, "public", "ca", "sensitive-title.PDF"),
+      "PRIVATE BODY",
+    );
+    writeFileSync(
+      join(root, "public", "ca", "draft.docx"),
+      "NOT FOR PUBLICATION",
+    );
     writeFileSync(join(root, "public", "index.html"), "UNCHANGED");
     const result = inventoryPublicDocuments(root);
     assert.deepEqual(result.summary.byType, { ".docx": 1, ".pdf": 1 });
     assert.equal(result.summary.count, 2);
     assert.equal(result.summary.allRequireReview, true);
     assert.ok(
-      result.documents.every((item) => item.review === "PENDING_MANUAL_APPROVAL"),
+      result.documents.every(
+        (item) => item.review === "PENDING_MANUAL_APPROVAL",
+      ),
     );
-    assert.doesNotMatch(JSON.stringify(result.summary), /sensitive-title|PRIVATE/);
+    assert.doesNotMatch(
+      JSON.stringify(result.summary),
+      /sensitive-title|PRIVATE/,
+    );
   });
 });
 
@@ -81,10 +92,7 @@ test("rejects a private workspace with group/other access", () => {
 
 test("an empty public inventory cannot be misreported as reviewed", () => {
   fixture((root) => {
-    assert.throws(
-      () => inventoryPublicDocuments(root),
-      /NO_DOCUMENTS_FOUND/,
-    );
+    assert.throws(() => inventoryPublicDocuments(root), /NO_DOCUMENTS_FOUND/);
   });
 });
 
