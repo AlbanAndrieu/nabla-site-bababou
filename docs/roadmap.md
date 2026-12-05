@@ -34,7 +34,7 @@
 | **BB-01** | Classification des pièces publiques et sources privées | **INVENTAIRE MÉTADONNÉES CODED / APPROBATION REQUISE** | Exécuter `just public-documents-inventory`, créer le manifeste privé `0600` seulement après choix explicite, puis décider pièce par pièce du maintien/caviardage/retrait. Aucun traitement automatique. |
 | **BB-06** | NRE et registre probatoire | **PARTIEL** | Cohérence `data/nre-evidence.public.json`, week-ends, exceptions attestées, estimations d’heures et traductions ; aucune durée inventée. |
 | **BB-07** | Accès documentaire privé Docling/OpenRAG | **NON ACTIVÉ** | Cloudflare Access/MFA, ACL par pièce, validation JWT, 401/403, révocation, non-cache public et GO. |
-| **BB-10** | Dette CSS / composants et scripts | **PARTIEL / CONTRAT CSS CODED** | La suite unitaire interdit les imports de CSS historiques depuis les sources React et conserve l'archive pour rollback. Refactoriser les hotspots après tests de parité du contenu, sans supprimer `public/wireframe.css`. |
+| **BB-10** | Dette CSS / composants et scripts | **PARTIEL / PROTOCOLE AGENT CODED** | Conserver le contrat CSS. PR #300 : scripts agent SHA/CI et tests hermétiques ; recette modèle×3, coûts réels et intégration LiteLLM **NOT_RUN** hors Workstation. Refactoriser les hotspots après parité sans supprimer `public/wireframe.css`. |
 | **BB-11** | Archives des autorités et documents externes | **MERGED / RECETTE PARTIELLE** | Parité stricte des 13 messages, liens documentaires, traduction du chrome, impression et footer ; aucun « Request a copy » si la page publique approuvée est disponible ; GO des redirections. |
 
 ## Décisions et dépendances (sans créer un deuxième backlog)
