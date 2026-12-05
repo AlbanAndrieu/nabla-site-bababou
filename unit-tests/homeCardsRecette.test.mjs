@@ -88,3 +88,24 @@ test("BB-03 recette: internal card links keep the locale prefix, external ones a
     }
   }
 });
+
+test("BB-03 accessibility: every gallery link has a unique accessible name and keyboard focus", () => {
+  for (const audience of ["child", "fathers"]) {
+    const source = sources[audience];
+    assert.match(source, /<h3>\{card\.title\}<\/h3>/);
+    assert.match(source, /aria-label=.*card\.link.*card\.title/);
+    for (const locale of locales) {
+      const cards = homeAudienceCards(locale, audience);
+      const names = cards.map(({ link, title }) => link + " — " + title);
+      assert.equal(new Set(names).size, cards.length, locale + "/" + audience);
+      assert.ok(names.every((name, i) => name.startsWith(cards[i].link)));
+    }
+  }
+  const galleryCss = read("components/home/LegacyStoryGallerySection.module.css");
+  assert.match(galleryCss, /\.body a:focus-visible\s*\{/);
+  assert.match(galleryCss, /min-height:\s*2\.75rem/);
+  const media = read("components/home/GalleryCardMedia.tsx");
+  assert.match(media, /alt=""/);
+  assert.match(media, /aria-hidden="true"/);
+  assert.match(sources.fathers, /rel=\{card\.href\.startsWith\("https:\/\/"\) \? "noopener noreferrer" : undefined\}/);
+});

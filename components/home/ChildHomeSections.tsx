@@ -55,7 +55,7 @@ export default function ChildHomeSections({ locale }: { locale: AppLocale }) {
               <div className={styles.body}>
                 <h3>{card.title}</h3>
                 <p>{card.description}</p>
-                <a href={card.href}>{card.link}</a>
+                <a href={card.href} aria-label={`${card.link} — ${card.title}`}>{card.link}</a>
               </div>
             </li>
           ))}

@@ -74,7 +74,12 @@ export default function AbductionResources({ locale }: { locale: AppLocale }) {
               <div className={galleryStyles.body}>
                 <h3>{card.title}</h3>
                 <p>{card.description}</p>
-                <a href={card.href} target={card.href.startsWith("https://") ? "_blank" : undefined} rel={card.href.startsWith("https://") ? "noopener noreferrer" : undefined}>{card.link}</a>
+                <a
+                  href={card.href}
+                  aria-label={`${card.link} — ${card.title}`}
+                  target={card.href.startsWith("https://") ? "_blank" : undefined}
+                  rel={card.href.startsWith("https://") ? "noopener noreferrer" : undefined}
+                >{card.link}</a>
               </div>
             </li>
           ))}
