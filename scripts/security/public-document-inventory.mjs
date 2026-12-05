@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * BB-01: read-only metadata inventory of document-like files in public/.
  * Never reads document contents; no filenames are printed or uploaded.
