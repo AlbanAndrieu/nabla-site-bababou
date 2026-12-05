@@ -1,14 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import {
-  mkdtempSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { compareSafeZapReports } from "../scripts/security/compare-zap-safe-sarif.mjs";
 
@@ -69,13 +65,16 @@ test("reduction in MEDIUM findings is not declared remediation", () => {
   ]);
   const comparison = compareSafeZapReports(before, after);
   assert.equal(comparison.status, "LOWER_COUNT_UNVERIFIED");
-  assert.deepEqual(comparison.changes.find((x) => x.ruleId === "10098"), {
-    ruleId: "10098",
-    severity: "MEDIUM",
-    previousCount: 1,
-    currentCount: 0,
-    delta: -1,
-  });
+  assert.deepEqual(
+    comparison.changes.find((x) => x.ruleId === "10098"),
+    {
+      ruleId: "10098",
+      severity: "MEDIUM",
+      previousCount: 1,
+      currentCount: 0,
+      delta: -1,
+    },
+  );
 });
 
 test("new HIGH and MEDIUM are visible only as numeric rule IDs", () => {
@@ -95,7 +94,11 @@ test("new HIGH and MEDIUM are visible only as numeric rule IDs", () => {
 test("unminimized source locations, URLs and messages are rejected", () => {
   const privateReport = report([{ id: "10055", severity: "MEDIUM" }]);
   privateReport.runs[0].results[0].locations = [
-    { physicalLocation: { artifactLocation: { uri: "https://private.example" } } },
+    {
+      physicalLocation: {
+        artifactLocation: { uri: "https://private.example" },
+      },
+    },
   ];
   assert.throws(() => compareSafeZapReports(report([]), privateReport));
 });
@@ -117,9 +120,13 @@ test("CLI prints only numeric IDs and counts, never private input paths", () => 
       JSON.stringify(report([{ id: "10055", severity: "MEDIUM" }])),
       { mode: 0o600 },
     );
-    const run = spawnSync(process.execPath, [script, source, target, "--strict"], {
-      encoding: "utf8",
-    });
+    const run = spawnSync(
+      process.execPath,
+      [script, source, target, "--strict"],
+      {
+        encoding: "utf8",
+      },
+    );
     assert.equal(run.status, 2);
     assert.match(run.stdout, /FINDING_COUNT_INCREASE/);
     assert.doesNotMatch(run.stdout + run.stderr, /SECRET|private\.example/);
