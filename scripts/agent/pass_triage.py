@@ -17,7 +17,7 @@ REPOS = {
         "github": "AlbanAndrieu/nabla-site-bababou",
         "gate": ["just", "p0"],
         "policy_gate": [sys.executable, "-m", "unittest", "discover",
-                        "-s", "unit-tests", "-p", "test_agent_pass_triage.py", "-v"],
+                        "-s", "unit-tests", "-p", "test_agent_*.py", "-v"],
         "sources": ["AGENTS.md", "CLAUDE.md", "docs/roadmap.md",
                     ".agents/skills/roadmap-local-first/SKILL.md"],
         "priority": ["MASTER_RED", "MASTER_RUNNING", "MASTER_MISSING",
@@ -281,7 +281,8 @@ def report(ctx):
     tests = dict(state.get("checks", {}))
     if result and result.get("item") in ("POLICY_TESTS", "P0"):
         tests[result["item"]] = "PASS" if result.get("returncode") == 0 else "FAIL"
-    facts = state.get("facts", {})
+    # Live CI status can change without a Git commit; never reuse stale CI evidence.
+    facts = snapshot(ctx)
     master, current = facts.get("master", []), facts.get("current", [])
     red = (any(is_red(x) for x in master[:1] + current[:1]) or
            "FAIL" in tests.values())
@@ -316,6 +317,7 @@ def gateway_example():
     for name in FALLBACKS:
         env = "MODEL_PROVIDER_ID_" + name.upper().replace("-", "_").replace(".", "_")
         print("  - model_name: " + name)
+        print("    # reasoning: " + ("true" if MODEL_REASONING[name] else "false"))
         print("    litellm_params:")
         print("      model: $" + "{" + env + "}")
         if name == "gpt-5.3-codex":
@@ -324,6 +326,10 @@ def gateway_example():
             print("      drop_params: true")
     print("# model_max_budget par clé virtuelle, USD par période : " +
           json.dumps(MODEL_CAPS, sort_keys=True))
+    print("# Virtual key payload example for /key/generate (review before using):")
+    print("# " + json.dumps({"models": FALLBACKS, "model_max_budget": MODEL_CAPS,
+                              "max_budget": sum(MODEL_CAPS.values()),
+                              "budget_duration": "1d"}, sort_keys=True))
     print("# Configurer budget_duration, max_budget et accès modèles sur une clé dédiée.")
 
 def main():
