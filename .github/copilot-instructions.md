@@ -1,29 +1,21 @@
-# Copilot instructions — Nabla Site Bababou
+# Copilot — Bababou
 
-The canonical repository policy is [`/AGENTS.md`](../AGENTS.md). Read and follow it first; do not duplicate or weaken it here.
+`AGENTS.md` est canonique. Pour CI/roadmap, charger
+`.agents/skills/roadmap-local-first/SKILL.md` et, en cas d'échec,
+`.agents/skills/quality-follow-up/SKILL.md`. Pour une surface de
+publication, charger le skill de confidentialité applicable.
 
-Load specialized guidance only when the task touches the corresponding surface:
+Depuis la **racine du clone** vérifiée par un appel d'outil :
+`python3 scripts/agent/pass_triage.py start --root "$PWD"` puis
+`check`, enfin `report`. Jusqu'au rapport final, **chaque message
+contient un appel d'outil effectif**. Le modèle n'interprète pas seul
+une CI rouge en succès, ne choisit pas l'icône ni le silence et ne
+déduit pas des tests non exécutés.
 
-- [`copilot-instructions-nextjs.md`](copilot-instructions-nextjs.md) — Next.js/App Router work.
-- [`copilot-instructions-static-site.md`](copilot-instructions-static-site.md) — legacy/static `public/` work.
-- [`copilot-instructions-api.md`](copilot-instructions-api.md) — API/serverless work.
-- [`copilot-instructions-cicd.md`](copilot-instructions-cicd.md) — CI/CD, Vercel and workflow work.
-- [`copilot-instructions-python.md`](copilot-instructions-python.md) — Python/tooling work.
+Jugement : corriger la cause prouvée du premier échec, ajouter un test,
+faire la revue privacy/legacy pertinente, puis committer un lot cohérent.
+Le formatage suit `just quality-fix` sans désactivation de hook.
 
-## Efficient agent workflow
-
-After editing, prefer the local deterministic path documented in `AGENTS.md`:
-
-```bash
-just quality-fix
-# Review deterministic changes and commit them.
-just publish
-```
-
-- `QG_AUTOFIX_REQUIRED` means deterministic hooks changed files. Review the exact patch, run the local fix path, commit, and retry; do not start broad CI-log analysis for that condition.
-- Inspect remote failures progressively: workflow/status → failing job → failing step → only the relevant logs/artifacts.
-- Keep iterative PRs draft so synchronization runs only the cheap Git preflight. Use `ready_for_review` for the authoritative remote checkpoint.
-- In API-only environments, never claim workstation/local gates ran. Keep patches atomic and inspect the resulting CI.
-- Reuse an exact local publication proof when valid; do not force repeated full validation without a reason.
-
-Protected homepage/404/legacy/i18n rules and all publication constraints live in `AGENTS.md` and remain authoritative.
+Une PR existante compatible est prioritaire. Travailler en PR Draft,
+sans merge, push master ni déploiement. Les modes API sans checkout
+rapportent `NOT_RUN` pour les contrôles Workstation.
