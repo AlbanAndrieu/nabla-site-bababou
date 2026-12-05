@@ -1,0 +1,72 @@
+name: Stack upgrade lock parity (read-only Draft)
+
+on:
+  pull_request:
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - ".nvmrc-production"
+      - ".github/workflows/stack-upgrade-lock.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stack-lock-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resolve:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout without credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Local Node LTS from pinned nvmrc
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Install pinned npm and resolve lock graph without install scripts
+        run: |
+          npm install --global npm@12.2.1 --no-audit --no-fund
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
+          node -e 'const p=require("./package.json"),l=require("./package-lock.json");for(const [n,v] of Object.entries({...p.dependencies,...p.devDependencies})){if(l.packages[""][n]!==undefined)throw Error("lockfile unexpectedly flattened");if(l.packages[""].dependencies?.[n]!==v&&l.packages[""].devDependencies?.[n]!==v)throw Error("root lock mismatch for "+n)}'
+
+      - name: Export only lockfile metadata deltas for owner-controlled PR update
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          old = json.loads(subprocess.check_output(
+              ["git", "show", "HEAD:package-lock.json"], text=True
+          ))
+          with open("package-lock.json", encoding="utf-8") as handle:
+              new = json.load(handle)
+          before = old.get("packages", {})
+          after = new.get("packages", {})
+          delta = {
+              "top": {k: v for k, v in new.items()
+                      if k != "packages" and old.get(k) != v},
+              "changed": {k: v for k, v in after.items()
+                          if before.get(k) != v},
+              "removed": [k for k in before if k not in after],
+              "order": list(after),
+          }
+          payload = json.dumps(delta, ensure_ascii=True, separators=(",", ":"))
+          pieces = [payload[n:n + 1400] for n in range(0, len(payload), 1400)]
+          print("LOCK_DELTA_BEGIN=" + str(len(pieces)), flush=True)
+          for idx, part in enumerate(pieces):
+              print("LOCK_DELTA_PART_" + str(idx).zfill(5) + "=" +
+                    json.dumps(part), flush=True)
+          print("LOCK_DELTA_END=" + str(len(pieces)), flush=True)
+          print("STACK_RESOLVED: dependency installation verified; no branch write")
+          PY
+
+      # Read-only: never commit, merge, open PR, print source secrets or publish.
