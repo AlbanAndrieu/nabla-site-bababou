@@ -3,6 +3,9 @@ name: Stack upgrade regression (read-only Draft)
 on:
   pull_request:
     paths:
+      - "components/home/**"
+      - "lib/homeAudienceCopy.mjs"
+      - "unit-tests/homeCardsRecette.test.mjs"
       - ".github/workflows/agent-triage-contract.yml"
       - "mise.lock"
       - "package.json"
