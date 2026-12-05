@@ -23,7 +23,7 @@
 | BB-01 | Inventaire de **métadonnées** de `public/` en lecture seule, manifeste privé optionnel `0600`, puis classification/maintien/caviardage/retrait approuvés pièce par pièce. Le scan n'autorise ni suppression ni publication. |
 | BB-06 | Ledger NRE, exceptions documentées, sources et i18n concordants, estimations explicitement distinguées des faits. |
 | BB-07 | Cloudflare Access/MFA, ACL, contrôle `iss`/`aud`/`exp`, tests refus/révocation et absence de cache public. |
-| BB-10 | Extractions CSS/modules couvertes par tests de parité et baisse mesurée du volume/complexité. |
+| BB-10 | `reactLegacyStyleOwnership.test.mjs` interdit l'import des feuilles historiques dans les sources React tout en préservant les pages `public/`; extractions CSS/modules couvertes par tests de parité et baisse mesurée du volume/complexité. |
 | BB-11 | Transcription exacte des 13 messages, ancres, PDF, impression, footer et navigation ; GO avant redirection des HTML. |
 
 ## Exécution ciblée — BB-02
@@ -59,6 +59,7 @@ node scripts/security/compare-zap-safe-sarif.mjs \
 # BB-01 : uniquement les métadonnées des documents physiquement publics
 node --test unit-tests/publicDocumentsInventory.test.mjs
 just public-documents-inventory
+node --test unit-tests/reactLegacyStyleOwnership.test.mjs  # BB-10
 # Option explicite, sur poste privé seulement ; crée un manifeste non versionné :
 just public-documents-review-manifest
 ```
