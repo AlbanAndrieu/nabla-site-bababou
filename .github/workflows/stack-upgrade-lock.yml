@@ -104,7 +104,7 @@ jobs:
 
       - name: Resolve verified Node 24.23.0 checksums without installing it
         run: |
-          MISE_SAFE=1 mise lock node@24.23.0
+          mise lock node@24.23.0
           python3 - <<'PY'
           from pathlib import Path
           import json, re, subprocess
