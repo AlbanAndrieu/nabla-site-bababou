@@ -313,6 +313,8 @@ def report(ctx):
              and current[0].get("conclusion") == "success"
              and current[0].get("status") == "completed")
     tested = tests.get("POLICY_TESTS") == "PASS" or tests.get("P0") == "PASS"
+    local_fail = "FAIL" in tests.values()
+    coded = bool(facts.get("changed"))
     icon = "❌" if red else "✅" if tested and ci_ok else "⚠️"
     two_green = len(master) >= 2 and all(
         x.get("conclusion") == "success" and x.get("status") == "completed"
@@ -323,8 +325,8 @@ def report(ctx):
     print("SILENCE=" + ("AUTORISE" if silence else "INTERDIT"))
     print("HEAD=" + ctx["sha"])
     print("ITEM=" + state["item"])
-    print("CODED=À_VERIFIER_SUR_DIFF")
-    print("TESTED=" + ("FAIL" if red else "PASS" if tested else "NOT_RUN"))
+    print("CODED=" + ("CODED" if coded else "NOT_RUN"))
+    print("TESTED=" + ("FAIL" if local_fail else "TESTED" if tested else "NOT_RUN"))
     print("DEPLOYED=NOT_RUN")
     print("ACCEPTED=NOT_RUN")
     print("CI=" + ("FAIL" if red else "PASS" if ci_ok else "NOT_RUN"))
