@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const LEGACY_STYLES = [
@@ -13,8 +13,8 @@ const LEGACY_STYLES = [
 ];
 
 function sourceFiles(directory) {
-  return readdirSync(join(root, directory), { withFileTypes: true })
-    .flatMap((entry) => {
+  return readdirSync(join(root, directory), { withFileTypes: true }).flatMap(
+    (entry) => {
       const current = join(directory, entry.name);
       if (entry.isDirectory()) return sourceFiles(current);
       if (
@@ -24,7 +24,8 @@ function sourceFiles(directory) {
         return [current];
       }
       return [];
-    });
+    },
+  );
 }
 
 test("native React components must not import or link historical CSS", () => {
