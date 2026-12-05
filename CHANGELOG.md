@@ -1,3 +1,58 @@
+# Changelog
+
+# [0.22.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.21.0...v0.22.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* **ci,security:** réparer le SARIF ZAP et restreindre les routes privées homelab ([#234](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/234)) ([1053a8b](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/1053a8b56ed0f652ca45a8071619c4cf93f48c64))
+* **ci:** autoriser CodeQL à lire ses métadonnées Actions [skip ci] ([#280](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/280)) ([3c1256c](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/3c1256ca002104c2f10988f3e06e9044bbb4d390))
+* **ci:** reprendre l'autoupdate pre-commit commité sur master, débloquer 2 contrats et réconcilier la roadmap ([#288](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/288)) ([9765767](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/976576756a19299fa65991a5a137f14b6991d6cd)), closes [#286](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/286) [#286](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/286) [#266](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/266) [#260](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/260) [#266](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/266)
+* **ci:** typecheck generates Next route types, workflow summary passes actionlint ([#290](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/290)) ([1f905da](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/1f905da881f585d69d633e6c6562b01791db4926))
+* **ci:** unblock BB-02 Stylelint NRE and post-merge npm toolchain ([#291](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/291)) ([0e409bc](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/0e409bc716d48b91b6fd601f7d9219a21a015648))
+* **ci:** ZAP Preview/Production non-root et roadmaps BB-02 réconciliées ([#282](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/282)) ([0eea086](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/0eea0869d641b36c8cc1b787ca106170ab2681c9))
+* **claude:** claude is not working with node 25 ou 26 ([5831394](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/5831394446de1552ec82fd6f5a6aecf89109749d))
+* **dast:** classer HTTP 402 Vercel et éviter les authentifications redondantes ([#261](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/261)) ([1a9a623](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/1a9a6239049e2610496f7e42bf62d91f56336559))
+* **documents:** pages publiques sans demande, accès uniquement aux sources ([#269](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/269)) ([2ebb293](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/2ebb293691d14367faa6e84b90481285036e8f29))
+* **nre:** reprendre les refus de visite declares pour 2026 ([#277](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/277)) ([3f0becf](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/3f0becff8e61794d20e44478b4f4916d1d9b7f1e))
+* **nre:** retirer le total de jours erroné et améliorer la chronologie ([#258](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/258)) ([b24338a](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/b24338ae5dd4e382618fe4ed95bba20a8c9121b9))
+* **print:** préserver les cartes des parcours React à l’impression ([#298](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/298)) ([a39e376](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/a39e37681f63232b7c286c25eadd96bf078009fe))
+* **release:** bridge numeric legacy tags with newer history ([#299](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/299)) ([b960e76](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/b960e7699d8d23744cbb325960940cd6fec4e6d1))
+* **release:** stabiliser le pont SemVer et les tests locaux sans GitHub Actions ([#235](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/235)) ([d66daab](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/d66daaba821d4de25a9b67fe071e91bc6b4ac56e))
+* **roadmap:** passe 2 — confidentialité React, Next dev, CI et Trivy ([#294](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/294)) ([38df890](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/38df8902575fd447bb3850d0e5ced8c6d3785179)), closes [#top](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/top)
+* **security:** align Nuclei and ZAP pipelines with Site Alban [#338](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/338) ([#287](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/287)) ([5a1a294](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/5a1a2942627e2831347f54bdf57d087d3cee5abb))
+* **security:** stabilize Nuclei timeout and remediate ZAP CSP/SRI regressions ([#289](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/289)) ([9d322ab](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/9d322ab136c17dd35785d85206b7f7c91ae5fe60))
+* **ui:** align NRE Light/Dark/Auto rounded theme switcher with homepage ([#250](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/250)) ([deefacb](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/deefacb9d82cc4310c467260cc7ebcb28429a8fd))
+* **ui:** harmonize legacy footers with Next actions sitewide ([#251](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/251)) ([1698297](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/16982977d7d786d1612b1ec6c689d9faa34ce40f))
+* **vercel,quality:** protéger les contenus publics et harmoniser les scopes ([#242](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/242)) ([bc3694b](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/bc3694b8aa3b91baa1dc4f40cb606b430ef46e9e))
+* **vercel:** rebase Next 16.4 layout and quality gates onto master [skip ci] ([#241](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/241)) ([911366d](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/911366d4625e94d12c1e28ad49ca834e4a8d63c7))
+
+
+### Features
+
+* **agent:** deterministic SHA triage and lean multi-model instructions ([#300](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/300)) ([cc04b69](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/cc04b6935ce0c8af8464c859f39d17ec178aa497))
+* **documents:** étendre les demandes de copie à tous les liens documentaires ([#263](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/263)) ([4afd86e](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/4afd86e6b5ebdc3623335677a7dcc2731e8a374e))
+* **evidence,finops:** visualiser les références publiques et fiabiliser les contrôles Vercel ([#268](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/268)) ([17e1278](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/17e1278d058d922e7fb95d77bf9cda3464e26f25))
+* **home:** finaliser la parité React — About et intégrations optionnelles ([#249](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/249)) ([47c8559](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/47c8559b7424d986c40a4817de1aeec42e0850b9)), closes [hi#contrast](https://github.com/hi/issues/contrast)
+* **home:** préparer la bascule React validée avec audit exact-SHA ([#266](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/266)) ([d117c10](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/d117c10f9487f9a94c3370a64037329586a6f22c))
+* **home:** rendre la revue React accessible sans changer la homepage publique ([#248](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/248)) ([66bf0c8](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/66bf0c8cab97c70f5d800922e4a5b73159c6196a))
+* **nre:** afficher le temps net et le pourcentage declaratif de visites manquees ([#275](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/275)) ([4a92701](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/4a92701032b95660e8fc9768adcb6e8e4e6c62c0))
+* **nre:** compléter la chronologie jusqu'à aujourd'hui et ajouter un compteur d'heures prudent ([#256](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/256)) ([59bcffe](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/59bcffe35442c41634a00218cda237e222577517))
+* **nre:** registre probatoire public et accès OpenRAG privé sécurisé ([#262](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/262)) ([4bfb32a](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/4bfb32ac9f3ab1760ec08f198889d2a332403771))
+* **quality:** mesurer le volume de code par domaine et prioriser les refactorings ([#278](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/278)) ([5e22901](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/5e229017fb8c86143a9438087e6e01ef1227be6a))
+* **react:** préparer trois articles historiques en Next.js multilingue ([#276](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/276)) ([f520bba](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/f520bba6e70f596653c26d1af2b258ad7d3c2048))
+* **roadmap:** safe ZAP deltas, private document inventory and React CSS guard ([#297](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/297)) ([7631b38](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/7631b3809ed6a728d66477ee55a758eee89a8468))
+* **security:** auditer le WAF Vercel hors ligne et réconcilier BB-02 / Compose H04 ([#286](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/286)) ([eca9ff4](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/eca9ff42a7aee73eeb1691809fc767f682d5376d))
+* **site:** footer trois liens et migrations React contacts/autorités ([#270](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/270)) ([c1b4cbf](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/c1b4cbfc26712cf9b5c1d3891210509ea9e25b43))
+* **vercel:** smoke public borné et partagé avec Site Alban ([#267](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/267)) ([d259a91](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/d259a912484717935665f95bcb85e1bfd90f311c)), closes [#265](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/265) [#265](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/265)
+
+
+### Performance Improvements
+
+* **vercel:** générer les pages NRE et juridiques statiquement ([#260](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/260)) ([62cf047](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/62cf0478358748bf872a4aa86137f56d73c6ad19))
+* **vercel:** prérendre la confirmation de paiement dans quatre langues ([#264](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/264)) ([4e1a2b1](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/4e1a2b14538e2e4f5b3a2454690e12156c5ed5bc))
+* **vercel:** prérendu strict des locales et réduction des SSR inconnus ([#259](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/259)) ([fad7438](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/fad74380083db5299ad428a16675a5075f79d7ce))
+
 # [0.21.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/0.20.1...0.21.0) (2026-10-20)
 
 
