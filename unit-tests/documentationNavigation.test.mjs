@@ -61,12 +61,12 @@ test("roadmap and engineering reference the same active BB items and canonical r
   assert.doesNotMatch(roadmap, /## Travail restant — ordre P1 → P5|- \[x\] /);
 });
 
-test("cutover and parity reflect five child cards and seven parent cards", () => {
+test("cutover and parity reflect six child cards and seven parent cards", () => {
   const read = (name) => readFileSync(resolve(root, name), "utf8");
   const parity = read("docs/homepage-migration-parity.md");
   const cutover = read("docs/homepage-react-cutover.md");
   for (const source of [parity, cutover]) {
-    assert.match(source, /5 cartes/);
+    assert.match(source, /6 cartes/);
     assert.match(source, /7 cartes/);
     assert.match(source, /noindex|non indexable/);
   }
