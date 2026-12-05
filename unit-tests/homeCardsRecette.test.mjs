@@ -112,6 +112,6 @@ test("BB-03 accessibility: every gallery link has a unique accessible name and k
   assert.match(media, /aria-hidden="true"/);
   assert.match(
     sources.fathers,
-    /rel=\{card\.href\.startsWith\("https:\/\/"\) \? "noopener noreferrer" : undefined\}/,
+    /rel=\{\s*card\.href\.startsWith\("https:\/\/"\)\s*\?\s*"noopener noreferrer"\s*:\s*undefined\s*\}/,
   );
 });
