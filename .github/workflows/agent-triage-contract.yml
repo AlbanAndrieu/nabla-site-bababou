@@ -1,0 +1,48 @@
+name: Agent triage contracts (no secrets)
+
+on:
+  pull_request:
+    paths:
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - ".agents/skills/roadmap-local-first/**"
+      - ".agents/skills/quality-follow-up/**"
+      - ".agents/skills/local-first-quality/**"
+      - ".opencode/agents/**"
+      - ".codex/**"
+      - ".github/copilot-instructions.md"
+      - "scripts/agent/pass_triage.py"
+      - "unit-tests/test_agent_*.py"
+      - "docs/agents/**"
+      - ".github/workflows/agent-triage-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-triage-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Python stdlib hermetic tests (Draft allowed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Syntax check (no dependencies)
+        run: |
+          python3 -m py_compile scripts/agent/pass_triage.py \
+            unit-tests/test_agent_pass_triage.py \
+            unit-tests/test_agent_instruction_contract.py
+
+      - name: Hermetic fake GitHub/UV/Just and instruction contracts
+        run: |
+          python3 -m unittest discover -s unit-tests -p 'test_agent_*.py' -v
+
+      # No provider keys, model calls, GitHub actions reruns or production writes.
