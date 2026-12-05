@@ -85,7 +85,7 @@ test(
       legacyTestScript,
       /@vercel\/(?:analytics|speed-insights)/,
     );
-    assert.match(nextInstructions, /Next\.js[^\n]*16\.4\.2/);
+    assert.match(nextInstructions, /Next\.js[^\n]*16\.5\.0/);
     assert.doesNotMatch(nextInstructions, /cd app|vercel deploy|app\/package\.json/);
 
     const mcpConfig = await readFile(new URL("../.mcp.json", import.meta.url), "utf8");
@@ -123,7 +123,7 @@ test("operations docs consolidate deployment, analytics and incident diagnostics
     /agent-quality-gate\.sh --preflight\s+\n\s*bash scripts\/agent-p0-check\.sh/,
   );
 
-  assert.match(roadmapGuide, /just p0/);
+  assert.match(roadmapGuide, /just docs-audit|roadmap-id-contract/);
   assert.doesNotMatch(roadmapGuide, /npm run test:p0|#209 \/ P0/);
 
   await assert.rejects(access(new URL("../docs/GITHUB_ACTIONS_SETUP.md", import.meta.url)));

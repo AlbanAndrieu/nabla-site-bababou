@@ -17,10 +17,10 @@ test("shared runtime and test toolchain versions remain internally aligned", asy
   assert.equal(pkg.engines.npm, ">=12.2.0 <13");
 
   for (const [name, version] of Object.entries({
-    next: "16.4.6",
-    "next-intl": "^4.9.2",
-    react: "^19.2.4",
-    "react-dom": "^19.2.4",
+    next: "16.5.0",
+    "next-intl": "^4.16.3",
+    react: "^19.3.1",
+    "react-dom": "^19.3.1",
   })) {
     assert.equal(pkg.dependencies[name], version, `unexpected ${name} version`);
   }
@@ -59,7 +59,7 @@ test("shared runtime and test toolchain versions remain internally aligned", asy
   // Preserve the deliberate master override for Claude's local Node 24.
   // GitHub CI still consumes .nvmrc (Node 26).
   const nvmrc = await readFile(new URL("../.nvmrc", import.meta.url), "utf8");
-  assert.equal(nvmrc.trim(), "v26.12.1");
+  assert.equal(nvmrc.trim(), "v26.13.1");
   assert.match(mise, /node = "24"/);
   assert.match(mise, /pre-commit = "4\.6\.2"/);
 });

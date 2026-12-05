@@ -13,6 +13,23 @@
 
 Un refus DNS, un montage absent ou une commande indisponible n'autorise pas des tentatives infinies. `BLOCKED_NETWORK` et `MISSING_TOOL` restent des états valides, jamais PASS.
 
+## Tranche agent multi-modèles — 5 décembre 2026
+
+La commande `python3 scripts/agent/pass_triage.py` est une surcouche
+**déterministe**, pas une deuxième quality gate : elle lit l'état Git/GitHub,
+refuse les arbres non commités, choisit un seul item et réutilise la preuve
+du même SHA. Depuis un **clone réel**, fournir toujours
+`--root /chemin/absolu/du/clone`; une exécution par connecteur sans clone
+ne permet aucun succès local. Le script appelle les portes existantes
+(`just p0` ou tests des consignes), ne modifie pas les workflows ni
+l'application, et construit le rapport `CODED/TESTED/DEPLOYED/ACCEPTED/NOT_RUN`.
+
+La validation locale du mécanisme est `just agent-triage-test`.
+Les tests hermétiques utilisent un Git origin bare et des outils factices
+`gh`, `just`, `uv`, sans secrets ni LAN. Le message de job et les limites
+de la passerelle sont dans `docs/agents/`; leur installation en production
+n'est pas attestée.
+
 ## Commandes canoniques
 
 `just agent-plan` affiche un plan JSON et la capacité CPU/mémoire sans modifier le worktree. `just agent-isolated-plan` simule le profil isolé. `just agent-verify offline` effectue syntaxe/Git et audit docs ; `just agent-verify p0` lance le checkpoint P0 ; `just agent-verify publish` lance l'unique publication L3 après convergence et commit ; `just agent-verify browser` lance la recette homepage.

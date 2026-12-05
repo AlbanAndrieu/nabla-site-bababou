@@ -1,29 +1,22 @@
 ---
 name: local-first-quality
-description: Preuves L0-L3 et validation à moindre coût sans affaiblir les gates ou utiliser des crédits CI pour déboguer.
+description: Distinguer preuves locales, CI et environnement isolé sans inventer des succès.
 ---
-# Local-first quality — preuves réelles
+# Contrôles de qualité — jugement
 
-Lire `AGENTS.md` et `docs/agent-execution-modes.md` ; règles complètes dans `docs/operations.md`. Réponses en phrases courtes, esprit ASD-STE100 (sans prétendre à une conformité officielle).
+`AGENTS.md` reste canonique. La source des items, de l'attente de CI,
+des icônes et de la preuve SHA est `scripts/agent/pass_triage.py`.
+Depuis la racine du clone, appeler `start`, `check`, puis `report`
+avec `--root "$PWD"`. **Chaque message avant le rapport final
+contient un appel d'outil.**
 
-| Niveau | Ce qui est attesté |
-| --- | --- |
-| L0 | Sources lues au SHA, aucun test |
-| L1 | Test ciblé exécuté (fixture signalée explicitement) |
-| L2 | Corrections et contrôles concernés convergés |
-| L3 | `bash scripts/agent-publish.sh` réussi sur HEAD/base/toolchain propre |
+L0 signifie lecture de code ; L1 test ciblé exécuté ; L2 contrôles
+concernés convergés ; L3 publication validée sur SHA/base/toolchain.
+La lecture d'un statut API ne remplace jamais l'exécution locale d'un
+build, d'une privacy gate, de BetterLeaks ni d'un navigateur.
+Corriger le premier défaut constaté, conserver les protections, puis
+examiner le diff avant commit.
 
-**Workstation** : `just agent-plan`, puis `just agent-verify offline` ou `p0` ; `just quality-fix` seulement si des modifications déterministes sont requises ; revoir, committer puis `just agent-verify publish` une seule fois (la quality gate est déjà incluse). `just agent-verify browser` uniquement avec Playwright et environnement autorisé.
-
-**Codex sans checkout** : L0 via fichiers/PR GitHub, première step CI échouée, patch atomique. `npm ci`, build, tests, confidentialité, BetterLeaks, SAST/SCA, DAST et publication : `NOT_RUN`, sans prétendre que l'API GitHub est un checkout.
-
-Ne pas transférer `.private-publication-source/**`, `.redaction-work/**` ou originaux privés ; `protect-family-privacy` est obligatoire pour les fichiers légaux/familiaux. Conserver 404, index, URLs et protocole de cutover.
-
-**Coordination :** prendre la PR ouverte déjà propriétaire des fichiers,
-vérifier l'écart à `master`, rebase/résolution avant toute modification,
-puis garder les corrections mineures dans un lot local jusqu'au gate L3.
-Une stabilisation urgente de Production ou une migration interservices
-achevée justifie une publication immédiate. Aucun changement de sécurité
-ou de contenu privé n'est autorisé par cette exception.
-
-**N'utilise pas `[skip ci]`**. Garde la **PR en Draft** en itération, sans déclencher des runners à répétition. Ni `skipped` ni `READY` ne prouvent la qualité ; jamais de fusion automatique. Le rapport contient SHA, commandes réellement exécutées, `PASS/FAIL/BLOCKED/NOT_RUN` et backlog résiduel.
+Sans checkout : `NOT_RUN` pour les commandes Workstation. Aucun
+secrets, corpus familial, 404 ou HTML historique n'est exporté ou
+modifié automatiquement. PR Draft, aucune fusion.

@@ -1,0 +1,101 @@
+name: Stack upgrade regression (read-only Draft)
+
+on:
+  pull_request:
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - ".nvmrc-production"
+      - ".github/workflows/stack-upgrade-lock.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stack-upgrade-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stack:
+    name: npm 12, unit, privacy and Next build (Draft allowed)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Checkout without credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Node LTS from pinned nvmrc
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Use pinned npm and immutable package lock
+        run: |
+          npm install --global npm@12.2.1 --no-audit --no-fund
+          npm ci --no-audit --no-fund
+
+      - name: Verify Next React intl and lockfile alignment
+        run: |
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import {readFileSync} from "node:fs";
+            const pkg=JSON.parse(readFileSync("package.json","utf8"));
+            const lock=JSON.parse(readFileSync("package-lock.json","utf8"));
+            assert.deepEqual(lock.packages[""].dependencies,pkg.dependencies);
+            assert.deepEqual(lock.packages[""].devDependencies,pkg.devDependencies);
+            assert.equal(pkg.dependencies.next,pkg.devDependencies["eslint-config-next"]);
+            assert.equal(lock.packages["node_modules/next"].version,pkg.dependencies.next);
+            assert.equal(lock.packages["node_modules/eslint-config-next"].version,pkg.dependencies.next);
+            assert.equal(lock.packages["node_modules/react"].version,lock.packages["node_modules/react-dom"].version);
+          '
+
+      - name: Verify canonical roadmap IDs and references
+        run: node scripts/quality/docs-roadmap-consistency.mjs
+
+      - name: Full local application contracts including privacy and production build
+        run: npm run check
+
+      # Zero write permissions; no mutation of PR, deployment, WAF or workflows.
+
+  node24:
+    name: Node 24 production compatibility (Draft allowed, read-only)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Checkout without credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Node 24 from production compatibility pin
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: ".nvmrc-production"
+
+      - name: Verify Mise production Node checksum lock
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          production = Path(".nvmrc-production").read_text().strip().removeprefix("v")
+          lock = Path("mise.lock").read_text()
+          node = lock.split("[[tools.node]]", 1)[1].split("[[tools.npm]]", 1)[0]
+          assert 'version = "' + production + '"' in node
+          assert len(re.findall(r'checksum = "sha256:[0-9a-f]{64}"', node)) >= 7
+          print("MISE_NODE_LOCK_OK:", production)
+          PY
+
+      - name: Test full unit suite, build and generated privacy under Node 24
+        run: |
+          npm install --global npm@12.2.1 --no-audit --no-fund
+          npm ci --no-audit --no-fund
+          npm run test:unit
+          npm run build
+          npm run privacy:check:build
+

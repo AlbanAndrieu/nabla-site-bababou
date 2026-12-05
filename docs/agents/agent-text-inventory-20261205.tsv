@@ -1,0 +1,186 @@
+# Snapshot master Git: 2026-12-05, octets exacts des blobs; consommation effective non prouvée
+# path	bytes_before	potential_reader	loading
+.agents/protect-family-privacy/SKILL.md	439	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/protect-family-privacy/agents/openai.yaml	426	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/protect-family-privacy/references/private-rules.md	1516	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/agent-browser/SKILL.md	3263	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/frontend-design/SKILL.md	9398	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/liteparse/SKILL.md	5455	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/local-first-quality/SKILL.md	2258	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/next-cache-components-adoption/SKILL.md	30934	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/next-cache-components-adoption/references/dev-only-validations.md	3354	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/next-cache-components-adoption/references/per-page-decisions.md	3911	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/next-cache-components-optimizer/SKILL.md	8752	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/next-cache-components-optimizer/instant-nav-loop.md	8904	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/next-cache-components-optimizer/ppr-loop.md	1663	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/next-dev-loop/SKILL.md	8174	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/next-migrate-locale-pages/SKILL.md	5829	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/protect-family-privacy/SKILL.md	23539	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/protect-family-privacy/references/private-rules.md	411	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/quality-follow-up/SKILL.md	7365	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/roadmap-local-first/SKILL.md	3144	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/roadmap-local-first/references/opencode-playbook.md	3091	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/stripe-best-practices/SKILL.md	3446	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/stripe-best-practices/references/billing.md	3741	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/stripe-best-practices/references/connect.md	11016	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/stripe-best-practices/references/payments.md	6222	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/stripe-best-practices/references/security.md	7873	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/stripe-best-practices/references/tax.md	2536	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/stripe-best-practices/references/treasury.md	793	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/stripe-directory/SKILL.md	5715	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/stripe-projects/SKILL.md	5673	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/upgrade-stripe/SKILL.md	5620	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/AGENTS.md	108124	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/README.md	3360	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/SKILL.md	7261	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/_sections.md	1554	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/_template.md	634	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/advanced-effect-event-deps.md	1803	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/advanced-event-handler-refs.md	1484	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/advanced-init-once.md	961	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/advanced-use-latest.md	1073	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/async-api-routes.md	1126	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/async-cheap-condition-before-await.md	1221	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/async-defer-await.md	2189	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/async-dependencies.md	1294	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/async-parallel.md	655	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/async-suspense-boundaries.md	2507	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/bundle-analyzable-paths.md	2383	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/bundle-barrel-imports.md	2798	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/bundle-conditional.md	950	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/bundle-defer-third-party.md	921	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/bundle-dynamic-imports.md	792	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/bundle-preload.md	1150	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/client-event-listeners.md	1969	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/client-localstorage-schema.md	1953	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/client-passive-event-listeners.md	1637	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/client-swr-dedup.md	1160	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-batch-dom-css.md	3257	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-cache-function-results.md	1932	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-cache-property-access.md	533	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-cache-storage.md	1652	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-combine-iterations.md	754	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-early-exit.md	1130	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-flatmap-filter.md	1412	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-hoist-regexp.md	1029	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-index-maps.md	838	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-length-check-first.md	1748	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-min-max-loop.md	2279	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-request-idle-callback.md	2648	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-set-map-lookups.md	533	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/js-tosorted-immutable.md	1783	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rendering-activity.md	565	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rendering-animate-svg-wrapper.md	1180	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rendering-conditional-render.md	981	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rendering-content-visibility.md	816	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rendering-hoist-jsx.md	1040	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md	2303	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rendering-hydration-suppress-warning.md	873	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rendering-resource-hints.md	2550	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rendering-script-defer-async.md	1869	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rendering-svg-precision.md	589	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rendering-usetransition-loading.md	2071	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-defer-reads.md	974	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-dependencies.md	825	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-derived-state-no-effect.md	1202	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-derived-state.md	729	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-functional-setstate.md	2957	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-lazy-state-init.md	2009	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-memo-with-default-value.md	1179	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-memo.md	1149	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-move-effect-to-event.md	1269	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-no-inline-components.md	2136	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-simple-expression-in-memo.md	1019	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-split-combined-hooks.md	1845	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-transitions.md	1056	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-use-deferred-value.md	1847	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/rerender-use-ref-transient-values.md	1743	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/server-after-nonblocking.md	2001	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/server-auth-actions.md	2636	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/server-cache-lru.md	1354	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/server-cache-react.md	2229	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/server-dedup-props.md	2061	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/server-hoist-static-io.md	4424	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/server-no-shared-module-state.md	1767	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/server-parallel-fetching.md	1555	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/server-parallel-nested-fetching.md	993	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/vercel-react-best-practices/rules/server-serialization.md	997	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.agents/skills/web-design-guidelines/SKILL.md	1237	GPT-4.1/Codex/Claude (conditional skill)	conditionnel
+.codex/config.toml	127	Codex (client)	selon exécuteur
+.cursor/rules/001_project-description.mdc	6676	Cursor (selected model)	conditionnel
+.cursor/rules/001_workspace.mdc	564	Cursor (selected model)	conditionnel
+.cursor/rules/002_cursor-rules.mdc	1091	Cursor (selected model)	conditionnel
+.cursor/rules/003_project-tooling.mdc	961	Cursor (selected model)	conditionnel
+.cursor/rules/100_general-style.mdc	474	Cursor (selected model)	conditionnel
+.cursor/rules/101_heading-indices.mdc	596	Cursor (selected model)	conditionnel
+.cursor/rules/102_functional-vs-oop.mdc	696	Cursor (selected model)	conditionnel
+.cursor/rules/103_general-programming.mdc	1324	Cursor (selected model)	conditionnel
+.cursor/rules/110_markdown.mdc	844	Cursor (selected model)	conditionnel
+.cursor/rules/111_katex-math.mdc	1684	Cursor (selected model)	conditionnel
+.cursor/rules/112_mermaid-diagrams.mdc	1474	Cursor (selected model)	conditionnel
+.cursor/rules/113_markdown-enhanced-style.mdc	2654	Cursor (selected model)	conditionnel
+.cursor/rules/114_katex-reference.mdc	46559	Cursor (selected model)	conditionnel
+.cursor/rules/120_page-chrome-consistency.mdc	12351	Cursor (selected model)	conditionnel
+.cursor/rules/120_python.mdc	1833	Cursor (selected model)	conditionnel
+.cursor/rules/121_cli_typer.mdc	2715	Cursor (selected model)	conditionnel
+.cursor/rules/122_testing_pytest.mdc	1969	Cursor (selected model)	conditionnel
+.cursor/rules/123_ml_pytorch.mdc	4198	Cursor (selected model)	conditionnel
+.cursor/rules/124_pyproject_uv.mdc	1006	Cursor (selected model)	conditionnel
+.cursor/rules/125_plotting_plotly.mdc	2193	Cursor (selected model)	conditionnel
+.cursor/rules/126_quality-assurance_ruff.mdc	1319	Cursor (selected model)	conditionnel
+.cursor/rules/127_data_polars.mdc	1752	Cursor (selected model)	conditionnel
+.cursor/rules/128_pydantic.mdc	6196	Cursor (selected model)	conditionnel
+.cursor/rules/129_pydantic_settings.mdc	2891	Cursor (selected model)	conditionnel
+.cursor/rules/130_version-control_git.mdc	755	Cursor (selected model)	conditionnel
+.cursor/rules/131_ci-cd-github-actions.mdc	1612	Cursor (selected model)	conditionnel
+.cursor/rules/132_git-hooks-pre-commit.mdc	2114	Cursor (selected model)	conditionnel
+.cursor/rules/133_data-version-control_dvc.mdc	673	Cursor (selected model)	conditionnel
+.cursor/rules/134_ansible-best-practices.mdc	2082	Cursor (selected model)	conditionnel
+.cursor/rules/135_playwright-tests.mdc	972	Cursor (selected model)	conditionnel
+.cursor/rules/140_containerization.mdc	1379	Cursor (selected model)	conditionnel
+.cursor/rules/141_dev-containers.mdc	1009	Cursor (selected model)	conditionnel
+.cursor/rules/142_kubernetes-helm-deployment.mdc	1619	Cursor (selected model)	conditionnel
+.cursor/rules/150_packaging.mdc	610	Cursor (selected model)	conditionnel
+.cursor/rules/151_nix-flakes.mdc	1385	Cursor (selected model)	conditionnel
+.cursor/rules/152_install-script.mdc	2258	Cursor (selected model)	conditionnel
+.cursor/rules/153_homebrew-formula.mdc	3885	Cursor (selected model)	conditionnel
+.cursor/rules/160_cloud-services-aws.mdc	3459	Cursor (selected model)	conditionnel
+.cursor/rules/170_latex.mdc	1728	Cursor (selected model)	conditionnel
+.cursor/rules/171_latex-math.mdc	889	Cursor (selected model)	conditionnel
+.cursor/rules/172_katex-math-defs.mdc	2359	Cursor (selected model)	conditionnel
+.cursor/rules/173_katex-math-showing-work.mdc	3475	Cursor (selected model)	conditionnel
+.cursor/rules/174_latex-symbol-formatting.mdc	3620	Cursor (selected model)	conditionnel
+.cursor/rules/180_config-toml.mdc	1782	Cursor (selected model)	conditionnel
+.cursor/rules/190_google-sheets.mdc	3028	Cursor (selected model)	conditionnel
+.cursor/rules/200_anonymization-legal.mdc	1182	Cursor (selected model)	conditionnel
+.cursor/rules/211_pdf-to-html.mdc	2596	Cursor (selected model)	conditionnel
+.cursor/rules/212_legal-document-links.mdc	2681	Cursor (selected model)	conditionnel
+.cursor/rules/301_memory.mdc	339	Cursor (selected model)	conditionnel
+.cursor/rules/302_artifacts.mdc	1187	Cursor (selected model)	conditionnel
+.cursor/rules/303_note-taking.mdc	2008	Cursor (selected model)	conditionnel
+.cursor/rules/304_clear-concise.mdc	463	Cursor (selected model)	conditionnel
+.cursor/rules/500_domains.mdc	369	Cursor (selected model)	conditionnel
+.cursor/rules/510_game-theory.mdc	6823	Cursor (selected model)	conditionnel
+.cursor/rules/511_extensive-form-trees.mdc	505	Cursor (selected model)	conditionnel
+.cursor/rules/700_fastapi.mdc	735	Cursor (selected model)	conditionnel
+.github/PULL_REQUEST_TEMPLATE.md	547	GPT-4.1/Codex/Claude (runner-dependent)	selon exécuteur
+.github/copilot-instructions-api.md	1065	Copilot (selected model)	selon exécuteur
+.github/copilot-instructions-cicd.md	3644	Copilot (selected model)	selon exécuteur
+.github/copilot-instructions-nextjs.md	1742	Copilot (selected model)	selon exécuteur
+.github/copilot-instructions-python.md	888	Copilot (selected model)	selon exécuteur
+.github/copilot-instructions-static-site.md	1173	Copilot (selected model)	selon exécuteur
+.github/copilot-instructions.md	1759	Copilot (selected model)	selon exécuteur
+.github/workflows/master-dast.yml	18598	GitHub Actions (non-LLM)	selon exécuteur
+.github/workflows/post-merge-quality-follow-up.yml	24091	GitHub Actions (non-LLM)	selon exécuteur
+.github/workflows/security-deep.yml	14429	GitHub Actions (non-LLM)	selon exécuteur
+.opencode/agents/bababou-reviewer.md	1403	OpenCode (selected model)	selon exécuteur
+.opencode/agents/bababou.md	1606	OpenCode (selected model)	selon exécuteur
+.vscode/copilot-instructions.md	1193	Copilot (selected model)	selon exécuteur
+AGENTS.md	16259	GPT-4.1/Codex/Claude (runner-dependent)	selon exécuteur
+CLAUDE.md	2212	Claude (auto)	selon exécuteur
+docs/agent-execution-modes.md	4305	GPT-4.1/Codex/Claude (runner-dependent)	selon exécuteur
+public/ca/abduction/gpt/prompt-0.txt	6352	Published legal prompt (not CI agent)	selon exécuteur
+public/ca/abduction/gpt/volume/prompt-master.txt	5242	Published legal prompt (not CI agent)	selon exécuteur
+docs/agents/scheduled-pass-template.md	nouveau	GPT-4.1/Codex/Claude	gabarit non installé
+docs/agents/report-template.md	nouveau	GPT-4.1/Codex/Claude	gabarit non installé
+job planifié IA Bababou	absent	inconnu	NOT_RUN

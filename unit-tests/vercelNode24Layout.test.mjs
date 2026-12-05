@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (path) => readFileSync(join(root, path), "utf8");
 
-test("Next.js 16.4 has a root layout for its unprefixed homepage route", () => {
+test("Next.js 16.5 has a root layout for its unprefixed homepage route", () => {
   assert.equal(existsSync(join(root, "app/page.tsx")), false);
   assert.equal(existsSync(join(root, "app/layout.tsx")), false);
   const layout = read("app/(legacy-home)/layout.tsx");

@@ -12,26 +12,27 @@ const canonicalGateUrl = new URL("../scripts/quality-gate.sh", import.meta.url);
 const publishUrl = new URL("../scripts/agent-publish.sh", import.meta.url);
 const packageUrl = new URL("../package.json", import.meta.url);
 
-test("quality follow-up skill makes unfinished work a roadmap obligation", async () => {
+test("quality skill preserves residual work and explicit evidence statuses", async () => {
   const skill = await readFile(skillUrl, "utf8");
-
-  assert.match(skill, /Completion rule — mandatory/);
-  assert.match(skill, /add an unchecked item to `docs\/roadmap\.md`/);
-  assert.match(skill, /failed check on a PR that was merged anyway is itself a residual/i);
-  assert.match(skill, /do not say the work is "done", "complete", "finished"/i);
-  assert.match(skill, /never leave the only durable record in chat/i);
+  assert.match(skill, /docs\/roadmap\.md/);
+  assert.match(skill, /pass_triage\.py/);
+  assert.match(skill, /CODED/);
+  assert.match(skill, /TESTED/);
+  assert.match(skill, /DEPLOYED/);
+  assert.match(skill, /NOT_RUN/);
+  assert.match(skill, /PR.*Draft/);
 });
 
-test("quality follow-up distinguishes deterministic fixes from real failures", async () => {
+test("quality skill delegates deterministic checks but repairs the first real defect", async () => {
   const skill = await readFile(skillUrl, "utf8");
-
-  assert.match(skill, /deterministic mutation/);
-  assert.match(skill, /deterministic validation/);
-  assert.match(skill, /runtime\/deployment regression/);
-  assert.match(skill, /transient infrastructure/);
-  assert.match(skill, /exact diff emitted by\s+the failed gate/);
-  assert.match(skill, /current `master`/);
-  assert.match(skill, /Do not weaken,/i);
+  const triage = await readFile(
+    new URL("../scripts/agent/pass_triage.py", import.meta.url), "utf8"
+  );
+  assert.match(skill, /premier échec/);
+  assert.match(skill, /formateur/);
+  assert.match(skill, /ne jamais désactiver BetterLeaks/);
+  assert.match(triage, /def choose\(/);
+  assert.match(triage, /def report\(/);
 });
 
 test("agent fix mode converges through shared support and publisher owns strict proof", async () => {

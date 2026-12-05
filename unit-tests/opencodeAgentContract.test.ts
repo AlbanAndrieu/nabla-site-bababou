@@ -70,46 +70,27 @@ test("OpenCode keeps project skills and todo orchestration available", async () 
   }
 });
 
-test("AGENTS gives small models an explicit deterministic workflow", async () => {
+test("AGENTS delegates deterministic routing to exact-SHA triage", async () => {
   const agents = await read("AGENTS.md");
-
-  assert.match(agents, /OpenCode \/ small-model execution protocol/);
+  assert.match(agents, /scripts\/agent\/pass_triage\.py/);
+  assert.match(agents, /start --root/);
+  assert.match(agents, /check --root/);
+  assert.match(agents, /report --root/);
   assert.match(agents, /roadmap-local-first/);
-  assert.match(agents, /agent-quality-gate\.sh --preflight/);
-  assert.match(agents, /agent-quality-gate\.sh --fix/);
-  assert.match(agents, /agent-publish\.sh/);
-  assert.match(agents, /agent-publish\.sh --status/);
-  assert.match(agents, /agent-p0-check\.sh/);
-  assert.match(agents, /steps=null/);
-  assert.match(agents, /Never claim.*passed unless it was actually executed/is);
-  assert.match(agents, /Keep the PR draft/);
-  assert.match(agents, /pull-request descriptions in French/i);
-  assert.match(agents, /Context7 is an optional documentation MCP/);
-  assert.match(
-    agents,
-    /Prefer repository-local\/versioned documentation first/,
-  );
-  assert.match(agents, /must remain fully usable offline without it/);
+  assert.match(agents, /BetterLeaks/);
+  assert.match(agents, /PR Draft/);
   assert.match(agents, /\.private-publication-source\/\*\*/);
 });
 
-test("roadmap-local-first skill encodes local-first completion and failure routing", async () => {
+test("roadmap skill contains judgment and delegates executable decisions", async () => {
   const skill = await read(".agents/skills/roadmap-local-first/SKILL.md");
-
   assert.match(skill, /^---\nname: roadmap-local-first\n/m);
-  assert.match(skill, /quality-follow-up/);
+  assert.match(skill, /pass_triage\.py start/);
   assert.match(skill, /protect-family-privacy/);
-  assert.match(skill, /next-migrate-locale-pages/);
-  assert.match(skill, /next-dev-loop/);
-  assert.match(skill, /QG_AUTOFIX_REQUIRED/);
-  assert.match(skill, /QG_BASE_STALE/);
-  assert.match(skill, /QG_PUBLISH_PROOF_STALE/);
-  assert.match(skill, /QG_PUBLISH_PROTECTED_BRANCH/);
-  assert.match(skill, /agent-publish\.sh --status/);
-  assert.match(skill, /steps=null/);
-  assert.match(skill, /do not manually rerun hosted workflows/i);
-  assert.match(skill, /Keep the PR description in French/i);
-  assert.match(skill, /never merge unless the user explicitly asks/i);
+  assert.match(skill, /docs\/roadmap\.md/);
+  assert.match(skill, /docs\/engineering-roadmap\.md/);
+  assert.match(skill, /PR Draft/);
+  assert.doesNotMatch(skill, /QG_AUTOFIX_REQUIRED|QG_BASE_STALE|QG_PUBLISH_PROOF_STALE/);
 });
 
 test("dependency-free P0 checkpoint stays canonical and maintenance-only", async () => {
@@ -181,7 +162,10 @@ test("dependency-free P0 checkpoint stays canonical and maintenance-only", async
     assert.ok(p0.includes(testFile), `missing P0 contract: ${testFile}`);
   }
 
-  for (const source of [agents, primary, playbook, operations, skill]) {
+  for (const source of [agents, primary, skill]) {
+    assert.match(source, /pass_triage\.py/);
+  }
+  for (const source of [playbook, operations]) {
     assert.match(source, /agent-p0-check\.sh/);
   }
 });
@@ -211,35 +195,25 @@ test("OpenCode defaults to the repository agent without pinning the workstation 
   }
 });
 
-test("OpenCode primary and reviewer agents separate execution from review", async () => {
+test("OpenCode keeps a tool-driven primary agent and read-only reviewer", async () => {
   const [primary, reviewer, playbook] = await Promise.all([
     read(".opencode/agents/bababou.md"),
     read(".opencode/agents/bababou-reviewer.md"),
     read(".agents/skills/roadmap-local-first/references/opencode-playbook.md"),
   ]);
-
   assert.match(primary, /mode: primary/);
   assert.doesNotMatch(primary, /^model:/m);
-  assert.match(primary, /roadmap-local-first/);
+  assert.match(primary, /pass_triage\.py start/);
   assert.match(primary, /bababou-reviewer/);
-  assert.match(primary, /agent-publish\.sh/);
-  assert.match(primary, /agent-p0-check\.sh/);
-
+  assert.match(primary, /PR Draft/);
   assert.match(reviewer, /mode: subagent/);
   assert.match(reviewer, /edit: deny/);
   assert.match(reviewer, /task: deny/);
   assert.match(reviewer, /git diff\*/);
   assert.match(reviewer, /Do not edit files/i);
-
   assert.match(playbook, /Capability routing/);
-  assert.match(playbook, /executed/);
   assert.match(playbook, /static contract/);
   assert.match(playbook, /steps=null/);
-  assert.match(playbook, /protected visual 404 source/);
-  assert.match(playbook, /Google Translate remains fallback/);
-  assert.match(playbook, /agent-p0-check\.sh/);
-  assert.match(playbook, /opencode agent list/);
-  assert.match(playbook, /bababou-reviewer/);
 });
 
 test("OpenCode configuration stays on the maintenance-only CI path", async () => {
