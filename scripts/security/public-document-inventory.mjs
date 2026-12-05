@@ -16,8 +16,19 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const DOCUMENT_TYPES = new Set([
-  ".pdf", ".doc", ".docx", ".odt", ".ods", ".odp", ".rtf",
-  ".xls", ".xlsx", ".ppt", ".pptx", ".csv", ".txt",
+  ".pdf",
+  ".doc",
+  ".docx",
+  ".odt",
+  ".ods",
+  ".odp",
+  ".rtf",
+  ".xls",
+  ".xlsx",
+  ".ppt",
+  ".pptx",
+  ".csv",
+  ".txt",
 ]);
 const MAX_ENTRIES = 100_000;
 const MAX_DOCUMENTS = 10_000;
@@ -33,8 +44,9 @@ export function inventoryPublicDocuments(repoRoot) {
   const documents = [];
   const visit = (dir, depth) => {
     if (depth > MAX_DEPTH) throw new Error("PUBLIC_TREE_TOO_DEEP");
-    const directoryEntries = readdirSync(dir, { withFileTypes: true })
-      .sort((a, b) => a.name.localeCompare(b.name, "en"));
+    const directoryEntries = readdirSync(dir, { withFileTypes: true }).sort(
+      (a, b) => a.name.localeCompare(b.name, "en"),
+    );
     for (const entry of directoryEntries) {
       scannedEntries += 1;
       if (scannedEntries > MAX_ENTRIES) {
@@ -78,10 +90,13 @@ export function inventoryPublicDocuments(repoRoot) {
   if (documents.length === 0) throw new Error("NO_DOCUMENTS_FOUND");
 
   const byType = Object.fromEntries(
-    [...DOCUMENT_TYPES].sort().map((ext) => [
-      ext,
-      documents.filter((document) => document.extension === ext).length,
-    ]).filter(([, count]) => count > 0),
+    [...DOCUMENT_TYPES]
+      .sort()
+      .map((ext) => [
+        ext,
+        documents.filter((document) => document.extension === ext).length,
+      ])
+      .filter(([, count]) => count > 0),
   );
   return {
     summary: {
@@ -118,7 +133,10 @@ export function createPrivateReviewManifest(repoRoot, inventory) {
 }
 
 function main(argv) {
-  if (argv.length > 1 || (argv.length === 1 && argv[0] !== "--review-manifest")) {
+  if (
+    argv.length > 1 ||
+    (argv.length === 1 && argv[0] !== "--review-manifest")
+  ) {
     throw new Error("UNSUPPORTED_ARGUMENTS");
   }
   const inventory = inventoryPublicDocuments(root);
@@ -131,7 +149,10 @@ function main(argv) {
   );
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   try {
     main(process.argv.slice(2));
   } catch {
