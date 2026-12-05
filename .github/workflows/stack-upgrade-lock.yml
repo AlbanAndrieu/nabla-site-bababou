@@ -145,8 +145,22 @@ jobs:
 
       - name: Validate React gallery, test and roadmap formatter parity
         run: |
-          pre-commit run biome-check --files components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs
-          pre-commit run prettier --files components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs docs/roadmap.md
+          biome_rc=0
+          pre-commit run biome-check --files components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs || biome_rc=$?
+          if (( biome_rc != 0 )); then
+            echo "DETERMINISTIC_BIOME_PATCH_BEGIN"
+            git diff -- components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs
+            echo "DETERMINISTIC_BIOME_PATCH_END"
+            exit "$biome_rc"
+          fi
+          prettier_rc=0
+          pre-commit run prettier --files components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs docs/roadmap.md || prettier_rc=$?
+          if (( prettier_rc != 0 )); then
+            echo "DETERMINISTIC_PRETTIER_PATCH_BEGIN"
+            git diff -- components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs docs/roadmap.md
+            echo "DETERMINISTIC_PRETTIER_PATCH_END"
+            exit "$prettier_rc"
+          fi
           pre-commit run trailing-whitespace --files components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs docs/roadmap.md
           pre-commit run end-of-file-fixer --files components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs docs/roadmap.md
           git diff --exit-code -- components/home/ChildHomeSections.tsx components/home/AbductionResources.tsx unit-tests/homeCardsRecette.test.mjs docs/roadmap.md
