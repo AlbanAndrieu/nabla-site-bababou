@@ -1,16 +1,17 @@
 // Contract for approved BB-xx priorities; no network or private data.
+// Owner decision 2026-12-05: A -> B -> E -> D -> C; BB-04 remains a final GO gate.
 export const approvedPriorityOrder = Object.freeze([
   "BB-02",
   "BB-03",
-  "BB-04",
-  "BB-05",
-  "BB-08",
   "BB-09",
+  "BB-05",
+  "BB-11",
+  "BB-10",
   "BB-01",
   "BB-06",
   "BB-07",
-  "BB-10",
-  "BB-11",
+  "BB-08",
+  "BB-04",
 ]);
 
 export function auditRoadmapIds(roadmap, engineering) {
