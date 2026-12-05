@@ -130,6 +130,14 @@ privacy-check:
 privacy-publication:
     npm run privacy:publication
 
+# BB-01: no document contents or filenames are printed; scan is read-only.
+public-documents-inventory:
+    node scripts/security/public-document-inventory.mjs
+
+# Explicit opt-in; writes only an owner-only, ignored local review manifest.
+public-documents-review-manifest:
+    node scripts/security/public-document-inventory.mjs --review-manifest
+
 # Opt-in Dagger CI spike. The same wrapper is used locally and by dagger-spike.yml.
 dagger-p0:
     bash scripts/dagger-ci.sh p0
