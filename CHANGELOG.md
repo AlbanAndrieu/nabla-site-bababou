@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.22.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.22.0...v0.22.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **ci:** set executable bit on shebang scripts and guard it with a test ([#303](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/303)) ([fe8b962](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/fe8b962d530cb0cd5315c033c0d094b0efb67a09))
+* **security:** enforce HTTPS and TLS floor in production smoke ([#304](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/304)) ([2cb12f5](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/2cb12f5d405db705634ef299102d724c30786f37))
+
 # [0.22.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.21.0...v0.22.0) (2026-12-05)
 
 
