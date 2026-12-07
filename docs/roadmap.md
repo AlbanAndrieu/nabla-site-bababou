@@ -59,3 +59,7 @@ La [roadmap technique](engineering-roadmap.md) porte les critères exacts et com
 [Exploitation](operations.md) · [Scripts canoniques](script-ownership.md) · [ZAP/WAF](security-zap-waf-remediation.md) · [FinOps](vercel-finops.md) · [Parité React](homepage-migration-parity.md) · [Bascule / rollback](homepage-react-cutover.md) · [NRE](nre-visit-ledger.md) · [Publication sûre](publication-redaction.md) · [Archives](archive/roadmap-loop-through-2026-12-02.md).
 
 **Aucun retrait de document, achat de forfait, application Terraform WAF, fusion de PR ou modification de `/` n'est autorisé par cette consolidation.**
+
+## CRYPTO-01 / H13 — TLS edge
+- Inventorier protocoles/suites/certificats et PQ KEX via le profil TLS public [Compose](https://github.com/AlbanAndrieu/nabla-compose/pull/542) ; preuve par hostname, pas de scan SSH ni d'origine interne depuis CI. Smoke production avec HTTPS canonique et TLS >=1.2 ; vérifier CA/SAN, aucun flag insecure.
+- Vercel gère l'edge ; auditer et signaler les écarts, sans modifier WAF, forfait ou publication. Tests négatifs TLS1.0/1.1 et preuve hybride distincte de signature. Runtime NOT_RUN.
