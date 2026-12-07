@@ -12,6 +12,10 @@ if [[ -z "${BYPASS_SECRET}" ]]; then
 fi
 
 BASE_URL="${BASE_URL%/}"
+if [[ "${BASE_URL}" != "https://www.bababou.com" ]]; then
+	echo "PROD_LIVE_TLS_POLICY: expected canonical HTTPS origin" >&2
+	exit 2
+fi
 
 probe() {
 	local path="$1"
@@ -26,7 +30,7 @@ probe() {
 	body="$(mktemp)"
 	trap 'rm -f "${headers}" "${body}"' RETURN
 
-	status="$(curl --silent --show-error \
+	status="$(curl --silent --show-error --proto '=https' --tlsv1.2 \
 		--connect-timeout 5 \
 		--max-time 15 \
 		--output "${body}" \
