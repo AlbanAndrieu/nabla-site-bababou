@@ -201,6 +201,7 @@ jobs:
           echo "NUCLEI_TEMPLATE_DIR=$templates_dir" >> "$GITHUB_ENV"
 
       - name: Preflight canonical origin before Nuclei
+        id: preflight
         shell: bash
         run: |
           set -euo pipefail
@@ -301,12 +302,14 @@ jobs:
         shell: bash
         env:
           SCAN_OUTCOME: ${{ steps.nuclei.outcome }}
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
         run: |
           if [[ "$SCAN_OUTCOME" != "success" ]]; then
             {
               echo "## Nuclei Bababou — INCOMPLETE / NOT_RUN"
               echo "No reliable count: scanner, template bootstrap, WAF or 55-minute scan deadline blocked coverage."
               echo "Elapsed seconds: ${NUCLEI_SCAN_ELAPSED_SECONDS:-unknown}"
+              echo "Preflight outcome: ${PREFLIGHT_OUTCOME:-unknown}"
               echo "Templates loaded: ${NUCLEI_TEMPLATES_LOADED:-unknown}"
               echo "Scanner timeout: ${NUCLEI_SCAN_TIMEOUT:-false}"
             } >> "$GITHUB_STEP_SUMMARY"
