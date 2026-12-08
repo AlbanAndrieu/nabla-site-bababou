@@ -200,6 +200,24 @@ jobs:
           fi
           echo "NUCLEI_TEMPLATE_DIR=$templates_dir" >> "$GITHUB_ENV"
 
+      - name: Preflight canonical origin before Nuclei
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          headers="$(mktemp "${RUNNER_TEMP}/nuclei-preflight.XXXXXX")"
+          trap 'rm -f -- "$headers"' EXIT
+          # Never follow redirects, disclose response headers or expand the
+          # allowlisted public origin. A WAF challenge/HTTP 402 is NOT_RUN.
+          status="$(curl --silent --show-error --connect-timeout 7 --max-time 25 \
+            --max-redirs 0 --proto '=https' --retry 0 \
+            --output /dev/null --dump-header "$headers" --write-out '%{http_code}' \
+            -- 'https://www.bababou.com/')" || {
+            echo "::error::NUCLEI_PREFLIGHT_UNREACHABLE: scan NOT_RUN"
+            exit 1
+          }
+          node scripts/security/nuclei-preflight.mjs "$status" "$headers"
+
       - name: Scan fixed canonical public origin (rate 2/s, no OAST)
         id: nuclei
         shell: bash
