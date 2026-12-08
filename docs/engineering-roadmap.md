@@ -16,24 +16,19 @@ Un contrôle CI lancé mais non terminé conserve **IN_PROGRESS**. La politique
 `AGENTS.md` interdit tout contournement des vérifications et tout merge
 d'agent sans décision.
 
-## Incident P0 préalable — Quality `master`
+## Incident P0 préalable — Quality `master` (résolu le 07/12)
 
 [Quality #47548076552](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47548076552)
-a échoué le **05/12** sur `master@b960e769`.
-Premier job rouge : `quality`, étape **Enforce canonical changed-file quality gate**,
-raison exacte : hook `check-shebang-scripts-are-executable` sur
-`scripts/ci/release-tag-bridge.mjs` (shebang `#!/usr/bin/env node` et mode
-Git non exécutable). Le workflow de suivi post-merge a pu réussir sans
-réparer cette gate. Les Quality réussies sur `a39e3768` et `7631b380`
-sont **antérieures**, non des preuves du dernier HEAD.
+avait échoué le **05/12** sur `master@b960e769` : hook
+`check-shebang-scripts-are-executable` sur `scripts/ci/release-tag-bridge.mjs`.
 
-**Réparation sûre, à choisir selon l'usage réel du script :**
-`git add --chmod=+x scripts/ci/release-tag-bridge.mjs` **ou** retirer le
-shebang si toutes les invocations sont `node scripts/ci/release-tag-bridge.mjs`.
-Revoir les consommateurs avant la décision ; conserver le hook, faire
-contrôler le nouveau commit puis vérifier les **deux derniers runs Quality
-sur `master` réussis**, conformément à `AGENTS.md`. Aucune correction
-n'est revendiquée par cette simple documentation.
+**Réparation livrée :** le fichier est suivi en mode `100755` (hook conservé).
+**Preuve (deux derniers runs Quality `master` réussis, SHA distincts) :**
+[#47888349031](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47888349031)
+sur `2cb12f5d` et
+[#47889225704](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47889225704)
+sur `e0f7cd37`. Le run intermédiaire #47888240755 (échec, 29 s) précède ce
+correctif. `OWASP ZAP Preview` du 07/12 est `skipped` : non vérifié, non vert.
 
 ## Critères par BB-xx — ordre propriétaire A → B → E → D → C
 
@@ -149,3 +144,9 @@ Aucun DAST actif n'est autorisé sur Production par ce document.
 [Exploitation](operations.md) · [Scripts canoniques](script-ownership.md) · [FinOps](vercel-finops.md) · [NRE](nre-visit-ledger.md) · [Publication sûre](publication-redaction.md) · [Archive](archive/roadmap-loop-through-2026-12-02.md).
 
 **Aucun achat, suppression de pièce, redirection, merge ni changement de Production n'est implicite dans ces gates.**
+
+## Critère supplémentaire BB-02 / SAST-01 (08/12)
+
+Voir le [contrat commun SARIF / pilote Compose #559](https://github.com/AlbanAndrieu/nabla-compose/pull/559). Recette du code isolé : identité stable malgré déplacement de ligne, correctif, régression et scan interrompu; contrôle de l'absence de documents personnels dans le périmètre et les rapports, pas d'upload brut. Aucun import/clôture automatique, aucune modification de pièce, aucun changement de production. NOT_RUN.
+
+Cible « Renovate du code source » : [OASIS SARIF 2.1.0 Errata 01](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) et [schéma officiel épinglé](https://github.com/oasis-tcs/sarif-spec/blob/1742a253eb654bf8a4ed7c60eaef7412b2c23553/sarif-2.1/schema/sarif-schema-2.1.0.json) privilégiés pour rapports SAST, baselines et fixes. Tests d'acceptation : schéma officiel et provenance SHA, absence non résolue, fix candidat vs vérifié, refus d'un patch hors corpus de code et absence stricte de documents/PII à l'entrée et à la sortie; pas de fermeture avant scan post-merge. Code synthétique uniquement pour fixtures; runtime NOT_RUN.
