@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { verifyNucleiPreflight } from "../scripts/security/nuclei-preflight.mjs";
+
+const script = fileURLToPath(new URL("../scripts/security/nuclei-preflight.mjs", import.meta.url));
+const workflow = readFileSync(new URL("../.github/workflows/security-deep.yml", import.meta.url), "utf8");
+
+test("Nuclei preflight accepts only final HTTPS 2xx without access mitigation", () => {
+  assert.equal(verifyNucleiPreflight("200", "HTTP/2 200\r\ncontent-type: text/html\r\n\r\n"), true);
+  assert.equal(
+    verifyNucleiPreflight("200", "HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 200\r\nx-vercel-mitigated: none\r\n\r\n"),
+    true,
+  );
+  for (const [status, response] of [
+    ["302", "HTTP/2 302\r\nlocation: https://vercel.com/login\r\n\r\n"],
+    ["402", "HTTP/2 402\r\n\r\n"],
+    ["429", "HTTP/2 429\r\nretry-after: 60\r\n\r\n"],
+    ["403", "HTTP/2 403\r\n\r\n"],
+    ["200", "HTTP/2 200\r\nx-vercel-mitigated: challenge\r\n\r\n"],
+    ["200", "HTTP/2 200\r\nX-Vercel-Mitigated: deny\r\n\r\n"],
+    ["200", "HTTP/2 200\r\nx-vercel-mitigated: none\r\nX-Vercel-Mitigated: challenge\r\n\r\n"],
+    ["200", "HTTP/2 200\r\nretry-after: 60\r\n\r\n"],
+    ["200", "HTTP/2 200\r\nwww-authenticate: Basic\r\n\r\n"],
+    ["200", "HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 429\r\n\r\n"],
+    ["200", "HTTP/2 200\r\nx-vercel-mitigated: none\r\n injected: header\r\n\r\n"],
+    ["000", ""],
+  ]) {
+    assert.throws(() => verifyNucleiPreflight(status, response), /NUCLEI_PREFLIGHT_/);
+  }
+  assert.throws(() => verifyNucleiPreflight("200", "PRIVATE".repeat(4_000)), /NUCLEI_PREFLIGHT_INVALID_INPUT/);
+});
+
+test("Nuclei preflight CLI never echoes untrusted response headers", () => {
+  const dir = mkdtempSync(join(tmpdir(), "nuclei-preflight-"));
+  try {
+    const headers = join(dir, "headers");
+    writeFileSync(headers, "HTTP/2 200\r\nx-vercel-mitigated: PRIVATE_SECRET\r\n\r\n", { mode: 0o600 });
+    const blocked = spawnSync(process.execPath, [script, "200", headers], { encoding: "utf8" });
+    assert.equal(blocked.status, 1);
+    assert.doesNotMatch(blocked.stdout + blocked.stderr, /PRIVATE_SECRET|HTTP\/2|headers/);
+    writeFileSync(headers, "HTTP/2 200\r\n\r\n");
+    const ok = spawnSync(process.execPath, [script, "200", headers], { encoding: "utf8" });
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.equal(ok.stdout.trim(), "NUCLEI_PREFLIGHT_OK");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Nuclei expensive scan requires bounded canonical HTTPS preflight before execution", () => {
+  const preflight = workflow.indexOf("- name: Preflight canonical origin before Nuclei");
+  const scanner = workflow.indexOf("- name: Scan fixed canonical public origin");
+  assert.ok(preflight > 0 && scanner > preflight);
+  const section = workflow.slice(preflight, scanner);
+  assert.match(section, /https:\/\/www\.bababou\.com\//);
+  assert.match(section, /--max-redirs 0/);
+  assert.match(section, /--connect-timeout 7 --max-time 25/);
+  assert.match(section, /--proto '=https'/);
+  assert.match(section, /nuclei-preflight\.mjs/);
+  assert.match(section, /trap 'rm -f -- "\$headers"' EXIT/);
+  assert.doesNotMatch(section, /continue-on-error:\s*true/);
+});
