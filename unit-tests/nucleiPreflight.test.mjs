@@ -62,6 +62,9 @@ test("Nuclei expensive scan requires bounded canonical HTTPS preflight before ex
   assert.match(section, /--connect-timeout 7 --max-time 25/);
   assert.match(section, /--proto '=https'/);
   assert.match(section, /nuclei-preflight\.mjs/);
+  assert.match(section, /id: preflight/);
+  assert.match(workflow, /PREFLIGHT_OUTCOME: \$\{\{ steps\.preflight\.outcome \}\}/);
+  assert.match(workflow, /Preflight outcome: \$\{PREFLIGHT_OUTCOME:-unknown\}/);
   assert.match(section, /trap 'rm -f -- "\$headers"' EXIT/);
   assert.doesNotMatch(section, /continue-on-error:\s*true/);
 });
