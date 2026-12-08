@@ -16,24 +16,19 @@ Un contrôle CI lancé mais non terminé conserve **IN_PROGRESS**. La politique
 `AGENTS.md` interdit tout contournement des vérifications et tout merge
 d'agent sans décision.
 
-## Incident P0 préalable — Quality `master`
+## Incident P0 préalable — Quality `master` (résolu le 07/12)
 
 [Quality #47548076552](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47548076552)
-a échoué le **05/12** sur `master@b960e769`.
-Premier job rouge : `quality`, étape **Enforce canonical changed-file quality gate**,
-raison exacte : hook `check-shebang-scripts-are-executable` sur
-`scripts/ci/release-tag-bridge.mjs` (shebang `#!/usr/bin/env node` et mode
-Git non exécutable). Le workflow de suivi post-merge a pu réussir sans
-réparer cette gate. Les Quality réussies sur `a39e3768` et `7631b380`
-sont **antérieures**, non des preuves du dernier HEAD.
+avait échoué le **05/12** sur `master@b960e769` : hook
+`check-shebang-scripts-are-executable` sur `scripts/ci/release-tag-bridge.mjs`.
 
-**Réparation sûre, à choisir selon l'usage réel du script :**
-`git add --chmod=+x scripts/ci/release-tag-bridge.mjs` **ou** retirer le
-shebang si toutes les invocations sont `node scripts/ci/release-tag-bridge.mjs`.
-Revoir les consommateurs avant la décision ; conserver le hook, faire
-contrôler le nouveau commit puis vérifier les **deux derniers runs Quality
-sur `master` réussis**, conformément à `AGENTS.md`. Aucune correction
-n'est revendiquée par cette simple documentation.
+**Réparation livrée :** le fichier est suivi en mode `100755` (hook conservé).
+**Preuve (deux derniers runs Quality `master` réussis, SHA distincts) :**
+[#47888349031](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47888349031)
+sur `2cb12f5d` et
+[#47889225704](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47889225704)
+sur `e0f7cd37`. Le run intermédiaire #47888240755 (échec, 29 s) précède ce
+correctif. `OWASP ZAP Preview` du 07/12 est `skipped` : non vérifié, non vert.
 
 ## Critères par BB-xx — ordre propriétaire A → B → E → D → C
 
