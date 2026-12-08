@@ -144,3 +144,7 @@ Aucun DAST actif n'est autorisé sur Production par ce document.
 [Exploitation](operations.md) · [Scripts canoniques](script-ownership.md) · [FinOps](vercel-finops.md) · [NRE](nre-visit-ledger.md) · [Publication sûre](publication-redaction.md) · [Archive](archive/roadmap-loop-through-2026-12-02.md).
 
 **Aucun achat, suppression de pièce, redirection, merge ni changement de Production n'est implicite dans ces gates.**
+
+## Critère supplémentaire BB-02 / SAST-01 (08/12)
+
+Voir le [contrat commun SARIF / pilote Compose #559](https://github.com/AlbanAndrieu/nabla-compose/pull/559). Recette du code isolé : identité stable malgré déplacement de ligne, correctif, régression et scan interrompu; contrôle de l'absence de documents personnels dans le périmètre et les rapports, pas d'upload brut. Aucun import/clôture automatique, aucune modification de pièce, aucun changement de production. NOT_RUN.

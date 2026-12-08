@@ -63,3 +63,7 @@ La [roadmap technique](engineering-roadmap.md) porte les critères exacts et com
 ## CRYPTO-01 / H13 — TLS edge
 - Inventorier protocoles/suites/certificats et PQ KEX via le profil TLS public [Compose](https://github.com/AlbanAndrieu/nabla-compose/pull/542) ; preuve par hostname, pas de scan SSH ni d'origine interne depuis CI. Smoke production avec HTTPS canonique et TLS >=1.2 ; vérifier CA/SAN, aucun flag insecure.
 - Vercel gère l'edge ; auditer et signaler les écarts, sans modifier WAF, forfait ou publication. Tests négatifs TLS1.0/1.1 et preuve hybride distincte de signature. Runtime NOT_RUN.
+
+## BB-02 / SAST-01 — scan de code uniquement (08/12)
+
+P1 dans l'axe A existant : réutiliser le [contrat commun SARIF / pilote Compose #559](https://github.com/AlbanAndrieu/nabla-compose/pull/559), sans nouveau scanner CI ni collecteur et sans changer A → B → E → D → C. Avant le pilote, construire un clone/corpus **source-only** excluant archives, pièces, documents familiaux, données personnelles et fichiers sensibles à la source; vérification confidentialité indépendante obligatoire. Aucun rapport SARIF brut, code ou prompt privé transmis à un modèle externe; patch limité au code et Draft vérifiée. Maintenir les gates actuels. Aucun changement de contenu, redirection ou publication. Recette synthétique et test négatif confidentialité ; scanner réel, import, L2/L3 et runtime NOT_RUN.
