@@ -207,7 +207,7 @@ test("Both ZAP scans tag HTTP requests with the GitHub run via the bounded hook"
       new URL("../.github/workflows/" + name, import.meta.url),
       "utf8",
     );
-    assert.match(workflow, /--env ZAP_SCAN_RUN_ID="${GITHUB_RUN_ID}"/);
+    assert.ok(workflow.includes('--env ZAP_SCAN_RUN_ID="${GITHUB_RUN_ID}"'));
     assert.match(workflow, /--hook=\/zap\/wrk\/rate-limit-hook\.py/);
   }
 });
