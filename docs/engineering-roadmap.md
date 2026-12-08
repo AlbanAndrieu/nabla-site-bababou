@@ -169,3 +169,24 @@ unit-tests/nucleiZapPipelineParity.test.mjs`. Puis `just p0` et
 l'exécution positive du précontrôle et la fin réelle du scan Nuclei
 avant de déclarer `TESTED`. Le précontrôle ne corrige pas les cinq MEDIUM
 ZAP, ne modifie pas le WAF et ne remplace ni SAST, ni SCA, ni Trivy.
+
+## BB-02 — marqueurs de scan dans les journaux (08/12, PR #307)
+
+Les sondes HTTP du précontrôle et de Nuclei utilisent le même
+`X-Nabla-Scan: nabla-site-bababou/nuclei/<github_run_id>` et
+`User-Agent: Nabla-Security-Scan/1.0 (nabla-site-bababou; nuclei)`.
+Les scans ZAP Preview et Production utilisent le Replacer du hook existant
+(dont la limite à 1 req/s est préservée) pour transmettre
+`X-Nabla-Scan: nabla-site-bababou/zap/<github_run_id>` et son User-Agent.
+Un ID absent ou non numérique bloque le démarrage du scanner ; les en-têtes
+ne contiennent aucun jeton ni donnée familiale.
+
+Contrats offline : `node --test unit-tests/nucleiZapPipelineParity.test.mjs`
+et `python3 -m unittest unit-tests/test_zap_rate_limit_hook.py` (depuis
+la racine du clone). Les workflows DAST restent réservés aux contextes
+existants : aucun scan ni déploiement n'est déclenché par cette modification.
+Le marquage est **falsifiable** : jamais de bypass WAF, de suppression
+d'alerte, de changement de rate-limit ou d'acceptation sans provenance
+run/SHA/heure/IP egress corrélée. La réception dans les logs Vercel est
+`NOT_RUN` tant qu'un événement observé n'atteste pas l'en-tête.
+Contrat inter-dépôts : `nabla-compose/scripts/security/scan_attribution.py`.
