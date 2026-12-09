@@ -61,8 +61,10 @@ class RateLimitHookTest(unittest.TestCase):
         self.assertEqual(options["matchstring"], "bababou-preview-123.vercel.app")
 
     def test_out_of_scope_and_insecure_targets_are_refused(self):
-        for url in ("http://www.bababou.com/", "https://evil.example/",
-                    "https://vercel.app/", "https://www.bababou.com.evil.example/"):
+        for url in (
+            "http://www.bababou.com/", "https://evil.example/",
+            "https://vercel.app/", "https://www.bababou.com.evil.example/",
+        ):
             with self.subTest(url=url):
                 zap = FakeZap()
                 with self.assertRaises(RuntimeError):
@@ -90,8 +92,10 @@ class RateLimitHookTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "ZAP_SCAN_ID_REQUIRED"):
                 HOOK.zap_started(FakeZap(), "https://www.bababou.com/")
         with self.assertRaisesRegex(RuntimeError, "ZAP_SCAN_MARKER_NOT_ENABLED"):
-            HOOK.zap_started(FakeZap(replacer_response="UNSUPPORTED"),
-                             "https://www.bababou.com/")
+            HOOK.zap_started(
+                FakeZap(replacer_response="UNSUPPORTED"),
+                "https://www.bababou.com/",
+            )
 
     def test_missing_rate_limit_addon_fails_closed(self):
         with self.assertRaisesRegex(RuntimeError, "ZAP_THROTTLE_NOT_ENABLED"):
