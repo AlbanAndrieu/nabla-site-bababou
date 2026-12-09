@@ -191,3 +191,23 @@ test("ZAP has a fail-closed one-request-per-second throttle on approved hosts", 
     assert.match(workflow, /ZAP_SCAN_EXIT_CODE/);
   }
 });
+
+test("Both ZAP scans tag HTTP requests with the GitHub run via the bounded hook", async () => {
+  const hook = await readFile(
+    new URL("../scripts/security/zap-rate-limit-hook.py", import.meta.url),
+    "utf8",
+  );
+  assert.match(hook, /zap\.replacer\.add_rule/);
+  assert.match(hook, /"X-Nabla-Scan"/);
+  assert.match(hook, /"User-Agent"/);
+  assert.match(hook, /REQ_HEADER/);
+  assert.match(hook, /ZAP_SCAN_MARKER_NOT_ENABLED/);
+  for (const name of ["master-dast.yml", "zap-preview.yml"]) {
+    const workflow = await readFile(
+      new URL("../.github/workflows/" + name, import.meta.url),
+      "utf8",
+    );
+    assert.ok(workflow.includes('--env ZAP_SCAN_RUN_ID="${GITHUB_RUN_ID}"'));
+    assert.match(workflow, /--hook=\/zap\/wrk\/rate-limit-hook\.py/);
+  }
+});

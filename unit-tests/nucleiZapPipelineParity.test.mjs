@@ -133,3 +133,13 @@ test("Production commit status cannot be success after failed private cleanup", 
   assert.ok(failureBranch > 0 && successBranch > failureBranch);
   assert.match(preview, /steps\.cleanup\.outcome != 'success'/);
 });
+
+test("Nuclei preflight and scan use identical traceable, non-secret HTTP attribution", () => {
+  const marker = 'X-Nabla-Scan: nabla-site-bababou/nuclei/${GITHUB_RUN_ID}';
+  const userAgent = 'User-Agent: Nabla-Security-Scan/1.0 (nabla-site-bababou; nuclei)';
+  assert.equal(deep.split(marker).length - 1, 2, "one marker in curl and one in Nuclei");
+  assert.equal(deep.split(userAgent).length - 1, 2);
+  assert.match(deep, /--header "X-Nabla-Scan: nabla-site-bababou\/nuclei\/\$\{GITHUB_RUN_ID\}"/);
+  assert.match(deep, /-H "X-Nabla-Scan: nabla-site-bababou\/nuclei\/\$\{GITHUB_RUN_ID\}"/);
+  assert.match(deep, /-rl 2 -c 1 -timeout 5 -retries 0/);
+});

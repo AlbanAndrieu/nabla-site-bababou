@@ -200,6 +200,27 @@ jobs:
           fi
           echo "NUCLEI_TEMPLATE_DIR=$templates_dir" >> "$GITHUB_ENV"
 
+      - name: Preflight canonical origin before Nuclei
+        id: preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          headers="$(mktemp "${RUNNER_TEMP}/nuclei-preflight.XXXXXX")"
+          trap 'rm -f -- "$headers"' EXIT
+          # Never follow redirects, disclose response headers or expand the
+          # allowlisted public origin. A WAF challenge/HTTP 402 is NOT_RUN.
+          status="$(curl --silent --show-error --connect-timeout 7 --max-time 25 \
+            --max-redirs 0 --proto '=https' --retry 0 \
+            --header "User-Agent: Nabla-Security-Scan/1.0 (nabla-site-bababou; nuclei)" \
+            --header "X-Nabla-Scan: nabla-site-bababou/nuclei/${GITHUB_RUN_ID}" \
+            --output /dev/null --dump-header "$headers" --write-out '%{http_code}' \
+            -- 'https://www.bababou.com/')" || {
+            echo "::error::NUCLEI_PREFLIGHT_UNREACHABLE: scan NOT_RUN"
+            exit 1
+          }
+          node scripts/security/nuclei-preflight.mjs "$status" "$headers"
+
       - name: Scan fixed canonical public origin (rate 2/s, no OAST)
         id: nuclei
         shell: bash
@@ -240,6 +261,8 @@ jobs:
             "${RUNNER_TEMP}/nuclei" -u https://www.bababou.com \
             -t "$NUCLEI_TEMPLATE_DIR" \
             -pt http -ni -duc -tags cve,misconfig,exposure \
+            -H "User-Agent: Nabla-Security-Scan/1.0 (nabla-site-bababou; nuclei)" \
+            -H "X-Nabla-Scan: nabla-site-bababou/nuclei/${GITHUB_RUN_ID}" \
             -tc "$NUCLEI_TEMPLATE_CONDITION" \
             -severity medium,high,critical -etags dos,fuzz,bruteforce,intrusive \
             -rl 2 -c 1 -timeout 5 -retries 0 -stats -si 60 \
@@ -283,12 +306,14 @@ jobs:
         shell: bash
         env:
           SCAN_OUTCOME: ${{ steps.nuclei.outcome }}
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
         run: |
           if [[ "$SCAN_OUTCOME" != "success" ]]; then
             {
               echo "## Nuclei Bababou — INCOMPLETE / NOT_RUN"
               echo "No reliable count: scanner, template bootstrap, WAF or 55-minute scan deadline blocked coverage."
               echo "Elapsed seconds: ${NUCLEI_SCAN_ELAPSED_SECONDS:-unknown}"
+              echo "Preflight outcome: ${PREFLIGHT_OUTCOME:-unknown}"
               echo "Templates loaded: ${NUCLEI_TEMPLATES_LOADED:-unknown}"
               echo "Scanner timeout: ${NUCLEI_SCAN_TIMEOUT:-false}"
             } >> "$GITHUB_STEP_SUMMARY"

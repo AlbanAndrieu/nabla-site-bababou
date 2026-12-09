@@ -150,3 +150,43 @@ Aucun DAST actif n'est autorisé sur Production par ce document.
 Voir le [contrat commun SARIF / pilote Compose #559](https://github.com/AlbanAndrieu/nabla-compose/pull/559). Recette du code isolé : identité stable malgré déplacement de ligne, correctif, régression et scan interrompu; contrôle de l'absence de documents personnels dans le périmètre et les rapports, pas d'upload brut. Aucun import/clôture automatique, aucune modification de pièce, aucun changement de production. NOT_RUN.
 
 Cible « Renovate du code source » : [OASIS SARIF 2.1.0 Errata 01](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) et [schéma officiel épinglé](https://github.com/oasis-tcs/sarif-spec/blob/1742a253eb654bf8a4ed7c60eaef7412b2c23553/sarif-2.1/schema/sarif-schema-2.1.0.json) privilégiés pour rapports SAST, baselines et fixes. Tests d'acceptation : schéma officiel et provenance SHA, absence non résolue, fix candidat vs vérifié, refus d'un patch hors corpus de code et absence stricte de documents/PII à l'entrée et à la sortie; pas de fermeture avant scan post-merge. Code synthétique uniquement pour fixtures; runtime NOT_RUN.
+
+## BB-02 — précontrôle Nuclei (08/12, PR #307)
+
+**CODED ; TESTED = NOT_RUN au SHA de la branche.** Avant le scan hebdomadaire
+Nuclei, le workflow `security-deep.yml` effectue une requête HTTPS sur
+l'unique origine publique autorisée, sans suivre les redirections et sans
+écrire les en-têtes dans les logs. Le module
+`scripts/security/nuclei-preflight.mjs` refuse les réponses hors 2xx,
+les incohérences de statut et les signaux `x-vercel-mitigated`,
+`retry-after` ou `www-authenticate`. Les en-têtes temporaires sont
+supprimés dans tous les cas et l'échec apparaît comme **INCOMPLETE / NOT_RUN**
+dans le résumé, jamais comme un scan propre.
+
+Réception locale ciblée : `node --test unit-tests/nucleiPreflight.test.mjs
+unit-tests/nucleiZapPipelineParity.test.mjs`. Puis `just p0` et
+`just quality` sur un clone authentifié. En CI, confirmer le SHA exact,
+l'exécution positive du précontrôle et la fin réelle du scan Nuclei
+avant de déclarer `TESTED`. Le précontrôle ne corrige pas les cinq MEDIUM
+ZAP, ne modifie pas le WAF et ne remplace ni SAST, ni SCA, ni Trivy.
+
+## BB-02 — marqueurs de scan dans les journaux (08/12, PR #307)
+
+Les sondes HTTP du précontrôle et de Nuclei utilisent le même
+`X-Nabla-Scan: nabla-site-bababou/nuclei/<github_run_id>` et
+`User-Agent: Nabla-Security-Scan/1.0 (nabla-site-bababou; nuclei)`.
+Les scans ZAP Preview et Production utilisent le Replacer du hook existant
+(dont la limite à 1 req/s est préservée) pour transmettre
+`X-Nabla-Scan: nabla-site-bababou/zap/<github_run_id>` et son User-Agent.
+Un ID absent ou non numérique bloque le démarrage du scanner ; les en-têtes
+ne contiennent aucun jeton ni donnée familiale.
+
+Contrats offline : `node --test unit-tests/nucleiZapPipelineParity.test.mjs`
+et `python3 -m unittest unit-tests/test_zap_rate_limit_hook.py` (depuis
+la racine du clone). Les workflows DAST restent réservés aux contextes
+existants : aucun scan ni déploiement n'est déclenché par cette modification.
+Le marquage est **falsifiable** : jamais de bypass WAF, de suppression
+d'alerte, de changement de rate-limit ou d'acceptation sans provenance
+run/SHA/heure/IP egress corrélée. La réception dans les logs Vercel est
+`NOT_RUN` tant qu'un événement observé n'atteste pas l'en-tête.
+Contrat inter-dépôts : `nabla-compose/scripts/security/scan_attribution.py`.
