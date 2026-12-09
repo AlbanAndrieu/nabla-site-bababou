@@ -190,3 +190,27 @@ d'alerte, de changement de rate-limit ou d'acceptation sans provenance
 run/SHA/heure/IP egress corrélée. La réception dans les logs Vercel est
 `NOT_RUN` tant qu'un événement observé n'atteste pas l'en-tête.
 Contrat inter-dépôts : `nabla-compose/scripts/security/scan_attribution.py`.
+
+## BB-02 — reçu d'attribution DAST pour le collecteur CTEM (09/12/2026)
+
+**CODED — réception runtime NOT_RUN.** Les workflows existants de Nuclei
+et ZAP (production et Preview) ajoutent un reçu compact au résumé GitHub
+Actions. `scripts/security/scan-run-receipt.mjs` valide le dépôt, le run
+numérique, le numéro de tentative, le SHA du workflow et, pour ZAP, le SHA
+exact du déploiement. Il produit le marqueur déjà envoyé dans HTTP,
+l'horodatage **du résumé** et le résultat de l'étape scanner.
+
+Ce reçu ne contient ni URL, ni cible, ni réponse HTTP, ni token, ni donnée
+familiale. Il ne prouve **ni** l'origine authentique d'un en-tête
+`X-Nabla-Scan`, **ni** l'heure de début du scan, **ni** son exhaustivité.
+Les vieux SHA Preview sans module conservent leur logique existante et
+leur nouveau reçu reste `NOT_RUN` (pas d'échec artificiel de DAST).
+Un `skipped` reste `skipped`, jamais PASS.
+
+Tests : `node --test unit-tests/scanRunReceipt.test.mjs` puis `npm run test:unit`
+sur un clone complet et la CI du SHA exact. La chaîne de rapprochement
+des journaux et la projection privée sont préparées dans `nabla-compose`
+PR #562. Prochaines preuves : extraction des runs réels, heure UTC et IP
+egress indépendantes, disponibilité des champs dans les logs Vercel,
+comparaison sur un échantillon contrôlé ; avant cela `DEPLOYED: NOT_RUN`,
+`ACCEPTED: NOT_RUN`. Aucune modification du WAF/rate limit.
