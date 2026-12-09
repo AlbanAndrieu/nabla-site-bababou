@@ -81,3 +81,23 @@ test("CLI appends only sanitized evidence to GitHub Step Summary", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("Nuclei and ZAP workflows keep source-only receipts separate from scan gates", () => {
+  const sources = [
+    ["security-deep.yml", "nuclei"],
+    ["master-dast.yml", "zap"],
+    ["zap-preview.yml", "zap"],
+  ];
+  for (const [file, scanner] of sources) {
+    const source = readFileSync(new URL("../.github/workflows/" + file, import.meta.url), "utf8");
+    assert.ok(source.includes("node scripts/security/scan-run-receipt.mjs " + scanner));
+    assert.match(source, /SCAN_STEP_OUTCOME: \$\{\{ steps\.(?:nuclei|zap)\.outcome \}\}/);
+    assert.ok(source.includes("if: always() && hashFiles('scripts/security/scan-run-receipt.mjs') != ''"));
+    assert.doesNotMatch(source, /path:.*scan-run-receipt\.json/);
+  }
+  for (const file of ["master-dast.yml", "zap-preview.yml"]) {
+    const source = readFileSync(new URL("../.github/workflows/" + file, import.meta.url), "utf8");
+    assert.match(source, /sparse-checkout:[\s\S]*scripts\/security\/scan-run-receipt\.mjs/);
+    assert.match(source, /DEPLOYED_SHA:/);
+  }
+});
