@@ -325,6 +325,13 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Record non-secret Nuclei scan run receipt
+        if: always() && hashFiles('scripts/security/scan-run-receipt.mjs') != ''
+        shell: bash
+        env:
+          SCAN_STEP_OUTCOME: ${{ steps.nuclei.outcome }}
+        run: node scripts/security/scan-run-receipt.mjs nuclei "$SCAN_STEP_OUTCOME"
+
       - name: Erase runner-local raw Nuclei evidence
         if: always()
         shell: bash

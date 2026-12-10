@@ -63,6 +63,7 @@ jobs:
           sparse-checkout: |
             .zap/rules.tsv
             scripts/security/zap-rate-limit-hook.py
+            scripts/security/scan-run-receipt.mjs
             scripts/security/defectdojo-report-sanitizers.mjs
             scripts/security/zap-safe-report.mjs
             scripts/security/render-zap-safe-report.mjs
@@ -321,6 +322,13 @@ jobs:
           if [[ "$SAFE_REPORT_OUTCOME" == "success" && -s zap-production-summary.md ]]; then
             cat zap-production-summary.md >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Record non-secret ZAP run receipt
+        if: always() && hashFiles('scripts/security/scan-run-receipt.mjs') != ''
+        shell: bash
+        env:
+          SCAN_STEP_OUTCOME: ${{ steps.zap.outcome }}
+        run: node scripts/security/scan-run-receipt.mjs zap "$SCAN_STEP_OUTCOME"
 
       - name: Clean ZAP production workspace
         id: cleanup
