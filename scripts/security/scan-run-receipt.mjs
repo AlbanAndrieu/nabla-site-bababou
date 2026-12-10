@@ -15,12 +15,7 @@ const SHA = /^[a-f0-9]{40}$/;
 const RUN = /^[0-9]{1,20}$/;
 const ATTEMPT = /^[0-9]{1,4}$/;
 
-export function makeScanReceipt(
-  env,
-  tool,
-  outcome,
-  observedAt = new Date(),
-) {
+export function makeScanReceipt(env, tool, outcome, observedAt = new Date()) {
   if (
     !TOOLS.has(tool) ||
     !OUTCOMES.has(outcome) ||
@@ -80,7 +75,10 @@ function main(args, env = process.env) {
   console.log("SCAN_RECEIPT_SUMMARY_WRITTEN");
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+if (
+  process.argv[1] &&
+  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
+) {
   try {
     main(process.argv.slice(2));
   } catch {
