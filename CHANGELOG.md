@@ -1,5 +1,17 @@
 # Changelog
 
+# [0.23.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.22.1...v0.23.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **security:** fail-closed Nuclei preflight and reconcile CI roadmap ([#307](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/307)) ([6e2bbcf](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/6e2bbcfc57f668d00772f8ee7632f8f37fe909d3))
+
+
+### Features
+
+* **dast:** add non-secret Nuclei and ZAP run receipts for WAF correlation ([#310](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/310)) ([6507bf1](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/6507bf155b2587bae698ff7d4f023cdd0973a18b))
+
 ## [0.22.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.22.0...v0.22.1) (2026-12-07)
 
 
