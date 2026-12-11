@@ -3,14 +3,16 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   formatScanReceipt,
   makeScanReceipt,
 } from "../scripts/security/scan-run-receipt.mjs";
 
-const script = fileURLToPath(new URL("../scripts/security/scan-run-receipt.mjs", import.meta.url));
+const script = fileURLToPath(
+  new URL("../scripts/security/scan-run-receipt.mjs", import.meta.url),
+);
 const environment = {
   GITHUB_REPOSITORY: "AlbanAndrieu/nabla-site-bababou",
   GITHUB_RUN_ID: "123456",
@@ -21,7 +23,10 @@ const environment = {
 
 test("Nuclei receipt is minimal, source-only, and never a provenance attestation", () => {
   const receipt = makeScanReceipt(
-    environment, "nuclei", "success", new Date("2026-12-09T20:01:00Z"),
+    environment,
+    "nuclei",
+    "success",
+    new Date("2026-12-09T20:01:00Z"),
   );
   assert.equal(receipt.marker, "nabla-site-bababou/nuclei/123456");
   assert.equal(receipt.github_run_attempt, 2);
@@ -52,11 +57,15 @@ test("Receipt rejects spoofed run ids, unexpected repositories and missing deplo
     { GITHUB_RUN_ATTEMPT: "no" },
     { GITHUB_REPOSITORY: "evil/repository" },
   ]) {
-    assert.throws(() => makeScanReceipt({ ...environment, ...change }, "nuclei", "success"));
+    assert.throws(() =>
+      makeScanReceipt({ ...environment, ...change }, "nuclei", "success"),
+    );
   }
   assert.throws(() => makeScanReceipt(environment, "ssh-audit", "success"));
   assert.throws(() => makeScanReceipt(environment, "zap", "COMPLETE"));
-  assert.throws(() => makeScanReceipt({ ...environment, DEPLOYED_SHA: "" }, "zap", "success"));
+  assert.throws(() =>
+    makeScanReceipt({ ...environment, DEPLOYED_SHA: "" }, "zap", "success"),
+  );
 });
 
 test("CLI appends only sanitized evidence to GitHub Step Summary", () => {
@@ -65,7 +74,12 @@ test("CLI appends only sanitized evidence to GitHub Step Summary", () => {
     const file = join(dir, "summary.md");
     const run = spawnSync(process.execPath, [script, "nuclei", "failure"], {
       encoding: "utf8",
-      env: { ...process.env, ...environment, GITHUB_STEP_SUMMARY: file, SCAN_SECRET: "PRIVATE" },
+      env: {
+        ...process.env,
+        ...environment,
+        GITHUB_STEP_SUMMARY: file,
+        SCAN_SECRET: "PRIVATE",
+      },
     });
     assert.equal(run.status, 0, run.stderr);
     const summary = readFileSync(file, "utf8");
@@ -73,7 +87,12 @@ test("CLI appends only sanitized evidence to GitHub Step Summary", () => {
     assert.doesNotMatch(summary + run.stdout + run.stderr, /PRIVATE/);
     const rejected = spawnSync(process.execPath, [script, "zap", "success"], {
       encoding: "utf8",
-      env: { ...process.env, ...environment, DEPLOYED_SHA: "PRIVATE", GITHUB_STEP_SUMMARY: file },
+      env: {
+        ...process.env,
+        ...environment,
+        DEPLOYED_SHA: "PRIVATE",
+        GITHUB_STEP_SUMMARY: file,
+      },
     });
     assert.equal(rejected.status, 1);
     assert.doesNotMatch(rejected.stdout + rejected.stderr, /PRIVATE/);
@@ -89,15 +108,33 @@ test("Nuclei and ZAP workflows keep source-only receipts separate from scan gate
     ["zap-preview.yml", "zap"],
   ];
   for (const [file, scanner] of sources) {
-    const source = readFileSync(new URL("../.github/workflows/" + file, import.meta.url), "utf8");
-    assert.ok(source.includes("node scripts/security/scan-run-receipt.mjs " + scanner));
-    assert.match(source, /SCAN_STEP_OUTCOME: \$\{\{ steps\.(?:nuclei|zap)\.outcome \}\}/);
-    assert.ok(source.includes("if: always() && hashFiles('scripts/security/scan-run-receipt.mjs') != ''"));
+    const source = readFileSync(
+      new URL("../.github/workflows/" + file, import.meta.url),
+      "utf8",
+    );
+    assert.ok(
+      source.includes("node scripts/security/scan-run-receipt.mjs " + scanner),
+    );
+    assert.match(
+      source,
+      /SCAN_STEP_OUTCOME: \$\{\{ steps\.(?:nuclei|zap)\.outcome \}\}/,
+    );
+    assert.ok(
+      source.includes(
+        "if: always() && hashFiles('scripts/security/scan-run-receipt.mjs') != ''",
+      ),
+    );
     assert.doesNotMatch(source, /path:.*scan-run-receipt\.json/);
   }
   for (const file of ["master-dast.yml", "zap-preview.yml"]) {
-    const source = readFileSync(new URL("../.github/workflows/" + file, import.meta.url), "utf8");
-    assert.match(source, /sparse-checkout:[\s\S]*scripts\/security\/scan-run-receipt\.mjs/);
+    const source = readFileSync(
+      new URL("../.github/workflows/" + file, import.meta.url),
+      "utf8",
+    );
+    assert.match(
+      source,
+      /sparse-checkout:[\s\S]*scripts\/security\/scan-run-receipt\.mjs/,
+    );
     assert.match(source, /DEPLOYED_SHA:/);
   }
 });
