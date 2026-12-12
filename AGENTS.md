@@ -72,3 +72,7 @@ distinct du verdict sécurité.
 ## Migration vers pass-triage commun
 
 Le [moteur principal](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/scripts/coder/devbox-pass-triage.py) et le [contrat d'extensions](https://github.com/AlbanAndrieu/nabla-openclaw/pull/57) sont maintenus par nabla-openclaw. Jusqu'à parité, continuer le protocole local ci-dessus. Cible BB-10 : convertir les faits P0, Quality et confidentialité propres à Bababou en extension contrôlée du moteur, sans rapport/triage autonome ni affaiblissement des protections. Pas d'installation automatique ; migration et recette `NOT_RUN` jusqu'aux preuves au SHA exact.
+
+## CI sur les branches de PR
+
+Le Pre-commit canonique s'exécute en Draft et Ready, sans filtre de chemins, sur le HEAD exact. Les workflows de build, Preview et DAST conservent leurs conditions et leurs contrôles existants. Interdiction de toute directive globale de skip CI dans les commits de PR, y compris les messages de synchronisation hérités de Semantic Release. Utiliser un message de merge explicite et neutre. Ne pas modifier les rulesets ou utiliser `pull_request_target` pour exécuter le code de la PR ; vérifier les contrôles requis du HEAD exact avant fusion. Les commits du bot release sur master restent une exception distincte. La gate Pre-commit indépendante est ajoutée sans retirer la gate existante Ready ; leur recouvrement reste temporaire jusqu'à preuve de parité.

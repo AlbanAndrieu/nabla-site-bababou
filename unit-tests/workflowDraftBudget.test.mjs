@@ -93,3 +93,16 @@ test("local-first skill forbids CI-skip and preserves the blocking guard", () =>
   assert.match(skill, /PR Draft/);
   assert.match(gate, /QG_CI_SKIP_DIRECTIVE/);
 });
+
+test("pre-commit has an independent unfiltered Draft and Ready PR gate", () => {
+  const precommit = readFileSync(
+    new URL("../.github/workflows/pre-commit.yml", import.meta.url),
+    "utf8",
+  );
+  assert.match(precommit, /pull_request:\n/);
+  assert.match(precommit, /ready_for_review/);
+  assert.doesNotMatch(precommit, /paths:|pull_request_target:|if:.*\.draft/);
+  assert.match(precommit, /persist-credentials: false/);
+  assert.match(precommit, /bash scripts\/quality-gate\.sh/);
+  assert.match(precommit, /git log --format=%B/);
+});
