@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.0...v0.23.1) (2026-12-12)
+
+
+### Performance Improvements
+
+* **vercel:** limit the Next proxy to /private, route locales statically ([#312](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/312)) ([2cade81](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/2cade813e675d75e55c1f48e7ad39370671293b6))
+
 # [0.23.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.22.1...v0.23.0) (2026-12-11)
 
 
