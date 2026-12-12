@@ -8,19 +8,18 @@ const read = (path) =>
 
 test("public React review is visible without runtime env opt-in, while / remains legacy", () => {
   const preview = read("app/[locale]/home-preview/page.tsx");
-  const proxy = read("proxy.ts");
+  const config = read("next.config.mjs");
   assert.doesNotMatch(preview, /HOMEPAGE_PREVIEW_ENABLED|previewEnabled\(/);
   assert.match(preview, /export default async function HomePreview/);
   assert.match(preview, /robots: \{ index: false, follow: false \}/);
   assert.match(preview, /alternates: \{ canonical: "\/" \}/);
-  assert.match(proxy, /NextResponse\.rewrite\(new URL\("\/index\.html"/);
-  assert.match(proxy, /pathname === "\/fr\/home-preview"/);
-  // Regression: next-intl's internal /fr rewrite must not hit the user redirect (307 loop).
   assert.match(
-    proxy,
-    /pathname === "\/fr\/home-preview" &&\s*!request\.headers\.has\("x-next-intl-locale"\)/,
+    config,
+    /destination: homeCutoverEnabled \?[^:]+: "\/index\.html"/,
   );
-  assert.match(proxy, /new URL\("\/home-preview", request\.url\), 307/);
+  // /fr/home-preview converge en 307 via la règle statique `/fr/:path*` ; la
+  // réécriture interne vers /fr ne repasse pas par les redirections (pas de boucle).
+  assert.match(config, /source: `\/\$\{DEFAULT_LOCALE\}\/:path\*`/);
 });
 
 test("review route has explicit noindex and no-store response headers", async () => {

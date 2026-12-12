@@ -27,12 +27,15 @@ test("homepage preview translation catalogs remain complete", () => {
 test("React homepage is review-only and the production cutover remains fail-closed", () => {
   const preview = read("app/[locale]/home-preview/page.tsx");
   const root = read("app/[locale]/page.tsx");
-  const proxy = read("proxy.ts");
+  const config = read("next.config.mjs");
   assert.match(preview, /robots: \{ index: false, follow: false \}/);
   assert.match(preview, /alternates: \{ canonical: "\/" \}/);
   assert.match(root, /isHomeCutoverEnabled\(\)/);
   assert.match(root, /redirect\("\/"\)/);
-  assert.match(proxy, /NextResponse\.rewrite\(new URL\("\/index\.html"/);
+  assert.match(
+    config,
+    /destination: homeCutoverEnabled \?[^:]+: "\/index\.html"/,
+  );
   assert.ok(existsSync(new URL("../public/index.html", import.meta.url)));
 });
 

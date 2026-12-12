@@ -14,7 +14,7 @@ const valid = () => ({
   previewPage:
     "export default async function HomePreview; robots: { index: false, follow: false }",
   localeLayout: '<Script src="/site-analytics.js" />',
-  proxy: 'NextResponse.rewrite(new URL("/index.html", request.url))',
+  routingConfig: 'destination: homeCutoverEnabled ? "/fr" : "/index.html",',
 });
 
 test("parses only script src attributes, including multiline tags", () => {
@@ -73,7 +73,7 @@ test("fails closed on missing, new, or duplicate legacy scripts", () => {
 test("keeps the legacy homepage and public nonindexable React review separate", () => {
   const fixture = valid();
   fixture.previewPage = "robots: { index: true, follow: true }";
-  fixture.proxy = "";
+  fixture.routingConfig = "";
   const result = auditRuntimeParity(fixture);
   assert.equal(result.ready, false);
   assert.equal(result.gates.previewReviewAvailable, false);
