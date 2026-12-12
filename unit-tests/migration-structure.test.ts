@@ -11,7 +11,12 @@ const DOMAIN_CATALOGS = [
   ["test", "testSurface"],
 ] as const;
 
-const MIGRATED_LEGACY_NAMESPACES = ["contactPage", "email", "linkPage", "home"] as const;
+const MIGRATED_LEGACY_NAMESPACES = [
+  "contactPage",
+  "email",
+  "linkPage",
+  "home",
+] as const;
 
 test("root install stays free of the retired dist-copy postinstall", async () => {
   const packageJson = JSON.parse(
@@ -41,56 +46,62 @@ test("Git-integrated Vercel deployment does not require a local Vercel CLI", asy
   await assert.rejects(access(new URL("../build.sh", import.meta.url)));
 });
 
-test(
-  "analytics and devtools use external/platform integration instead of unused npm SDKs",
-  async () => {
-    const packageJson = JSON.parse(
-      await readFile(new URL("../package.json", import.meta.url), "utf8"),
-    ) as {
-      dependencies?: Record<string, string>;
-      devDependencies?: Record<string, string>;
-    };
-    const retiredDirectDependencies = [
-      "@datadog/browser-rum",
-      "@opentelemetry/api",
-      "@opentelemetry/api-logs",
-      "@opentelemetry/instrumentation",
-      "@opentelemetry/sdk-logs",
-      "@vercel/analytics",
-      "@vercel/otel",
-      "@vercel/speed-insights",
-      "@vercel/toolbar",
-      "next-devtools-mcp",
-    ];
+test("analytics and devtools use external/platform integration instead of unused npm SDKs", async () => {
+  const packageJson = JSON.parse(
+    await readFile(new URL("../package.json", import.meta.url), "utf8"),
+  ) as {
+    dependencies?: Record<string, string>;
+    devDependencies?: Record<string, string>;
+  };
+  const retiredDirectDependencies = [
+    "@datadog/browser-rum",
+    "@opentelemetry/api",
+    "@opentelemetry/api-logs",
+    "@opentelemetry/instrumentation",
+    "@opentelemetry/sdk-logs",
+    "@vercel/analytics",
+    "@vercel/otel",
+    "@vercel/speed-insights",
+    "@vercel/toolbar",
+    "next-devtools-mcp",
+  ];
 
-    for (const dependency of retiredDirectDependencies) {
-      assert.equal(dependency in (packageJson.dependencies ?? {}), false);
-    }
-    assert.equal("lodash-es" in (packageJson.dependencies ?? {}), false);
-    assert.ok(packageJson.devDependencies?.["lodash-es"]);
+  for (const dependency of retiredDirectDependencies) {
+    assert.equal(dependency in (packageJson.dependencies ?? {}), false);
+  }
+  assert.equal("lodash-es" in (packageJson.dependencies ?? {}), false);
+  assert.ok(packageJson.devDependencies?.["lodash-es"]);
 
-    const [analytics, legacyTestScript, nextInstructions] = await Promise.all([
-      readFile(new URL("../public/site-analytics.js", import.meta.url), "utf8"),
-      readFile(new URL("../public/index.js", import.meta.url), "utf8"),
-      readFile(
-        new URL("../.github/copilot-instructions-nextjs.md", import.meta.url),
-        "utf8",
-      ),
-    ]);
+  const [analytics, legacyTestScript, nextInstructions] = await Promise.all([
+    readFile(new URL("../public/site-analytics.js", import.meta.url), "utf8"),
+    readFile(new URL("../public/index.js", import.meta.url), "utf8"),
+    readFile(
+      new URL("../.github/copilot-instructions-nextjs.md", import.meta.url),
+      "utf8",
+    ),
+  ]);
 
-    assert.match(analytics, /\/_vercel\/insights\/script\.js/);
-    assert.match(analytics, /\/_vercel\/speed-insights\/script\.js/);
-    assert.match(analytics, /datadoghq-browser-agent\.com/);
-    assert.doesNotMatch(
-      legacyTestScript,
-      /@vercel\/(?:analytics|speed-insights)/,
-    );
-    assert.match(nextInstructions, /Next\.js[^\n]*16\.5\.0/);
-    assert.doesNotMatch(nextInstructions, /cd app|vercel deploy|app\/package\.json/);
+  assert.match(analytics, /\/_vercel\/insights\/script\.js/);
+  assert.match(analytics, /\/_vercel\/speed-insights\/script\.js/);
+  assert.match(analytics, /datadoghq-browser-agent\.com/);
+  assert.doesNotMatch(
+    legacyTestScript,
+    /@vercel\/(?:analytics|speed-insights)/,
+  );
+  assert.match(nextInstructions, /Next\.js[^\n]*16\.5\.0/);
+  assert.doesNotMatch(
+    nextInstructions,
+    /cd app|vercel deploy|app\/package\.json/,
+  );
 
-    const mcpConfig = await readFile(new URL("../.mcp.json", import.meta.url), "utf8");
-    assert.match(mcpConfig, /next-devtools-mcp@latest/);
-    await assert.rejects(access(new URL("../instrumentation.ts", import.meta.url)));
+  const mcpConfig = await readFile(
+    new URL("../.mcp.json", import.meta.url),
+    "utf8",
+  );
+  assert.match(mcpConfig, /next-devtools-mcp@latest/);
+  await assert.rejects(
+    access(new URL("../instrumentation.ts", import.meta.url)),
+  );
 });
 
 test("operations docs consolidate deployment, analytics and incident diagnostics", async () => {
@@ -117,7 +128,10 @@ test("operations docs consolidate deployment, analytics and incident diagnostics
   assert.match(operationsGuide, /SHA exact/);
   assert.match(vercelGuide, /ci\.yml.*automatically publishes/is);
   assert.match(vercelGuide, /On Demand.*fallback/is);
-  assert.doesNotMatch(vercelGuide, /normal deployment workflow[\s\S]*dispatch \*\*Vercel Preview \(On Demand\)\*\*/i);
+  assert.doesNotMatch(
+    vercelGuide,
+    /normal deployment workflow[\s\S]*dispatch \*\*Vercel Preview \(On Demand\)\*\*/i,
+  );
   assert.doesNotMatch(
     operationsGuide,
     /agent-quality-gate\.sh --preflight\s+\n\s*bash scripts\/agent-p0-check\.sh/,
@@ -126,9 +140,13 @@ test("operations docs consolidate deployment, analytics and incident diagnostics
   assert.match(roadmapGuide, /just docs-audit|roadmap-id-contract/);
   assert.doesNotMatch(roadmapGuide, /npm run test:p0|#209 \/ P0/);
 
-  await assert.rejects(access(new URL("../docs/GITHUB_ACTIONS_SETUP.md", import.meta.url)));
   await assert.rejects(
-    access(new URL("../docs/getting-started-speed-insights.md", import.meta.url)),
+    access(new URL("../docs/GITHUB_ACTIONS_SETUP.md", import.meta.url)),
+  );
+  await assert.rejects(
+    access(
+      new URL("../docs/getting-started-speed-insights.md", import.meta.url),
+    ),
   );
 });
 
@@ -142,7 +160,10 @@ test("OpenCommit stays available as local commit tooling", async () => {
 
   assert.ok(packageJson.devDependencies?.opencommit);
   assert.equal(packageJson.scripts?.oco, "node scripts/run-opencommit.mjs");
-  assert.equal(packageJson.scripts?.opencommit, "node scripts/run-opencommit.mjs");
+  assert.equal(
+    packageJson.scripts?.opencommit,
+    "node scripts/run-opencommit.mjs",
+  );
   await access(new URL("../scripts/run-opencommit.mjs", import.meta.url));
   await access(new URL("../.opencommit-commitlint", import.meta.url));
 });
@@ -177,46 +198,51 @@ test("protected 404 loader does not retain the retired sanitize-html package", a
   assert.doesNotMatch(loader, /sanitize-html|sanitizeHtml/);
 });
 
-test(
-  "private root manifest does not advertise the legacy homepage as an npm entrypoint",
-  async () => {
-    const packageJson = JSON.parse(
-      await readFile(new URL("../package.json", import.meta.url), "utf8"),
-    ) as {
-      private?: boolean;
-      main?: string;
-      scripts?: Record<string, string>;
-    };
+test("private root manifest does not advertise the legacy homepage as an npm entrypoint", async () => {
+  const packageJson = JSON.parse(
+    await readFile(new URL("../package.json", import.meta.url), "utf8"),
+  ) as {
+    private?: boolean;
+    main?: string;
+    scripts?: Record<string, string>;
+  };
 
-    assert.equal(packageJson.private, true);
-    assert.equal(packageJson.main, undefined);
-    assert.equal(packageJson.scripts?.build, "bash scripts/run-next-clean.sh build");
-    assert.equal(packageJson.scripts?.start, "next start");
-    assert.equal(
-      packageJson.scripts?.["dev:test"],
-      "bash scripts/run-next-clean.sh dev --hostname 127.0.0.1",
-    );
-    assert.equal(packageJson.scripts?.["start:test"], "next start --hostname 127.0.0.1");
-    assert.equal(
-      packageJson.scripts?.["start-python"],
-      "python3 -m http.server 8001 --directory public",
-    );
+  assert.equal(packageJson.private, true);
+  assert.equal(packageJson.main, undefined);
+  assert.equal(
+    packageJson.scripts?.build,
+    "bash scripts/run-next-clean.sh build",
+  );
+  assert.equal(packageJson.scripts?.start, "next start");
+  assert.equal(
+    packageJson.scripts?.["dev:test"],
+    "bash scripts/run-next-clean.sh dev --hostname 127.0.0.1",
+  );
+  assert.equal(
+    packageJson.scripts?.["start:test"],
+    "next start --hostname 127.0.0.1",
+  );
+  assert.equal(
+    packageJson.scripts?.["start-python"],
+    "python3 -m http.server 8001 --directory public",
+  );
 
-    for (const retiredRuntimeScript of [
-      "dev:v",
-      "build:v",
-      "start:v",
-      "dev:wrangler",
-      "start:wrangler",
-      "deploy:wrangler",
-    ]) {
-      assert.equal(packageJson.scripts?.[retiredRuntimeScript], undefined);
-    }
-  },
-);
+  for (const retiredRuntimeScript of [
+    "dev:v",
+    "build:v",
+    "start:v",
+    "dev:wrangler",
+    "start:wrangler",
+    "deploy:wrangler",
+  ]) {
+    assert.equal(packageJson.scripts?.[retiredRuntimeScript], undefined);
+  }
+});
 
 test("public does not carry a second package/runtime manifest", async () => {
-  await assert.rejects(access(new URL("../public/package.json", import.meta.url)));
+  await assert.rejects(
+    access(new URL("../public/package.json", import.meta.url)),
+  );
 });
 
 test("hosted payment result routes do not require Stripe SDK packages", async () => {
@@ -250,14 +276,17 @@ test("keeps legacy base catalogs versioned but does not load them at runtime", a
   assert.match(messageLoader, /TEST_LOADERS/);
   assert.doesNotMatch(messageLoader, /BASE_LOADERS/);
   assert.doesNotMatch(messageLoader, /@\/messages\/(?:en|fr)\.json/);
-  assert.doesNotMatch(`${requestConfig}\n${messageLoader}`, /messages\/migration/);
+  assert.doesNotMatch(
+    `${requestConfig}\n${messageLoader}`,
+    /messages\/migration/,
+  );
   assert.doesNotThrow(() => JSON.parse(englishMessages));
   assert.doesNotThrow(() => JSON.parse(frenchMessages));
 });
 
 test("legacy homepage stays authoritative without orphaned Next scaffolds", async () => {
-  const [proxy, routeHeader] = await Promise.all([
-    readFile(new URL("../proxy.ts", import.meta.url), "utf8"),
+  const [config, routeHeader] = await Promise.all([
+    readFile(new URL("../next.config.mjs", import.meta.url), "utf8"),
     readFile(new URL("../components/RouteHeader.tsx", import.meta.url), "utf8"),
   ]);
 
@@ -271,8 +300,8 @@ test("legacy homepage stays authoritative without orphaned Next scaffolds", asyn
   }
 
   assert.match(
-    proxy,
-    /pathname === "\/"[\s\S]*rewrite\(new URL\("\/index\.html"/,
+    config,
+    /source: "\/",\s*destination: homeCutoverEnabled \?[^:]+: "\/index\.html"/,
   );
   assert.match(routeHeader, /id="route-header-locale"/);
   assert.match(routeHeader, /routing\.locales\.map/);
@@ -281,13 +310,14 @@ test("legacy homepage stays authoritative without orphaned Next scaffolds", asyn
 
 test("legacy base catalogs do not duplicate migrated namespace ownership", async () => {
   const catalogs = await Promise.all(
-    ["en", "fr"].map(async (locale) =>
-      JSON.parse(
-        await readFile(
-          new URL(`../messages/${locale}.json`, import.meta.url),
-          "utf8",
-        ),
-      ) as Record<string, unknown>,
+    ["en", "fr"].map(
+      async (locale) =>
+        JSON.parse(
+          await readFile(
+            new URL(`../messages/${locale}.json`, import.meta.url),
+            "utf8",
+          ),
+        ) as Record<string, unknown>,
     ),
   );
 
@@ -300,13 +330,19 @@ test("legacy base catalogs do not duplicate migrated namespace ownership", async
 
 test("migration skill uses domain-owned catalogs instead of retired root registries", async () => {
   const skill = await readFile(
-    new URL("../.agents/skills/next-migrate-locale-pages/SKILL.md", import.meta.url),
+    new URL(
+      "../.agents/skills/next-migrate-locale-pages/SKILL.md",
+      import.meta.url,
+    ),
     "utf8",
   );
 
   assert.match(skill, /messages\/<domain>\/\{fr,en,de,no\}\.json/);
   assert.match(skill, /i18n\/messages\.ts/);
-  assert.match(skill, /legacy root `messages\/en\.json` or `messages\/fr\.json`/);
+  assert.match(
+    skill,
+    /legacy root `messages\/en\.json` or `messages\/fr\.json`/,
+  );
   assert.doesNotMatch(skill, /global registries/);
   assert.doesNotMatch(skill, /merge-i18n-message\.js messages\/en\.json/);
 });

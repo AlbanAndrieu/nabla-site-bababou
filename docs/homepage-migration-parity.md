@@ -9,7 +9,7 @@
 | Fonction | Source |
 | --- | --- |
 | Site public historique, contenu et exceptions contrôlées par le propriétaire | `public/index.html` et ses fichiers `public/assets/` |
-| Routage hybride et ancien accueil `/` | `proxy.ts`, `lib/homeCutoverPolicy.mjs` |
+| Routage hybride et ancien accueil `/` | `next.config.mjs` (réécritures statiques), `lib/homeCutoverPolicy.mjs` |
 | Home React pour Éléonore | `app/[locale]/home-preview/page.tsx`, `components/home/ChildHomeSections.tsx` |
 | Future Home publique, inactive par défaut | `app/[locale]/page.tsx` |
 | Aide parentale et traduction | `app/[locale]/abduction/page.tsx`, `components/home/AbductionResources.tsx` |

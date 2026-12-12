@@ -47,6 +47,47 @@ const migratedPolicyRedirects = POLICY_ROUTE_SLUGS.map((slug) => ({
   permanent: true,
 }));
 
+/*
+ * Routage des locales sans proxy Next : chaque appel du middleware next-intl
+ * coûtait ~37 ms de CPU actif Vercel (mesure du 12/12/2026). Ces règles
+ * statiques reproduisent `localePrefix: "as-needed"` (fr par défaut, sans
+ * détection) et sont résolues au CDN. La bascule de l'accueil est évaluée au
+ * build, comme `headers()` : changer l'approbation exige un redéploiement.
+ */
+const DEFAULT_LOCALE = "fr";
+const OTHER_LOCALES = ["en", "de", "no"];
+const localeRoutingRewrites = (homeCutoverEnabled) => [
+  // Ancien accueil statique relu tant que la bascule n'est pas approuvée.
+  {
+    source: "/",
+    destination: homeCutoverEnabled ? `/${DEFAULT_LOCALE}` : "/index.html",
+  },
+  {
+    // Exclut les locales, l'API, `/private` (proxy IP), les internes
+    // `_next`/`_vercel`/`__legacy-html-not-found__` et tout fichier (point).
+    source: `/:path((?!_|api(?:/|$)|private(?:/|$)|(?:${[DEFAULT_LOCALE, ...OTHER_LOCALES].join("|")})(?:/|$))[^.]+)`,
+    destination: `/${DEFAULT_LOCALE}/:path`,
+  },
+];
+
+/** URL canonique sans préfixe pour fr, en 307 comme next-intl. */
+const localeRoutingRedirects = (homeCutoverEnabled) => [
+  { source: `/${DEFAULT_LOCALE}`, destination: "/", permanent: false },
+  {
+    source: `/${DEFAULT_LOCALE}/:path*`,
+    destination: "/:path*",
+    permanent: false,
+  },
+  // Pas encore d'accueil natif localisé : les racines convergent vers `/`.
+  ...(homeCutoverEnabled
+    ? []
+    : OTHER_LOCALES.map((locale) => ({
+        source: `/${locale}`,
+        destination: "/",
+        permanent: false,
+      }))),
+];
+
 // Safe, immediately enforceable CSP primitives: deliberately no script-src,
 // style-src or default-src enforcement until legacy HTML scripts are audited.
 const baselineCsp = [
@@ -143,7 +184,15 @@ const nextConfig = {
       ...migratedNreRedirects,
       ...migratedCentralAuthorityDocumentHubRedirects,
       ...migratedPolicyRedirects,
+      ...localeRoutingRedirects(isHomeCutoverEnabled()),
     ];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: localeRoutingRewrites(isHomeCutoverEnabled()),
+      afterFiles: [],
+      fallback: [],
+    };
   },
   turbopack: {
     root: projectRoot,

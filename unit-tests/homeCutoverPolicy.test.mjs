@@ -76,14 +76,21 @@ test("cutover accepts only the explicitly reviewed deployment SHA", () => {
 });
 
 test("legacy root is preserved until the cutover gate is true", () => {
-  const proxy = read("proxy.ts");
+  const config = read("next.config.mjs");
   const home = read("app/[locale]/page.tsx");
   const preview = read("app/[locale]/home-preview/page.tsx");
-  assert.match(proxy, /pathname === "\/" && !isHomeCutoverEnabled\(\)/);
-  assert.match(proxy, /NextResponse\.rewrite\(new URL\("\/index\.html"/);
   assert.match(
-    proxy,
-    /localeRootRedirects\.has\(request\.nextUrl\.pathname\) &&\s*!isHomeCutoverEnabled\(\)/,
+    config,
+    /destination: homeCutoverEnabled \?[^:]+: "\/index\.html"/,
+  );
+  assert.match(
+    config,
+    /beforeFiles: localeRoutingRewrites\(isHomeCutoverEnabled\(\)\)/,
+  );
+  assert.match(config, /localeRoutingRedirects\(isHomeCutoverEnabled\(\)\)/);
+  assert.match(
+    config,
+    /homeCutoverEnabled\s*\?\s*\[\]\s*:\s*OTHER_LOCALES\.map/,
   );
   assert.match(home, /if \(!isHomeCutoverEnabled\(\)\) redirect\("\/"\)/);
   assert.match(home, /localizedSiteMetadata\(locale\)/);

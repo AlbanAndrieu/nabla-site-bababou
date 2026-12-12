@@ -1,19 +1,57 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-test("locale-only homepage roots redirect directly to the canonical legacy root", async () => {
-  const proxy = await readFile(new URL("../proxy.ts", import.meta.url), "utf8");
+import nextConfig from "../next.config.mjs";
 
-  assert.match(proxy, /const localeRootRedirects = new Set\(/);
-  assert.match(proxy, /routing\.locales[\s\S]*locale !== routing\.defaultLocale/);
-  assert.match(proxy, /localeRootRedirects\.has\(request\.nextUrl\.pathname\)/);
-  assert.match(
-    proxy,
-    /NextResponse\.redirect\(new URL\("\/", request\.url\), 307\)/,
+type Rule = { source: string; destination: string; permanent?: boolean };
+
+const APPROVED_ENV = {
+  BABABOU_HOME_CUTOVER: "approved",
+  BABABOU_HOME_EDITORIAL_APPROVED: "true",
+  BABABOU_HOME_BROWSER_GATES_APPROVED: "true",
+  BABABOU_HOME_CUTOVER_SHA: "a".repeat(40),
+  VERCEL_GIT_COMMIT_SHA: "a".repeat(40),
+};
+
+async function routingWith(env: Record<string, string>) {
+  const saved = Object.fromEntries(
+    Object.keys(APPROVED_ENV).map((k) => [k, process.env[k]]),
   );
-  assert.match(
-    proxy,
-    /pathname === "\/"[\s\S]*NextResponse\.rewrite\(new URL\("\/index\.html"/,
-  );
+  for (const k of Object.keys(APPROVED_ENV)) delete process.env[k];
+  Object.assign(process.env, env);
+  try {
+    const redirects = (await nextConfig.redirects()) as Rule[];
+    const { beforeFiles } = (await nextConfig.rewrites()) as {
+      beforeFiles: Rule[];
+    };
+    return { redirects, beforeFiles };
+  } finally {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+}
+
+const find = (rules: Rule[], source: string) =>
+  rules.find((r) => r.source === source);
+
+test("without an approved cutover, / serves the legacy page and locale roots redirect to it", async () => {
+  const { redirects, beforeFiles } = await routingWith({});
+  assert.equal(find(beforeFiles, "/")?.destination, "/index.html");
+  for (const root of ["/en", "/de", "/no", "/fr"]) {
+    const rule = find(redirects, root);
+    assert.equal(rule?.destination, "/", root);
+    assert.equal(rule?.permanent, false, `${root} doit rester en 307`);
+  }
+});
+
+test("an approved cutover serves / as the French App Router home", async () => {
+  const { redirects, beforeFiles } = await routingWith(APPROVED_ENV);
+  assert.equal(find(beforeFiles, "/")?.destination, "/fr");
+  for (const root of ["/en", "/de", "/no"]) {
+    assert.equal(find(redirects, root), undefined, root);
+  }
+  // /fr reste canonicalisé sans préfixe dans les deux états.
+  assert.equal(find(redirects, "/fr")?.destination, "/");
 });

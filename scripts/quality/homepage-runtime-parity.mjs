@@ -93,7 +93,7 @@ export function auditRuntimeParity({
   legacyHtml,
   previewPage,
   localeLayout,
-  proxy,
+  routingConfig,
 }) {
   const actual = scriptSources(legacyHtml);
   const expected = LEGACY_SCRIPTS.map(({ src }) => src);
@@ -101,9 +101,7 @@ export function auditRuntimeParity({
   const unexpected = actual.filter((src) => !expected.includes(src));
   const duplicates = actual.filter((src, i) => actual.indexOf(src) !== i);
   const gates = {
-    legacyHomepage: proxy.includes(
-      'NextResponse.rewrite(new URL("/index.html"',
-    ),
+    legacyHomepage: routingConfig.includes(': "/index.html"'),
     previewReviewAvailable:
       !previewPage.includes("HOMEPAGE_PREVIEW_ENABLED") &&
       previewPage.includes("export default async function HomePreview"),
@@ -143,7 +141,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     legacyHtml: read("public/index.html"),
     previewPage: read("app/[locale]/home-preview/page.tsx"),
     localeLayout: read("app/[locale]/layout.tsx"),
-    proxy: read("proxy.ts"),
+    routingConfig: read("next.config.mjs"),
   });
   console.log(
     `Homepage runtime inventory: ${LEGACY_SCRIPTS.length} legacy scripts; ${result.pending.length} runtime dependencies still undecided; ${result.retainedOnLegacy.length} retained on legacy pages; ${result.notRequiredInPreview.length} not needed in React Preview; ${result.ready ? "source contract OK" : "SOURCE DRIFT"}`,

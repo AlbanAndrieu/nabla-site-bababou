@@ -33,10 +33,13 @@ test("unlisted locale segments never create dynamic SSR pages", () => {
   assert.match(layout, /routing\.locales\.map/);
   assert.match(policy, /export const dynamicParams = false/);
   assert.match(nre, /export const dynamicParams = false/);
-  // The IP allowlist and the fail-closed editorial cutover stay in the proxy.
-  const proxy = read("proxy.ts");
-  assert.match(proxy, /isTrustedHomelabIpv4/);
-  assert.match(proxy, /!isHomeCutoverEnabled\(\)/);
+  // The IP allowlist stays in the proxy; the fail-closed editorial cutover is
+  // a build-time static rewrite.
+  assert.match(read("proxy.ts"), /isTrustedHomelabIpv4/);
+  assert.match(
+    read("next.config.mjs"),
+    /localeRoutingRewrites\(isHomeCutoverEnabled\(\)\)/,
+  );
 });
 
 test("public legal and NRE pages prerender without disabling browser counters", () => {
@@ -62,19 +65,20 @@ test("public legal and NRE pages prerender without disabling browser counters", 
   );
 
   // The cutover homepage is SSG by design (#266, docs/homepage-react-cutover.md):
-  // its lock is evaluated at build time, so it must stay gated and proxy-protected.
+  // its lock is evaluated at build time, so it must stay gated by static rules.
   const root = read("app/[locale]/page.tsx");
-  const proxy = read("proxy.ts");
+  const config = read("next.config.mjs");
   assert.match(root, /export const dynamic = "force-static"/);
   assert.match(root, /if \(!isHomeCutoverEnabled\(\)\) redirect\("\/"\)/);
-  assert.match(proxy, /isTrustedHomelabIpv4/);
-  assert.match(proxy, /!isHomeCutoverEnabled/);
+  assert.match(config, /localeRoutingRedirects\(isHomeCutoverEnabled\(\)\)/);
 });
 
-test("legacy homepage remains a proxy rewrite rather than an unreviewed Next page", () => {
-  const proxy = read("proxy.ts");
-  assert.match(proxy, /request\.nextUrl\.pathname === "\/"/);
-  assert.match(proxy, /NextResponse\.rewrite\(new URL\("\/index\.html"/);
+test("legacy homepage remains a static rewrite rather than an unreviewed Next page", () => {
+  const config = read("next.config.mjs");
+  assert.match(
+    config,
+    /destination: homeCutoverEnabled \?[^:]+: "\/index\.html"/,
+  );
   const vercel = JSON.parse(read("vercel.json"));
   assert.equal(vercel.framework, "nextjs");
   assert.equal(vercel.git.deploymentEnabled.master, true);
