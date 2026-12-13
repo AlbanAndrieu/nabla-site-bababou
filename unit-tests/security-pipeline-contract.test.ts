@@ -355,7 +355,10 @@ test("ZAP central import projection is SHA-bound and never publishes raw evidenc
   assert.match(workflow, /--service nabla-site-bababou/);
   assert.match(workflow, /env.DEPLOYED_SHA == github.sha/);
   assert.match(workflow, /name: zap-production-report\n/);
-  assert.match(workflow, /path: \$\{\{ env.ZAP_IMPORT_DIR \}\}\/report_json.json/);
+  assert.match(
+    workflow,
+    /path: \$\{\{ env.ZAP_IMPORT_DIR \}\}\/report_json.json/,
+  );
   assert.match(workflow, /steps.import-upload.outcome != 'success'/);
   assert.doesNotMatch(workflow, /path:.*ZAP_SCAN_DIR.*report_json/);
 });
