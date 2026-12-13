@@ -70,6 +70,22 @@ jobs:
             scripts/security/zap-rule-triage.mjs
           sparse-checkout-cone-mode: false
 
+      - name: Checkout shared H13 ZAP import contract
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: AlbanAndrieu/nabla-compose
+          ref: 02da23342a60e4257dc34eea580fdfde66949d62
+          path: .security-scanners/nabla-contract
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/security/scan-contract.py
+            scripts/security/zap_report_contract.py
+            scripts/security/sast-sarif.py
+            scripts/security/validate-defectdojo-report.py
+            scripts/nabla_ops/
+            config/security/defectdojo-allowed-imports.json
+          sparse-checkout-cone-mode: false
+
       - name: Request GitHub OIDC token for Vercel
         id: vercel-oidc
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
@@ -274,6 +290,43 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
+      # Same scan, distinct allowlisted HIGH-only import artifact. Never
+      # reconstruct origins from SARIF, publish raw JSON, or import twice.
+      - name: Project canonical ZAP import evidence
+        id: import-project
+        if: >-
+          steps.safe-report.outcome == 'success' &&
+          steps.zap.outcome == 'success' &&
+          github.ref == 'refs/heads/master' &&
+          (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+          env.DEPLOYED_SHA == github.sha
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          contract_dir="${GITHUB_WORKSPACE}/.security-scanners/nabla-contract"
+          test "$(git -C "$contract_dir" rev-parse HEAD)" = "02da23342a60e4257dc34eea580fdfde66949d62"
+          source="$ZAP_SCAN_DIR/report_json.json"
+          test -f "$source" && test ! -L "$source"
+          test "$(stat -c %s -- "$source")" -le 8000000
+          raw_dir="$(mktemp -d "${RUNNER_TEMP}/zap-import-raw.XXXXXX")"
+          trap 'rm -rf -- "$raw_dir"' EXIT
+          safe_dir="$(mktemp -d "${RUNNER_TEMP}/zap-import-safe.XXXXXX")"
+          echo "ZAP_IMPORT_DIR=$safe_dir" >> "$GITHUB_ENV"
+          install -m 0600 -- "$source" "$raw_dir/input.json"
+          python3 "$contract_dir/scripts/security/scan-contract.py" zap-project \
+            "$raw_dir/input.json" "$safe_dir/report_json.json" --service nabla-site-bababou
+
+      - name: Publish only canonical ZAP import projection
+        id: import-upload
+        if: steps.import-project.outcome == 'success'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: zap-production-report
+          path: ${{ env.ZAP_IMPORT_DIR }}/report_json.json
+          retention-days: 3
+          if-no-files-found: error
+
       - name: Summarize production DAST
         id: summary
         if: always()
@@ -283,6 +336,7 @@ jobs:
           ZAP_AUTH_MODE: ${{ steps.preflight.outputs.auth_mode || 'n/a' }}
           SAFE_REPORT_OUTCOME: ${{ steps.safe-report.outcome }}
           SAFE_UPLOAD_OUTCOME: ${{ steps.safe-upload.outcome }}
+          IMPORT_UPLOAD_OUTCOME: ${{ steps.import-upload.outcome }}
         shell: bash
         run: |
           set -euo pipefail
@@ -311,13 +365,14 @@ jobs:
             echo "## Production DAST"
             echo
             echo "- Result: preflight **${PREFLIGHT_OUTCOME:-unknown}**, scanner **${ZAP_OUTCOME:-not-run}**, SARIF **${SAFE_REPORT_OUTCOME:-not-run}**, upload **${SAFE_UPLOAD_OUTCOME:-not-run}**"
+            echo "- Canonical import projection upload: **${IMPORT_UPLOAD_OUTCOME:-not-run}**"
             echo "- Target: $BASE_URL"
             echo "- Associated SHA: \`$DEPLOYED_SHA\`"
             echo "- Vercel auth: \`${ZAP_AUTH_MODE}\`"
             echo "- Preflight blocker: ${DAST_BLOCKER:-none}"
             echo "- Policy: \`.zap/rules.tsv\`"
             echo "- Alerts: **H$high M$medium L$low I$informational**"
-            echo "- Raw report: **runner-local only**; only sanitized SARIF / HTML / summary are uploaded"
+            echo "- Raw report: **runner-local only**; only sanitized SARIF / HTML / summary and allowlisted HIGH import projection are uploaded"
           } >> "$GITHUB_STEP_SUMMARY"
           if [[ "$SAFE_REPORT_OUTCOME" == "success" && -s zap-production-summary.md ]]; then
             cat zap-production-summary.md >> "$GITHUB_STEP_SUMMARY"
@@ -336,10 +391,13 @@ jobs:
         shell: bash
         run: |
           if [[ -n "${ZAP_SCAN_DIR:-}" ]]; then rm -rf -- "$ZAP_SCAN_DIR"; fi
+          if [[ -n "${ZAP_IMPORT_DIR:-}" && "$ZAP_IMPORT_DIR" == "$RUNNER_TEMP"/zap-import-safe.* ]]; then
+            rm -rf -- "$ZAP_IMPORT_DIR"
+          fi
           rm -f zap-production-safe.sarif zap-production-safe.html zap-production-summary.md
 
       - name: Enforce production DAST policy
-        if: always() && (steps.preflight.outcome != 'success' || steps.zap.outcome != 'success' || steps.safe-report.outcome != 'success' || steps.safe-upload.outcome != 'success' || steps.cleanup.outcome != 'success')
+        if: always() && (steps.preflight.outcome != 'success' || steps.zap.outcome != 'success' || steps.safe-report.outcome != 'success' || steps.safe-upload.outcome != 'success' || steps.cleanup.outcome != 'success' || (github.ref == 'refs/heads/master' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && env.DEPLOYED_SHA == github.sha && steps.import-upload.outcome != 'success'))
         shell: bash
         run: |
           echo "::error::Production DAST preflight, scanner, safe SARIF, or artifact upload failed. Review the job summary and minimized SARIF artifact only."
@@ -358,6 +416,8 @@ jobs:
           SAFE_REPORT_OUTCOME: ${{ steps.safe-report.outcome }}
           SAFE_UPLOAD_OUTCOME: ${{ steps.safe-upload.outcome }}
           CLEANUP_OUTCOME: ${{ steps.cleanup.outcome }}
+          IMPORT_REQUIRED: ${{ github.ref == 'refs/heads/master' && github.event_name == 'workflow_dispatch' && env.DEPLOYED_SHA == github.sha }}
+          IMPORT_UPLOAD_OUTCOME: ${{ steps.import-upload.outcome }}
           HIGH: ${{ steps.summary.outputs.high }}
           MEDIUM: ${{ steps.summary.outputs.medium }}
           LOW: ${{ steps.summary.outputs.low }}
@@ -376,6 +436,9 @@ jobs:
           elif [[ "$CLEANUP_OUTCOME" != "success" ]]; then
             STATE=error
             DESCRIPTION="Production ZAP private evidence cleanup failed"
+          elif [[ "$IMPORT_REQUIRED" == "true" && "$IMPORT_UPLOAD_OUTCOME" != "success" ]]; then
+            STATE=failure
+            DESCRIPTION="Production ZAP import projection failed"
           elif [[ "$ZAP_OUTCOME" == "success" && "$SAFE_REPORT_OUTCOME" == "success" && "$SAFE_UPLOAD_OUTCOME" == "success" ]]; then
             STATE=success
             DESCRIPTION="Production ZAP passed $counts"
