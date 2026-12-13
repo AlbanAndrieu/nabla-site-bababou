@@ -238,10 +238,7 @@ test("CLI as-of freshness is explicit, offline and fail-closed for agents", () =
   assert.equal(fresh.status, 0, fresh.stderr);
   assert.equal(JSON.parse(fresh.stdout).status, "OK");
 
-  for (const asOf of [
-    "2026-11-12T12:00:00Z",
-    "2026-11-08T00:00:00Z",
-  ]) {
+  for (const asOf of ["2026-11-12T12:00:00Z", "2026-11-08T00:00:00Z"]) {
     const stale = invoke(["--stdin", "--as-of", asOf]);
     assert.equal(stale.status, 2, stale.stderr);
     const result = JSON.parse(stale.stdout);
@@ -256,7 +253,13 @@ test("CLI as-of freshness is explicit, offline and fail-closed for agents", () =
     ["--stdin", "--as-of", "tomorrow"],
     ["--stdin", "--as-of", "2026-13-09T00:00:00Z"],
     ["--stdin", "--as-of", "2026-11-09"],
-    ["--stdin", "--as-of", "2026-11-09T08:00:00Z", "--as-of", "2026-11-09T08:00:00Z"],
+    [
+      "--stdin",
+      "--as-of",
+      "2026-11-09T08:00:00Z",
+      "--as-of",
+      "2026-11-09T08:00:00Z",
+    ],
     ["--stdin", "--stdin"],
     ["--stdin", "--input", "unexpected.json"],
   ]) {
