@@ -33,9 +33,15 @@ vercel usage --scope albanandrieus-projects --since 2026-11-13 --until 2026-12-1
 # Le code --strict retourne non-zéro à partir de WATCH (50 %).
 vercel usage --scope albanandrieus-projects --json \
   | node scripts/finops/vercel-usage-budget.mjs --stdin --strict
+
+# Agent local (UTC) : impose une preuve fraîche (< 48 h), sans accès supplémentaire.
+# STALE_USAGE retourne 2 même sans --strict ; export historique sans --as-of
+# reste consultable hors ligne, mais ne vaut pas attestation de budget actuel.
+vercel usage --scope albanandrieus-projects --json \
+  | node scripts/finops/vercel-usage-budget.mjs --stdin --as-of "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 ```
 
-`--from` et `--to` sont des journées civiles du fuseau Pacific ;
+`--since` et `--until` délimitent des journées civiles du fuseau Pacific ;
 éviter de confondre la période de facturation et la période de contrôle.
 Le parseur rend **`WINDOW_UNVERIFIED`** si l'export ne prouve pas la
 fenêtre requise ; **`NOT_MEASURED`** lorsque la quantité/unité est
