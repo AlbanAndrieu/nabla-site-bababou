@@ -3,17 +3,31 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { verifyNucleiPreflight } from "../scripts/security/nuclei-preflight.mjs";
 
-const script = fileURLToPath(new URL("../scripts/security/nuclei-preflight.mjs", import.meta.url));
-const workflow = readFileSync(new URL("../.github/workflows/security-deep.yml", import.meta.url), "utf8");
+const script = fileURLToPath(
+  new URL("../scripts/security/nuclei-preflight.mjs", import.meta.url),
+);
+const workflow = readFileSync(
+  new URL("../.github/workflows/security-deep.yml", import.meta.url),
+  "utf8",
+);
 
 test("Nuclei preflight accepts only final HTTPS 2xx without access mitigation", () => {
-  assert.equal(verifyNucleiPreflight("200", "HTTP/2 200\r\ncontent-type: text/html\r\n\r\n"), true);
   assert.equal(
-    verifyNucleiPreflight("200", "HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 200\r\nx-vercel-mitigated: none\r\n\r\n"),
+    verifyNucleiPreflight(
+      "200",
+      "HTTP/2 200\r\ncontent-type: text/html\r\n\r\n",
+    ),
+    true,
+  );
+  assert.equal(
+    verifyNucleiPreflight(
+      "200",
+      "HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 200\r\nx-vercel-mitigated: none\r\n\r\n",
+    ),
     true,
   );
   for (const [status, response] of [
@@ -23,28 +37,51 @@ test("Nuclei preflight accepts only final HTTPS 2xx without access mitigation", 
     ["403", "HTTP/2 403\r\n\r\n"],
     ["200", "HTTP/2 200\r\nx-vercel-mitigated: challenge\r\n\r\n"],
     ["200", "HTTP/2 200\r\nX-Vercel-Mitigated: deny\r\n\r\n"],
-    ["200", "HTTP/2 200\r\nx-vercel-mitigated: none\r\nX-Vercel-Mitigated: challenge\r\n\r\n"],
+    [
+      "200",
+      "HTTP/2 200\r\nx-vercel-mitigated: none\r\nX-Vercel-Mitigated: challenge\r\n\r\n",
+    ],
     ["200", "HTTP/2 200\r\nretry-after: 60\r\n\r\n"],
     ["200", "HTTP/2 200\r\nwww-authenticate: Basic\r\n\r\n"],
-    ["200", "HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 429\r\n\r\n"],
+    [
+      "200",
+      "HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 429\r\n\r\n",
+    ],
     ["200", "HTTP/2 200\r\nx-vercel-mitigated: none\r\n injected: header\r\n\r\n"],
     ["000", ""],
   ]) {
-    assert.throws(() => verifyNucleiPreflight(status, response), /NUCLEI_PREFLIGHT_/);
+    assert.throws(
+      () => verifyNucleiPreflight(status, response),
+      /NUCLEI_PREFLIGHT_/,
+    );
   }
-  assert.throws(() => verifyNucleiPreflight("200", "PRIVATE".repeat(4_000)), /NUCLEI_PREFLIGHT_INVALID_INPUT/);
+  assert.throws(
+    () => verifyNucleiPreflight("200", "PRIVATE".repeat(4_000)),
+    /NUCLEI_PREFLIGHT_INVALID_INPUT/,
+  );
 });
 
 test("Nuclei preflight CLI never echoes untrusted response headers", () => {
   const dir = mkdtempSync(join(tmpdir(), "nuclei-preflight-"));
   try {
     const headers = join(dir, "headers");
-    writeFileSync(headers, "HTTP/2 200\r\nx-vercel-mitigated: PRIVATE_SECRET\r\n\r\n", { mode: 0o600 });
-    const blocked = spawnSync(process.execPath, [script, "200", headers], { encoding: "utf8" });
+    writeFileSync(
+      headers,
+      "HTTP/2 200\r\nx-vercel-mitigated: PRIVATE_SECRET\r\n\r\n",
+      { mode: 0o600 },
+    );
+    const blocked = spawnSync(process.execPath, [script, "200", headers], {
+      encoding: "utf8",
+    });
     assert.equal(blocked.status, 1);
-    assert.doesNotMatch(blocked.stdout + blocked.stderr, /PRIVATE_SECRET|HTTP\/2|headers/);
+    assert.doesNotMatch(
+      blocked.stdout + blocked.stderr,
+      /PRIVATE_SECRET|HTTP\/2|headers/,
+    );
     writeFileSync(headers, "HTTP/2 200\r\n\r\n");
-    const ok = spawnSync(process.execPath, [script, "200", headers], { encoding: "utf8" });
+    const ok = spawnSync(process.execPath, [script, "200", headers], {
+      encoding: "utf8",
+    });
     assert.equal(ok.status, 0, ok.stderr);
     assert.equal(ok.stdout.trim(), "NUCLEI_PREFLIGHT_OK");
   } finally {
@@ -53,7 +90,9 @@ test("Nuclei preflight CLI never echoes untrusted response headers", () => {
 });
 
 test("Nuclei expensive scan requires bounded canonical HTTPS preflight before execution", () => {
-  const preflight = workflow.indexOf("- name: Preflight canonical origin before Nuclei");
+  const preflight = workflow.indexOf(
+    "- name: Preflight canonical origin before Nuclei",
+  );
   const scanner = workflow.indexOf("- name: Scan fixed canonical public origin");
   assert.ok(preflight > 0 && scanner > preflight);
   const section = workflow.slice(preflight, scanner);
@@ -61,7 +100,16 @@ test("Nuclei expensive scan requires bounded canonical HTTPS preflight before ex
   assert.match(section, /--max-redirs 0/);
   assert.match(section, /--connect-timeout 7 --max-time 25/);
   assert.match(section, /--proto '=https'/);
-  assert.match(section, /nuclei-preflight\.mjs/);
+  assert.match(section, /scan-contract\.py" http-preflight/);
+  assert.match(section, /--mode 2xx/);
+  assert.match(workflow, /repository: AlbanAndrieu\/nabla-compose/);
+  assert.ok(
+    workflow.includes("ref: 6d1a9d1aff45229a846b5950c08a2d2142ff010a"),
+  );
+  assert.doesNotMatch(
+    section,
+    /node scripts\/security\/nuclei-preflight\.mjs/,
+  );
   assert.match(section, /id: preflight/);
   assert.match(workflow, /PREFLIGHT_OUTCOME: \$\{\{ steps\.preflight\.outcome \}\}/);
   assert.match(workflow, /Preflight outcome: \$\{PREFLIGHT_OUTCOME:-unknown\}/);
