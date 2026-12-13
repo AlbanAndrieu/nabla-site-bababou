@@ -192,50 +192,73 @@ export function analyzeUsage(
 
 function usage() {
   console.error(
-    "Usage: node scripts/finops/vercel-usage-budget.mjs [--input FILE | --stdin] [--strict]",
+    "Usage: node scripts/finops/vercel-usage-budget.mjs [--input FILE | --stdin] [--strict] [--as-of YYYY-MM-DDTHH:mm:ssZ]",
   );
 }
 
+// Require exactly one input source. --as-of is explicit so historical exports
+// remain usable offline, while unattended agents can reject stale evidence.
+function parseArgs(argv) {
+  let inputFile = null;
+  let stdin = false;
+  let strict = false;
+  let asOf = null;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--stdin") {
+      if (stdin) return null;
+      stdin = true;
+    } else if (arg === "--strict") {
+      if (strict) return null;
+      strict = true;
+    } else if (arg === "--input") {
+      if (inputFile !== null || !argv[i + 1] || argv[i + 1].startsWith("--"))
+        return null;
+      inputFile = argv[++i];
+    } else if (arg === "--as-of") {
+      const value = argv[i + 1];
+      if (
+        asOf !== null ||
+        !value ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value) ||
+        !Number.isFinite(Date.parse(value))
+      )
+        return null;
+      asOf = value;
+      i++;
+    } else {
+      return null;
+    }
+  }
+  if ((inputFile === null) === stdin) return null;
+  return { inputFile, strict, asOf };
+}
+
 export function run(argv, stdin = () => readFileSync(0, "utf8")) {
-  const options = new Set(["--stdin", "--strict", "--input"]);
-  const inputIndex = argv.indexOf("--input");
-  const hasFile = inputIndex >= 0;
-  const expected = hasFile
-    ? argv.includes("--strict")
-      ? 3
-      : 2
-    : argv.includes("--strict")
-      ? 2
-      : 1;
-  if (
-    (hasFile &&
-      (!argv[inputIndex + 1] || argv[inputIndex + 1].startsWith("--"))) ||
-    (hasFile && argv.includes("--stdin")) ||
-    (!hasFile && !argv.includes("--stdin")) ||
-    argv.length !== expected ||
-    argv.some(
-      (arg, i) => !options.has(arg) && !(hasFile && i === inputIndex + 1),
-    ) ||
-    argv.filter((arg) => arg === "--strict").length > 1
-  ) {
+  const options = parseArgs(argv);
+  if (!options) {
     usage();
     return 2;
   }
   try {
     const raw =
-      inputIndex >= 0 ? readFileSync(argv[inputIndex + 1], "utf8") : stdin();
+      options.inputFile === null
+        ? stdin()
+        : readFileSync(options.inputFile, "utf8");
     // Keep command bounded on local checkouts; do not print raw data or tokens.
     if (Buffer.byteLength(raw) > 2_000_000)
       throw new Error("usage-export-too-large");
-    const result = analyzeUsage(JSON.parse(raw));
+    const result = analyzeUsage(JSON.parse(raw), { asOf: options.asOf });
     console.log(JSON.stringify(result));
-    return result.status === "INVALID"
-      ? 2
-      : ["NOT_MEASURED", "WINDOW_UNVERIFIED"].includes(result.status)
-        ? 2
-        : argv.includes("--strict") && result.status !== "OK"
-          ? 1
-          : 0;
+    // A stale export is neither zero consumption nor a usable budget receipt.
+    if (
+      result.status === "INVALID" ||
+      ["NOT_MEASURED", "WINDOW_UNVERIFIED", "STALE_USAGE"].includes(
+        result.status,
+      )
+    )
+      return 2;
+    return options.strict && result.status !== "OK" ? 1 : 0;
   } catch (error) {
     console.log(
       JSON.stringify({
