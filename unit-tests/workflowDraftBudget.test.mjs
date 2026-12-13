@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -9,7 +15,12 @@ import { fileURLToPath } from "node:url";
 const checker = fileURLToPath(
   new URL("../scripts/ci/check-draft-workflows.mjs", import.meta.url),
 );
-const workflows = ["ci", "docker-build", "node24-compat", "copilot-setup-steps"];
+const workflows = [
+  "ci",
+  "docker-build",
+  "node24-compat",
+  "copilot-setup-steps",
+];
 
 function fixture(t, { unguarded, missingReview } = {}) {
   const root = mkdtempSync(join(tmpdir(), "bababou-draft-budget-"));
@@ -39,10 +50,13 @@ function fixture(t, { unguarded, missingReview } = {}) {
         "    steps:",
         "      - run: echo valid",
         "",
-      ].filter(Boolean).join("\n"),
+      ]
+        .filter(Boolean)
+        .join("\n"),
     );
   }
-  return () => spawnSync(process.execPath, [checker, root], { encoding: "utf8" });
+  return () =>
+    spawnSync(process.execPath, [checker, root], { encoding: "utf8" });
 }
 
 test("all four PR workflows block runners on drafts", (t) => {
@@ -66,14 +80,18 @@ test("ready_for_review remains required before activating paid checks", (t) => {
 test("a missing workflow file is never treated as green", (t) => {
   const root = mkdtempSync(join(tmpdir(), "bababou-draft-missing-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const result = spawnSync(process.execPath, [checker, root], { encoding: "utf8" });
+  const result = spawnSync(process.execPath, [checker, root], {
+    encoding: "utf8",
+  });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /DRAFT_GUARD_FAIL/);
 });
 
 test("checked-in workflows retain draft guards across every runnable job", () => {
   const root = fileURLToPath(new URL("../", import.meta.url));
-  const result = spawnSync(process.execPath, [checker, root], { encoding: "utf8" });
+  const result = spawnSync(process.execPath, [checker, root], {
+    encoding: "utf8",
+  });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /DRAFT_GUARD_OK workflows=4 jobs=5/);
 });
