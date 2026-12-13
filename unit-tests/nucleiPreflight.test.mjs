@@ -43,11 +43,11 @@ test("Nuclei preflight accepts only final HTTPS 2xx without access mitigation", 
     ],
     ["200", "HTTP/2 200\r\nretry-after: 60\r\n\r\n"],
     ["200", "HTTP/2 200\r\nwww-authenticate: Basic\r\n\r\n"],
+    ["200", "HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 429\r\n\r\n"],
     [
       "200",
-      "HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 429\r\n\r\n",
+      "HTTP/2 200\r\nx-vercel-mitigated: none\r\n injected: header\r\n\r\n",
     ],
-    ["200", "HTTP/2 200\r\nx-vercel-mitigated: none\r\n injected: header\r\n\r\n"],
     ["000", ""],
   ]) {
     assert.throws(
@@ -93,7 +93,9 @@ test("Nuclei expensive scan requires bounded canonical HTTPS preflight before ex
   const preflight = workflow.indexOf(
     "- name: Preflight canonical origin before Nuclei",
   );
-  const scanner = workflow.indexOf("- name: Scan fixed canonical public origin");
+  const scanner = workflow.indexOf(
+    "- name: Scan fixed canonical public origin",
+  );
   assert.ok(preflight > 0 && scanner > preflight);
   const section = workflow.slice(preflight, scanner);
   assert.match(section, /https:\/\/www\.bababou\.com\//);
@@ -103,15 +105,13 @@ test("Nuclei expensive scan requires bounded canonical HTTPS preflight before ex
   assert.match(section, /scan-contract\.py" http-preflight/);
   assert.match(section, /--mode 2xx/);
   assert.match(workflow, /repository: AlbanAndrieu\/nabla-compose/);
-  assert.ok(
-    workflow.includes("ref: 6d1a9d1aff45229a846b5950c08a2d2142ff010a"),
-  );
-  assert.doesNotMatch(
-    section,
-    /node scripts\/security\/nuclei-preflight\.mjs/,
-  );
+  assert.ok(workflow.includes("ref: 60862754a5ffa5050e20cabc88151a323df199f6"));
+  assert.doesNotMatch(section, /node scripts\/security\/nuclei-preflight\.mjs/);
   assert.match(section, /id: preflight/);
-  assert.match(workflow, /PREFLIGHT_OUTCOME: \$\{\{ steps\.preflight\.outcome \}\}/);
+  assert.match(
+    workflow,
+    /PREFLIGHT_OUTCOME: \$\{\{ steps\.preflight\.outcome \}\}/,
+  );
   assert.match(workflow, /Preflight outcome: \$\{PREFLIGHT_OUTCOME:-unknown\}/);
   assert.match(section, /trap 'rm -f -- "\$headers"' EXIT/);
   assert.doesNotMatch(section, /continue-on-error:\s*true/);

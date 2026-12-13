@@ -177,7 +177,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: AlbanAndrieu/nabla-compose
-          ref: 6d1a9d1aff45229a846b5950c08a2d2142ff010a
+          ref: 60862754a5ffa5050e20cabc88151a323df199f6
           path: .security-scanners/nabla-contract
           persist-credentials: false
           sparse-checkout: |
@@ -232,7 +232,7 @@ jobs:
             exit 1
           }
           contract_dir="${GITHUB_WORKSPACE}/.security-scanners/nabla-contract"
-          test "$(git -C "$contract_dir" rev-parse HEAD)" = "6d1a9d1aff45229a846b5950c08a2d2142ff010a"
+          test "$(git -C "$contract_dir" rev-parse HEAD)" = "60862754a5ffa5050e20cabc88151a323df199f6"
           python3 "$contract_dir/scripts/security/scan-contract.py" http-preflight "$status" "$headers" --mode 2xx
 
       - name: Scan fixed canonical public origin (rate 2/s, no OAST)

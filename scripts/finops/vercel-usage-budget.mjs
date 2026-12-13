@@ -230,7 +230,8 @@ function parseArgs(argv) {
       return null;
     }
   }
-  if ((inputFile === null) === stdin) return null;
+  // Exactement une source : un fichier ou stdin, ni aucune ni les deux.
+  if ((inputFile !== null) === stdin) return null;
   return { inputFile, strict, asOf };
 }
 
