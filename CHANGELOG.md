@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.2](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.1...v0.23.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **home-preview:** 7 cartes sans sections doublons, carte ID historique et message d'ouverture ([#318](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/318)) ([7dd20ee](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/7dd20ee5723fa85c0b5f4388ae67c97d4af1d3d3))
+
 ## [0.23.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.0...v0.23.1) (2026-12-12)
 
 
