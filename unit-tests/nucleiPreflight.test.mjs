@@ -61,7 +61,11 @@ test("Nuclei expensive scan requires bounded canonical HTTPS preflight before ex
   assert.match(section, /--max-redirs 0/);
   assert.match(section, /--connect-timeout 7 --max-time 25/);
   assert.match(section, /--proto '=https'/);
-  assert.match(section, /nuclei-preflight\.mjs/);
+  assert.match(section, /scan-contract\.py" http-preflight/);
+  assert.match(section, /--mode 2xx/);
+  assert.match(workflow, /repository: AlbanAndrieu\/nabla-compose/);
+  assert.ok(workflow.includes("ref: 6d1a9d1aff45229a846b5950c08a2d2142ff010a"));
+  assert.doesNotMatch(section, /node scripts\/security\/nuclei-preflight\.mjs/);
   assert.match(section, /id: preflight/);
   assert.match(workflow, /PREFLIGHT_OUTCOME: \$\{\{ steps\.preflight\.outcome \}\}/);
   assert.match(workflow, /Preflight outcome: \$\{PREFLIGHT_OUTCOME:-unknown\}/);

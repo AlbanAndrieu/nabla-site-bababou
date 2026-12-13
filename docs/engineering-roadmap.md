@@ -222,3 +222,7 @@ des journaux et la projection privée sont préparées dans `nabla-compose`
 egress indépendantes, disponibilité des champs dans les logs Vercel,
 comparaison sur un échantillon contrôlé ; avant cela `DEPLOYED: NOT_RUN`,
 `ACCEPTED: NOT_RUN`. Aucune modification du WAF/rate limit.
+
+## BB-02 / H13 — CLI commune et convergence approuvées le 13/12
+
+P0 : adopter la [CLI offline Compose #603](https://github.com/AlbanAndrieu/nabla-compose/pull/603) comme autorité HTTP, SARIF et validation d'import, épingler une révision durable et recevoir le contrat avant fusion. Nuclei : premier consommateur du préflight partagé, mode 2xx inchangé, sans nouveau scan ni changement de cible. Étendre ensuite ZAP avec OIDC intact, Trivy et les rapports SARIF 2.1.0 expurgés ; garder CodeQL/Semgrep et BetterLeaks, OpenGrep pilote sans double scan, CycloneDX et formats natifs utiles. Aligner l'artefact ZAP d'import HIGH avec le profil JSON minimal d'Alban, sans inventer d'URL depuis SARIF et en conservant MEDIUM/HIGH dans la vue locale ; puis Nuclei. Seul Compose collecte, valide et importe dans DefectDojo (un Test par scanner/profil), FastAPI expose les agrégats autorisés. Aucune donnée familiale ou SARIF brut publié. Retirer les anciens helpers après tests de parité et recette d'import ; L2/L3 et runtime NOT_RUN. Aucun changement de priorité BB.
