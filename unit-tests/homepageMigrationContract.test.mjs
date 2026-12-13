@@ -73,17 +73,26 @@ test("homepage content remains about Éléonore and references only child-safe c
   const section = read("components/home/ChildHomeSections.tsx");
   for (const id of [
     "preview-opening",
-    "preview-letter",
-    "preview-hope",
-    "preview-identity",
     "preview-contact",
     "preview-story-gallery",
   ]) {
     assert.ok(section.includes(`id="${id}"`), id);
   }
+  // Les cartes portent le contenu : aucune section ne les double.
+  for (const id of [
+    "preview-letter",
+    "preview-hope",
+    "preview-journey",
+    "preview-identity",
+  ]) {
+    assert.ok(!section.includes(`id="${id}"`), id);
+  }
   assert.match(section, /mailto:aa@bababou\.com/);
   assert.doesNotMatch(section, /id="preview-people"/);
-  assert.match(read("lib/homeAudienceCopy.mjs"), /"\/people-contacted\.html"/);
+  assert.match(
+    read("lib/homeAudienceCardMedia.mjs"),
+    /"\/people-contacted\.html"/,
+  );
   assert.doesNotMatch(section, /14CV[0-9]+|passport/i);
 });
 
@@ -108,9 +117,9 @@ test("all four languages have child letters, patient hope and father support", (
   for (const locale of locales) {
     const { child, fathers } = homeAudienceCopy(locale);
     assert.equal(child.letter.length, 3);
-    assert.equal(child.cards.length, 6);
+    assert.equal(child.cards.length, 7);
     assert.equal(fathers.cards.length, 7);
-    assert.ok(child.hopeText.length >= 35);
+    assert.ok(child.cards[2][1].length >= 35);
     assert.ok(fathers.abductionText.length >= 70);
   }
 });

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
+import { useState } from "react";
 
 import styles from "./LegacyStoryGallerySection.module.css";
 
@@ -14,10 +14,15 @@ import styles from "./LegacyStoryGallerySection.module.css";
 export default function GalleryCardMedia({ image }: { image: string | null }) {
   const [failed, setFailed] = useState(false);
   // Preserve the original quote proportions and the complete translator flags.
-  const variant = image?.includes("miss-and-love-you-quote") ? "quote"
-    : image?.includes("people-contacted-europe.") ? "contacts"
-    : image?.includes("flag-french-") ? "translator"
-    : "standard";
+  const variant = image?.includes("miss-and-love-you-quote")
+    ? "quote"
+    : image?.includes("people-contacted-europe.")
+      ? "contacts"
+      : image?.includes("passport-fr-")
+        ? "document"
+        : image?.includes("flag-french-")
+          ? "translator"
+          : "standard";
   return (
     <div className={styles.media} data-gallery-variant={variant}>
       {image && !failed ? (

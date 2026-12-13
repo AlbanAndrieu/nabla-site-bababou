@@ -37,7 +37,7 @@ correctif. Cette réparation du 07/12 reste historique.
 | ID | Critère de sortie factuel |
 | --- | --- |
 | BB-02 | Quality `master` restaurée sur nouveau SHA + deux derniers runs réussis ; qualification des cinq MEDIUM ZAP, Nuclei complet après restriction, SAST/SCA/Trivy maintenus, WAF mesuré ou blocage forfait explicitement signalé. |
-| BB-03 | Recette sur Preview exact-SHA des 6 cartes Home et 7 Abduction, contenu approuvé, liens, images, footer, 4 langues et styles sans réintroduction du CSS legacy. |
+| BB-03 | Recette sur Preview exact-SHA des 7 cartes Home et 7 Abduction, contenu approuvé, liens, images, footer, 4 langues et styles sans réintroduction du CSS legacy. |
 | BB-09 | WCAG 2.2 AA, 320 px/200 %, axe, trois moteurs, 4 locales, clavier/focus, impression/PDF et métadonnées SEO sur déploiement nommé. |
 | BB-05 | Parité contacts, `public/arf.json`, navigation clavier, liens historiques et approbation indépendante des redirections. |
 | BB-11 | Parité des 13 messages et documents externes, liens/ancres, PDF, impression, footer ; décision de redirection explicite. |

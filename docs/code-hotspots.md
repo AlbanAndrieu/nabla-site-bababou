@@ -66,7 +66,7 @@ Mesure **en octets de code source Git**, sans `public/`, documents, images, `nod
 **Candidats de refactoring sur Bababou, sans modifier les pièces publiées** :
 
 1. **BB-09 / PR #279** : `app/[locale]/nre/page.module.css` (**1 082 lignes**) ; segmenter par responsabilités (calendrier NRE, cartes, adaptation mobile, impression), après captures Playwright FR/EN/DE/NO, axe, RTL éventuel et comparaison CSS. La PR #279 est fusionnée : poursuivre la segmentation CSS NRE dans un lot séparé, uniquement après la recette React.
-2. **BB-10** : `lib/homeAudienceCopy.mjs` (**599 lignes**) ; séparer données de rédaction, variants i18n et sélecteurs de composants, avec invariants sur les titres, liens et traduction sans toucher aux dossiers privés.
+2. **BB-10** : `lib/homeAudienceCopy.mjs` (**582 lignes** ; table des médias de cartes déjà extraite dans `lib/homeAudienceCardMedia.mjs`) ; séparer données de rédaction, variants i18n et sélecteurs de composants, avec invariants sur les titres, liens et traduction sans toucher aux dossiers privés.
 3. **BB-01 / BB-10** : `lib/publicPolicies.ts` (**569 lignes**), `lib/legalPolicies.ts` (**497 lignes**) et `lib/privacyPolicy.ts` ; séparer structure et présentation **sans changer un seul énoncé juridiquement approuvé**. Vérifier les exports, les textes, l'indexation et la publication avant toute migration.
 4. **BB-02 / BB-10** : maintenir les tests de confidentialité, `scripts/privacy-gate.ts` et `scripts/agent-quality-gate.sh`; réduire les doublons seulement avec tests de comportement et vérification des consommateurs.
 

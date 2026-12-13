@@ -171,6 +171,15 @@
   }
 }
 
+/* Le passeport doit rester lisible en entier : pas de recadrage. */
+.media[data-gallery-variant="document"] {
+  padding: 0.25rem;
+  background: #e9f2f8;
+}
+.media[data-gallery-variant="document"] .image {
+  object-fit: contain;
+}
+
 /* Keep every label in the reviewed Europe infographic visible in the card. */
 .media[data-gallery-variant="contacts"] {
   padding: 0.25rem;

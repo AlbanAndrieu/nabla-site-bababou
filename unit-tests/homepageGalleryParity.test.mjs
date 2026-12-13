@@ -140,7 +140,7 @@ test("European contacts gallery visual is shared with the historic people page",
     /src="\/assets\/people-contacted-europe\.avif"/,
   );
   assert.match(
-    read("lib/homeAudienceCopy.mjs"),
+    read("lib/homeAudienceCardMedia.mjs"),
     /people-contacted-europe\.avif/,
   );
   assert.match(

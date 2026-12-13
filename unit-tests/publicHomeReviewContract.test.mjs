@@ -40,13 +40,16 @@ test("personal cards and parent translator resources are split without leaking p
   const fathers = read("app/[locale]/abduction/page.tsx");
   const child = read("components/home/ChildHomeSections.tsx");
   const copy = read("lib/homeAudienceCopy.mjs");
+  const media = read("lib/homeAudienceCardMedia.mjs");
   assert.match(home, /<ChildHomeSections locale=\{locale\} \/>/);
   assert.match(fathers, /<AbductionResources locale=\{locale\} \/>/);
   assert.match(child, /homeAudienceCards\(locale, "child"\)/);
-  assert.match(copy, /"\/people-contacted\.html"/);
+  assert.match(media, /"\/people-contacted\.html"/);
   assert.match(copy, /norwegianTitle/);
   assert.match(copy, /germanTitle/);
-  assert.doesNotMatch(copy, /14CV[0-9]+|passport-fr-bababou|currentLocation/i);
+  // 14CV32249 : carte ID approuvée le 13/12/2026 (4 langues) ; l'image reste dans le module des médias.
+  assert.deepEqual(copy.match(/14CV[0-9]+/g), Array(4).fill("14CV32249"));
+  assert.doesNotMatch(copy, /passport-fr-bababou|currentLocation/i);
 });
 
 test("review-only locale routes and aliases are excluded from legacy sitemap import", () => {
