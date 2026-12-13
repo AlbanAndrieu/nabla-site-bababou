@@ -1,6 +1,6 @@
 # Roadmap d’ingénierie — Site Bababou
 
-**Gates techniques réconciliées le 13 décembre 2026 (`master@d4b976ff`).** Ce document complète l'unique [roadmap des priorités](roadmap.md) : **critères de réception, commandes et preuves**, sans deuxième backlog. Les décisions et preuves anciennes sont dans l'[archive](archive/roadmap-loop-through-2026-12-02.md).
+**Gates techniques réconciliées le 13 décembre 2026 (`master@07bcbdf9`).** Ce document complète l'unique [roadmap des priorités](roadmap.md) : **critères de réception, commandes et preuves**, sans deuxième backlog. Les décisions et preuves anciennes sont dans l'[archive](archive/roadmap-loop-through-2026-12-02.md).
 
 ## Chaîne de preuves (ne pas confondre les états)
 
@@ -16,7 +16,7 @@ Un contrôle CI lancé mais non terminé conserve **IN_PROGRESS**. La politique
 `AGENTS.md` interdit tout contournement des vérifications et tout merge
 d'agent sans décision.
 
-## Incident P0 préalable — Quality `master` (réparé le 13/12, 1 run vert sur 2)
+## Incident P0 préalable — Quality `master` (clos le 13/12, 2/2 SHA distincts)
 
 [Quality #47548076552](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47548076552)
 avait échoué le **05/12** sur `master@b960e769` : hook
@@ -30,7 +30,7 @@ sur `2cb12f5d` et
 sur `e0f7cd37`. Le run intermédiaire #47888240755 (échec, 29 s) précède ce
 correctif. Cette réparation du 07/12 reste historique.
 
-**Régression effective le 13/12** : [Quality #49124694297](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124694297), `master@a7977abb`, **FAIL** après #314. Cause précise : `QG_AUTOFIX_REQUIRED` sur le formatage déterministe de `unit-tests/workflowDraftBudget.test.mjs`. [Post-merge follow-up #49124736258](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124736258) SUCCESS ne prouve **pas** une Quality verte. Réparé par #316 : [Quality #49130485953](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49130485953) **SUCCESS** sur `d4b976ff` (1 run sur 2). Sortie P0 : **un second run Quality `master` réussi sur un SHA distinct**, au HEAD effectivement fusionné ; jamais de contournement du hook. `OWASP ZAP Preview` du 12/12 est `skipped`, pas PASS.
+**Régression effective le 13/12** : [Quality #49124694297](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124694297), `master@a7977abb`, **FAIL** après #314 (`QG_AUTOFIX_REQUIRED` sur `unit-tests/workflowDraftBudget.test.mjs`). Réparé par #316 : [Quality #49130485953](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49130485953) **SUCCESS** sur `d4b976ff`, puis [Quality #49142269683](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49142269683) **SUCCESS** sur `7dd20ee5`. Les **deux derniers runs Quality `master` réussis sur SHA distincts** clôturent le P0 selon `AGENTS.md`. Le [Post-merge follow-up #49124736258](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124736258) ne prouve pas Quality ; la Preview ZAP `skipped` ne vaut pas PASS.
 
 ## Critères par BB-xx — ordre propriétaire A → B → E → D → C
 
@@ -225,6 +225,6 @@ comparaison sur un échantillon contrôlé ; avant cela `DEPLOYED: NOT_RUN`,
 
 ## BB-02 / H13 — CLI commune et convergence approuvées le 13/12
 
-P0 : adopter la [CLI offline Compose #603](https://github.com/AlbanAndrieu/nabla-compose/pull/603) comme autorité HTTP, SARIF et validation d'import, épingler une révision durable et recevoir le contrat avant fusion. Nuclei : premier consommateur du préflight partagé, mode 2xx inchangé, sans nouveau scan ni changement de cible. Étendre ensuite ZAP avec OIDC intact, Trivy et les rapports SARIF 2.1.0 expurgés ; garder CodeQL/Semgrep et BetterLeaks, OpenGrep pilote sans double scan, CycloneDX et formats natifs utiles. Aligner l'artefact ZAP d'import HIGH avec le profil JSON minimal d'Alban, sans inventer d'URL depuis SARIF et en conservant MEDIUM/HIGH dans la vue locale ; puis Nuclei. Seul Compose collecte, valide et importe dans DefectDojo (un Test par scanner/profil), FastAPI expose les agrégats autorisés. Aucune donnée familiale ou SARIF brut publié. Retirer les anciens helpers après tests de parité et recette d'import ; L2/L3 et runtime NOT_RUN. Aucun changement de priorité BB.
+H13 : adopter la [CLI offline Compose #603](https://github.com/AlbanAndrieu/nabla-compose/pull/603) comme autorité HTTP, SARIF et validation d'import, PR #603 **MERGED** le 13/12 ; révision épinglée et auditée, réception du consommateur Bababou requise avant fusion. Nuclei : premier consommateur du préflight partagé, mode 2xx inchangé, sans nouveau scan ni changement de cible. Étendre ensuite ZAP avec OIDC intact, Trivy et les rapports SARIF 2.1.0 expurgés ; garder CodeQL/Semgrep et BetterLeaks, OpenGrep pilote sans double scan, CycloneDX et formats natifs utiles. Aligner l'artefact ZAP d'import HIGH avec le profil JSON minimal d'Alban, sans inventer d'URL depuis SARIF et en conservant MEDIUM/HIGH dans la vue locale ; puis Nuclei. Seul Compose collecte, valide et importe dans DefectDojo (un Test par scanner/profil), FastAPI expose les agrégats autorisés. Aucune donnée familiale ou SARIF brut publié. Retirer les anciens helpers après tests de parité et recette d'import ; L2/L3 et runtime NOT_RUN. Aucun changement de priorité BB.
 
-**Projection ZAP H13 (13/12) :** adoption de la CLI Compose 1.1 au SHA `02da23342a60e4257dc34eea580fdfde66949d62` pour le JSON HIGH-only natif déjà attendu par le collecteur. Le même scan conserve MEDIUM/HIGH dans SARIF/HTML, sans second import. Artefact `zap-production-report/report_json.json` uniquement master schedule/dispatch au SHA associé exact et scanner réussi ; projection et upload bloquants sur ce périmètre, brut éphémère. Attendre la fusion/réception et la disponibilité durable de Compose #603 avant de fusionner le consommateur ; réception réelle NOT_RUN.
+**Projection ZAP H13 (13/12) :** adoption de la CLI Compose 1.1 au SHA `02da23342a60e4257dc34eea580fdfde66949d62` pour le JSON HIGH-only natif déjà attendu par le collecteur. Le même scan conserve MEDIUM/HIGH dans SARIF/HTML, sans second import. Artefact `zap-production-report/report_json.json` uniquement master schedule/dispatch au SHA associé exact et scanner réussi ; projection et upload bloquants sur ce périmètre, brut éphémère. Compose #603 **MERGED** le 13/12 (SHA source épinglé), mais recette H13 du consommateur Bababou, tests CI au HEAD exact et exécution réelle **NOT_RUN**. Aucune fusion ou publication automatique.
