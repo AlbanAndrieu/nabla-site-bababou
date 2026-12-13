@@ -20,13 +20,18 @@ Il exige une quantité **Fluid Active CPU**, son unité et une fenêtre d'enviro
 # Contrat déterministe, hors réseau :
 node --test unit-tests/vercelUsageBudget.test.mjs
 
-# Depuis une workstation authentifiée Vercel :
+# Depuis une workstation authentifiée Vercel (CLI >= 69 : --since/--until/--json ;
+# --from/--to/--format sont dépréciés). Lecture seule.
 vercel usage --scope albanandrieus-projects \
-  --from 2026-11-04 --to 2026-12-03 --format json \
+  --since 2026-11-13 --until 2026-12-12 --json \
   | node scripts/finops/vercel-usage-budget.mjs --stdin
 
+# Répartition par projet et série quotidienne (mêmes quotas d'équipe) :
+vercel usage --scope albanandrieus-projects --since 2026-11-13 --until 2026-12-12 --group-by project --json
+vercel usage --scope albanandrieus-projects --since 2026-11-13 --until 2026-12-12 --breakdown daily --json
+
 # Le code --strict retourne non-zéro à partir de WATCH (50 %).
-vercel usage --scope albanandrieus-projects --format json \
+vercel usage --scope albanandrieus-projects --json \
   | node scripts/finops/vercel-usage-budget.mjs --stdin --strict
 ```
 
@@ -48,6 +53,19 @@ le [tableau de bord Usage](https://vercel.com/dashboard) pour relever les
 heures CPU réelles, la mémoire provisionnée, les invocations et la ventilation
 par projet. Les logs sans erreurs et la table SSG ne démontrent pas un gain
 CPU quantifiable.
+
+**Mesure du 13 décembre 2026 (équipe `albanandrieus-projects`, plan Hobby,
+30 jours glissants du 13/11 au 12/12, jours civils Los Angeles).** Le CLI 69
+rend un schéma `allowances` (quantités, jamais des montants) que le contrôle lit
+désormais : Active CPU **3,33 h sur 4 h (83,3 %, INVESTIGATE)**, dont
+`nabla-site-alban` 1,92 h, `nabla-site-bababou` 1,30 h, `checklist` 0,11 h,
+`nabla-site-apache` 0. Autres quotas : requêtes CDN 404 701 / 1 M, invocations
+92 020 / 1 M, Fast Origin Transfer 1,87 / 10 Go, Fast Data Transfer
+6,35 / 100 Go, mémoire provisionnée 12,4 / 360 Go·h ; dépassement **bloqué** (pas
+de facture). CPU moyen 0,113 h/j du 13/11 au 11/12, puis 0,054 h le 12/12
+(#312 fusionné ce jour-là ; son déploiement n'est **pas** vérifié) : tendance à
+remesurer à J+3, aucune causalité affirmée. Les exports bruts restent hors dépôt
+(`~/w/nabla-ops/logs/`).
 
 Documentation : https://vercel.com/docs/cli/usage,
 https://vercel.com/docs/observability,

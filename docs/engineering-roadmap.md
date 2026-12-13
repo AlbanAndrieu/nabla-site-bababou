@@ -1,6 +1,6 @@
 # Roadmap d’ingénierie — Site Bababou
 
-**Gates techniques réconciliées le 13 décembre 2026 (`master@a7977abb`).** Ce document complète l'unique [roadmap des priorités](roadmap.md) : **critères de réception, commandes et preuves**, sans deuxième backlog. Les décisions et preuves anciennes sont dans l'[archive](archive/roadmap-loop-through-2026-12-02.md).
+**Gates techniques réconciliées le 13 décembre 2026 (`master@d4b976ff`).** Ce document complète l'unique [roadmap des priorités](roadmap.md) : **critères de réception, commandes et preuves**, sans deuxième backlog. Les décisions et preuves anciennes sont dans l'[archive](archive/roadmap-loop-through-2026-12-02.md).
 
 ## Chaîne de preuves (ne pas confondre les états)
 
@@ -16,7 +16,7 @@ Un contrôle CI lancé mais non terminé conserve **IN_PROGRESS**. La politique
 `AGENTS.md` interdit tout contournement des vérifications et tout merge
 d'agent sans décision.
 
-## Incident P0 préalable — Quality `master` (réouvert le 13/12)
+## Incident P0 préalable — Quality `master` (réparé le 13/12, 1 run vert sur 2)
 
 [Quality #47548076552](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47548076552)
 avait échoué le **05/12** sur `master@b960e769` : hook
@@ -30,7 +30,7 @@ sur `2cb12f5d` et
 sur `e0f7cd37`. Le run intermédiaire #47888240755 (échec, 29 s) précède ce
 correctif. Cette réparation du 07/12 reste historique.
 
-**Régression effective le 13/12** : [Quality #49124694297](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124694297), `master@a7977abb`, **FAIL** après #314. Cause précise : `QG_AUTOFIX_REQUIRED` sur le formatage déterministe de `unit-tests/workflowDraftBudget.test.mjs`. [Post-merge follow-up #49124736258](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124736258) SUCCESS ne prouve **pas** une Quality verte. Sortie P0 : formatter, tester sur PR Draft, puis **deux derniers runs Quality `master` successifs**, au HEAD effectivement fusionné ; jamais de contournement du hook. `OWASP ZAP Preview` du 12/12 est `skipped`, pas PASS.
+**Régression effective le 13/12** : [Quality #49124694297](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124694297), `master@a7977abb`, **FAIL** après #314. Cause précise : `QG_AUTOFIX_REQUIRED` sur le formatage déterministe de `unit-tests/workflowDraftBudget.test.mjs`. [Post-merge follow-up #49124736258](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124736258) SUCCESS ne prouve **pas** une Quality verte. Réparé par #316 : [Quality #49130485953](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49130485953) **SUCCESS** sur `d4b976ff` (1 run sur 2). Sortie P0 : **un second run Quality `master` réussi sur un SHA distinct**, au HEAD effectivement fusionné ; jamais de contournement du hook. `OWASP ZAP Preview` du 12/12 est `skipped`, pas PASS.
 
 ## Critères par BB-xx — ordre propriétaire A → B → E → D → C
 
@@ -56,8 +56,10 @@ correctif. Cette réparation du 07/12 reste historique.
 notamment M6 → M5 depuis le 29/11, ne prouve pas une remédiation. Les
 SARIF bruts doivent rester privés ; comparer seulement les fichiers
 **préalablement minimisés**. Le Nuclei du [30/11](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/46449516294)
-a **TIMEOUT** ; la preuve d'un scan *complet après restriction* reste
-**NOT_RUN**. Conserver les limites de trafic. [WAF](security-zap-waf-remediation.md)
+a **TIMEOUT** ; un scan *complet sous restriction* (`-rl 2 -c 1`) est prouvé par
+[#47851370657](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47851370657)
+(07/12, `c4519238`, 30 min, antérieur à #307) ; un scan complet **avec le
+préflight** reste **NOT_RUN** (prochain cron : lundi 14/12). Conserver les limites de trafic. [WAF](security-zap-waf-remediation.md)
 : dernière lecture `active` du 05/12, bots `challenge`, groupes SQLi/XSS/RCE
 `log`, aucune règle de débit ; `payment_required` empêche de prétendre
 que le rate limit Terraform de nabla-compose est déployé.
@@ -85,7 +87,11 @@ Ce résultat n'est pas une recette de migration React. **BB-04 demeure NO-GO.**
 **BB-08 — FinOps :** suivre [l'audit Vercel](vercel-finops.md) et
 rapprocher les mesures officielles des projets de l'équipe avant un nouveau
 budget, forfait ou `apply`. La réponse `404 costs_not_found` du 04/12 n'est
-**pas** un montant nul.
+**pas** un montant nul. **Mesure du 13/12** (`vercel usage`, plan Hobby,
+30 jours glissants) : Active CPU 3,33 h / 4 h (83,3 %), dont bababou 1,30 h ;
+`node scripts/finops/vercel-usage-budget.mjs` lit désormais ce schéma
+(`allowances`) et rend `INVESTIGATE`. Reste : remesure à J+3, alertes 50/75/90 %,
+décision WAF/forfait.
 
 **BB-01/06/07 — documents :** utiliser uniquement l'inventaire local,
 sans lire/publier les pièces brutes. Vérifier les sources, dates et
@@ -155,7 +161,7 @@ Cible « Renovate du code source » : [OASIS SARIF 2.1.0 Errata 01](https://docs
 
 ## BB-02 — précontrôle Nuclei (08/12, PR #307)
 
-**CODED et MERGED via [#307](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/307) (11/12) ; scan Nuclei complet après restriction = NOT_RUN / non attesté.** Avant le scan hebdomadaire
+**CODED et MERGED via [#307](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/307) (11/12) ; scan Nuclei complet avec préflight = NOT_RUN (le complet sous restriction du 07/12 précède #307).** Avant le scan hebdomadaire
 Nuclei, le workflow `security-deep.yml` effectue une requête HTTPS sur
 l'unique origine publique autorisée, sans suivre les redirections et sans
 écrire les en-têtes dans les logs. Le module
