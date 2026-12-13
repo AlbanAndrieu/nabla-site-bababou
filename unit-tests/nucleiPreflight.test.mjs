@@ -105,7 +105,7 @@ test("Nuclei expensive scan requires bounded canonical HTTPS preflight before ex
   assert.match(section, /scan-contract\.py" http-preflight/);
   assert.match(section, /--mode 2xx/);
   assert.match(workflow, /repository: AlbanAndrieu\/nabla-compose/);
-  assert.ok(workflow.includes("ref: 6d1a9d1aff45229a846b5950c08a2d2142ff010a"));
+  assert.ok(workflow.includes("ref: 60862754a5ffa5050e20cabc88151a323df199f6"));
   assert.doesNotMatch(section, /node scripts\/security\/nuclei-preflight\.mjs/);
   assert.match(section, /id: preflight/);
   assert.match(

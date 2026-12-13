@@ -350,7 +350,7 @@ test("just is the pinned canonical entrypoint and workflow audits are blocking",
 
 test("ZAP central import projection is SHA-bound and never publishes raw evidence", async () => {
   const workflow = await readFile(productionDastUrl, "utf8");
-  assert.ok(workflow.includes("ref: 02da23342a60e4257dc34eea580fdfde66949d62"));
+  assert.ok(workflow.includes("ref: 60862754a5ffa5050e20cabc88151a323df199f6"));
   assert.match(workflow, /zap-project \\/);
   assert.match(workflow, /--service nabla-site-bababou/);
   assert.match(workflow, /env.DEPLOYED_SHA == github.sha/);

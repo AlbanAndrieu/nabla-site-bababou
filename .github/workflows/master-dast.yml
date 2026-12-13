@@ -74,7 +74,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: AlbanAndrieu/nabla-compose
-          ref: 02da23342a60e4257dc34eea580fdfde66949d62
+          ref: 60862754a5ffa5050e20cabc88151a323df199f6
           path: .security-scanners/nabla-contract
           persist-credentials: false
           sparse-checkout: |
@@ -305,7 +305,7 @@ jobs:
           set -euo pipefail
           umask 077
           contract_dir="${GITHUB_WORKSPACE}/.security-scanners/nabla-contract"
-          test "$(git -C "$contract_dir" rev-parse HEAD)" = "02da23342a60e4257dc34eea580fdfde66949d62"
+          test "$(git -C "$contract_dir" rev-parse HEAD)" = "60862754a5ffa5050e20cabc88151a323df199f6"
           source="$ZAP_SCAN_DIR/report_json.json"
           test -f "$source" && test ! -L "$source"
           test "$(stat -c %s -- "$source")" -le 8000000
