@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.23.3](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.2...v0.23.3) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ci:** réparer le formatage H13 après la fusion de [#317](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/317) ([#320](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/320)) ([6afc4e0](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/6afc4e03452dd5241b45c7d6bbd8d31eac391841)), closes [#603](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/603)
+* **finops:** lire le schéma allowances du CLI Vercel 69 et réconcilier la roadmap du 13/12 ([#317](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/317)) ([0de5568](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/0de556853677aa89e82a6b51300dfa6515015d6f))
+
 ## [0.23.2](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.1...v0.23.2) (2026-12-13)
 
 
