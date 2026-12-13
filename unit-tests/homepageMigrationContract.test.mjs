@@ -89,7 +89,10 @@ test("homepage content remains about Éléonore and references only child-safe c
   }
   assert.match(section, /mailto:aa@bababou\.com/);
   assert.doesNotMatch(section, /id="preview-people"/);
-  assert.match(read("lib/homeAudienceCopy.mjs"), /"\/people-contacted\.html"/);
+  assert.match(
+    read("lib/homeAudienceCardMedia.mjs"),
+    /"\/people-contacted\.html"/,
+  );
   assert.doesNotMatch(section, /14CV[0-9]+|passport/i);
 });
 

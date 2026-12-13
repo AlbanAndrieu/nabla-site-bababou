@@ -43,7 +43,7 @@ test("P3: the restored journey and private notice have native FR EN DE NO copy",
   assert.match(parents, /id="identity-notice"/);
   assert.doesNotMatch(home, /id="preview-people"|peopleStyles\.mapFigure/);
   assert.match(
-    read("lib/homeAudienceCopy.mjs"),
+    read("lib/homeAudienceCardMedia.mjs"),
     /people-contacted-europe\.avif/,
   );
   assert.equal(homeAudienceCards("fr", "child")[5].href, "/people-contacted");
@@ -74,7 +74,12 @@ test("P4: public review exposes only the owner-approved ID card and keeps outbou
   assert.doesNotMatch(data, /goo\.gl\/maps/i);
   // Approbation du propriétaire (13/12/2026) : un seul identifiant, une seule image, dans la carte ID enfant.
   assert.deepEqual(data.match(/14CV[0-9]+/g), Array(4).fill("14CV32249"));
-  assert.equal(data.match(/passport-fr-bababou[\w.-]*/gi)?.length, 1);
+  assert.equal(
+    read("lib/homeAudienceCardMedia.mjs").match(/passport-fr-bababou[\w.-]*/gi)
+      ?.length,
+    1,
+  );
+  assert.doesNotMatch(data, /passport-fr-/i); // l'image vit dans le module des médias
   for (const locale of locales)
     assert.doesNotMatch(
       JSON.stringify(homeAudienceCopy(locale).fathers),

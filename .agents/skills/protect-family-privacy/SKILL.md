@@ -105,7 +105,7 @@ On 13 December 2026 the user explicitly asked, in chat, for the card of the lega
 
 This exception is limited to:
 
-- the seventh child card of `lib/homeAudienceCopy.mjs` (`CARD_MEDIA.child[6]`) in FR/EN/DE/NO, rendered by `components/home/ChildHomeSections.tsx`;
+- the seventh child card (`lib/homeAudienceCopy.mjs` texts, `lib/homeAudienceCardMedia.mjs` `CARD_MEDIA.child[6]`) in FR/EN/DE/NO, rendered by `components/home/ChildHomeSections.tsx`;
 - the identifier `14CV32249` (card title) and `public/assets/passport-fr-bababou-4.png` (card image), each exactly once per locale;
 - the historical lines of that card (name change on other IDs, country change, ask for the French passport, family in France).
 
