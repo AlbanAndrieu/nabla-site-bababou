@@ -109,7 +109,7 @@ This exception is limited to:
 - the identifier `14CV32249` (card title) and `public/assets/passport-fr-bababou-4.png` (card image), each exactly once per locale;
 - the historical lines of that card (name change on other IDs, country change, ask for the French passport, family in France).
 
-The route stays `noindex`. The exception does **not** reach `/abduction`, the localised `/{en,de,no}` roots before an approved cutover, metadata, feeds, message catalogs or any other surface. `unit-tests/homeAudienceSplit.test.mjs` and `unit-tests/homeAudienceUx.test.mjs` lock the count and the scope. The owner must confirm it again at review before the cutover (BB-04, still NO-GO).
+The route stays `noindex`. The exception does **not** reach `/abduction`, the localised `/{en,de,no}` roots before an approved cutover, metadata, feeds, message catalogs or any other surface. `unit-tests/homeAudienceSplit.test.mjs` and `unit-tests/homeAudienceUx.test.mjs` lock the count and the scope. The owner confirmed it again on 13 December 2026 after reviewing PR #318, for `/home-preview` only; the cutover (BB-04, still NO-GO) needs its own explicit approval.
 
 ## Legacy static 404 rendering exception
 
