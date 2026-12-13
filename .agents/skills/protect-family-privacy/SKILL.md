@@ -99,6 +99,18 @@ This exception is limited to:
 
 Both review routes stay `noindex`. The exception does **not** authorize spelling variants, middle/family names, the complete legal identity, private address/phone data or copying the name into other routes, message catalogs, metadata outside these pages, documents or feeds. The privacy gate (`scripts/privacy-react-home.ts`, called by `scripts/privacy-gate.ts`) enforces this scope and `unit-tests/privacy-gate.test.ts` locks it.
 
+## Owner-approved `/home-preview` ID card exception
+
+On 13 December 2026 the user explicitly asked, in chat, for the card of the legacy homepage that shows the child's French passport image and the official identifier `14CV32249` to be restored on the React review page `/home-preview`, with its historical wording, so the child can recognise the father's message.
+
+This exception is limited to:
+
+- the seventh child card of `lib/homeAudienceCopy.mjs` (`CARD_MEDIA.child[6]`) in FR/EN/DE/NO, rendered by `components/home/ChildHomeSections.tsx`;
+- the identifier `14CV32249` (card title) and `public/assets/passport-fr-bababou-4.png` (card image), each exactly once per locale;
+- the historical lines of that card (name change on other IDs, country change, ask for the French passport, family in France).
+
+The route stays `noindex`. The exception does **not** reach `/abduction`, the localised `/{en,de,no}` roots before an approved cutover, metadata, feeds, message catalogs or any other surface. `unit-tests/homeAudienceSplit.test.mjs` and `unit-tests/homeAudienceUx.test.mjs` lock the count and the scope. The owner must confirm it again at review before the cutover (BB-04, still NO-GO).
+
 ## Legacy static 404 rendering exception
 
 `public/404.html`, the public `/404` presentation, and the `app/global-not-found.tsx` integration that loads the static 404 body are an **intentional rendering exception to the Next.js migration**.
@@ -221,7 +233,8 @@ Existing explicitly approved exceptions remain valid only within their stated sc
 - dedicated RSS contact exception for the child's approved recognition wording;
 - React homepage copy exception for the exact given name on `/home-preview` and `/abduction`;
 - official identifier `14CV32249` on its currently approved homepage scope;
-- `public/assets/passport-fr-bababou-4.png` on its currently approved homepage scope.
+- `public/assets/passport-fr-bababou-4.png` on its currently approved homepage scope;
+- the `/home-preview` ID card (identifier `14CV32249` and passport image) approved on 13 December 2026, within the scope described above.
 
 The child's French passport identifier may be retained only on an explicitly approved recognition surface when its purpose is to help the child recognize/find the father. It is **not** a general publication exception for legal pages, downloads, metadata, logs or unrelated documents.
 

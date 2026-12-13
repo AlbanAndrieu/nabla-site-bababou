@@ -40,32 +40,38 @@ test("explicit French preview alias keeps its canonical redirect", async ({reque
 });
 
 for(const {code,home,fathers} of locales){
-  test(`${code} child homepage: native copy, six safe cards, valid anchors`,async({page})=>{
+  test(`${code} child homepage: native copy, seven cards, no duplicate sections, valid anchors`,async({page})=>{
     const r=await page.goto(home);
     expect(r?.status()).toBe(200);
     const c=homeAudienceCopy(code).child;
     await expect(page.locator("html")).toHaveAttribute("lang",code);
     await expect(page.locator("main#main-content h1")).toHaveText(c.title);
     await expect(page.locator("#preview-opening h3")).toHaveText(c.greeting);
-    await expect(page.locator("#preview-hope")).toContainText(c.hopeText);
-    await expect(page.locator("#preview-journey")).toContainText(c.journeyText);
+    await expect(page.locator("#preview-opening")).toContainText(c.opening);
+    // Les cartes portent le contenu : aucune section ne les double.
+    await expect(page.locator("#preview-letter, #preview-hope, #preview-journey, #preview-identity")).toHaveCount(0);
     await expect(page.locator("#preview-people, a[href='#preview-people']")).toHaveCount(0);
     await expect(page.locator(`#preview-story-gallery a[href="${code === "fr" ? "" : "/" + code}/people-contacted"]`)).toHaveCount(1);
     await expect(page.locator('#preview-story-gallery img[src$="/assets/people-contacted-europe.avif"]')).toHaveCount(1);
-    await expect(page.locator("#preview-identity")).toContainText(c.identityTitle);
     await expect(page.locator("#preview-footer, #preview-resources")).toHaveCount(0);
     await expect(page.locator('main a[href$="feed.xml"]')).toHaveCount(0);
-    await expect(page.locator("#preview-story-gallery li")).toHaveCount(6);
-    await expect(page.locator("#preview-story-gallery img")).toHaveCount(6);
+    await expect(page.locator("#preview-story-gallery li")).toHaveCount(7);
+    await expect(page.locator("#preview-story-gallery img")).toHaveCount(7);
+    // Carte ID (approbation du propriétaire, 13/12/2026) : image du passeport + identifiant + texte historique.
+    const idCard=page.locator("#preview-story-gallery li").last();
+    await expect(idCard.locator('img[src$="/assets/passport-fr-bababou-4.png"]')).toHaveCount(1);
+    await expect(idCard.locator("h3")).toContainText("14CV32249");
+    await expect(idCard).toContainText(homeAudienceCards(code,"child")[6].description.split("\n")[0]);
+    await expect(page.locator("#preview-story-gallery li").first().locator('a[href="https://en.wikipedia.org/wiki/Child_abduction"]')).toHaveCount(1);
     await expect(page.locator(`a[href="${fathers}"]`).first()).toBeVisible();
     await expect(page.locator('a[href="mailto:aa@bababou.com"]')).toHaveCount(1);
     await expect(page.locator(`main a[href="${code === "fr" ? "" : "/" + code}/people-contacted"]`)).toHaveCount(1);
-    await expect(page.locator("main#main-content")).not.toContainText(/14CV[0-9]+/);
+    await expect(page.locator("main#main-content")).not.toContainText(/14CV(?!32249)[0-9]+/);
     const broken=await page.locator("main [aria-labelledby]").evaluateAll(nodes=>nodes.flatMap(node=>
       (node.getAttribute("aria-labelledby")??"").split(/\s+/).filter(id=>id&&!document.getElementById(id))
     ));
     expect(broken).toEqual([]);
-    for(const card of homeAudienceCards(code,"child")){
+    for(const card of homeAudienceCards(code,"child").filter(card=>card.href)){
       await expect(page.locator(`#preview-story-gallery a[href="${card.href}"]`)).toHaveCount(1);
     }
   });
@@ -93,7 +99,7 @@ for(const {code,home,fathers} of locales){
 
   test(`${code} print keeps the review cards together without site controls`, async ({ page }) => {
     const surfaces = [
-      { path: home, gallery: "#preview-story-gallery", count: 6 },
+      { path: home, gallery: "#preview-story-gallery", count: 7 },
       { path: fathers, gallery: "#abduction-cards", count: 7 },
     ];
 
@@ -122,8 +128,8 @@ for(const {code,home,fathers} of locales){
   });
 }
 
-test("six child illustrations and seven parent illustrations load from local assets",async({page})=>{
-  for(const [url,container,count] of [["/home-preview","#preview-story-gallery",6],["/abduction","#abduction-cards",7]] as const){
+test("seven child illustrations and seven parent illustrations load from local assets",async({page})=>{
+  for(const [url,container,count] of [["/home-preview","#preview-story-gallery",7],["/abduction","#abduction-cards",7]] as const){
     await page.goto(url);
     const images=page.locator(container+" img");
     await expect(images).toHaveCount(count);

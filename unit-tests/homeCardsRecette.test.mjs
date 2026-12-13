@@ -10,7 +10,9 @@ const sources = {
   child: read("components/home/ChildHomeSections.tsx"),
   fathers: read("components/home/AbductionResources.tsx"),
 };
-const expectedCount = { child: 6, fathers: 7 };
+const expectedCount = { child: 7, fathers: 7 };
+// Les cartes enfant sans lien (href vide) portent leur contenu : pas de libellé de lien.
+const isSelfContained = (card) => card.href === "";
 
 test("BB-03 recette: every in-page card anchor resolves to a rendered id", () => {
   for (const audience of ["child", "fathers"]) {
@@ -54,7 +56,9 @@ test("BB-03 recette: card texts are complete, unique per page and translated", (
     for (const locale of locales) {
       const cards = homeAudienceCards(locale, audience);
       for (const field of ["title", "description", "link"]) {
-        const values = cards.map((c) => c[field]);
+        const values = cards
+          .filter((c) => field !== "link" || !isSelfContained(c))
+          .map((c) => c[field]);
         assert.ok(
           values.every((v) => typeof v === "string" && v.trim().length > 2),
           `${locale}/${audience} ${field}`,
@@ -78,7 +82,8 @@ test("BB-03 recette: internal card links keep the locale prefix, external ones a
     for (const locale of locales) {
       const prefix = locale === "fr" ? "" : `/${locale}`;
       for (const { href } of homeAudienceCards(locale, audience)) {
-        if (href.startsWith("#") || href.startsWith("mailto:")) continue;
+        if (href === "" || href.startsWith("#") || href.startsWith("mailto:"))
+          continue;
         if (href.startsWith("https://")) continue;
         assert.match(href, /^\/[a-z-]/, href);
         if (href.endsWith(".html")) continue; // published archive, unlocalised

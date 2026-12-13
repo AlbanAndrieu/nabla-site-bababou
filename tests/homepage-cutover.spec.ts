@@ -31,11 +31,11 @@ test.describe("Approved homepage cutover, four locales", () => {
       await expect(page.locator("main#main-content h1")).toHaveText(
         homeAudienceCopy(locale).child.title,
       );
-      await expect(page.locator("#preview-story-gallery li")).toHaveCount(6);
-      await expect(page.locator("#preview-story-gallery img")).toHaveCount(6);
+      await expect(page.locator("#preview-story-gallery li")).toHaveCount(7);
+      await expect(page.locator("#preview-story-gallery img")).toHaveCount(7);
       await expect(page.locator("#preview-footer, #preview-resources")).toHaveCount(0);
       await expect(page.locator('main a[href$="feed.xml"]')).toHaveCount(0);
-      await expect(page.locator("#preview-identity")).toContainText(homeAudienceCopy(locale).child.identityTitle);
+      await expect(page.locator("#preview-identity")).toHaveCount(0);
       await expect(page.locator("#preview-people, a[href='#preview-people']")).toHaveCount(0);
       await expect(page.locator(`#preview-story-gallery a[href="${locale === "fr" ? "" : "/" + locale}/people-contacted"]`)).toHaveCount(1);
       await expect(page.locator('#preview-story-gallery img[src="/assets/people-contacted-europe.avif"]')).toHaveCount(1);

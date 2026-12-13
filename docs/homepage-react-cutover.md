@@ -2,7 +2,7 @@
 
 **Décision du propriétaire, 9 novembre 2026 : page d'accueil validée sur le plan éditorial et visuel.** L'accord est enregistré pour la préparation de la migration React, mais **ne vaut pas à lui seul validation des contrôles navigateur/sécurité ni activation en production**. Le verrou de bascule conserve sa vérification stricte du SHA et des gates ; la réécriture statique de `next.config.mjs` continue par défaut de servir `public/index.html` jusqu’au GO technique (`proxy.ts` ne filtre plus que `/private`).
 
-La future Home propose **6 cartes** centrées sur les messages personnels ; la page distincte `/abduction` comporte **7 cartes** pour les parents, associations et traducteurs. Les deux parcours existent en FR/EN/DE/NO et doivent être vérifiés ensemble.
+La future Home propose **7 cartes** centrées sur les messages personnels ; la page distincte `/abduction` comporte **7 cartes** pour les parents, associations et traducteurs. Les deux parcours existent en FR/EN/DE/NO et doivent être vérifiés ensemble.
 
 ## Décisions et éléments encore attendus
 

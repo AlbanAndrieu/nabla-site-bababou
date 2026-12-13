@@ -20,7 +20,7 @@
 
 ## Parcours à comparer en navigateur
 
-| Locale | Home personnelle — 6 cartes | Abduction — 7 cartes |
+| Locale | Home personnelle — 7 cartes | Abduction — 7 cartes |
 | --- | --- | --- |
 | FR | `/home-preview` | `/abduction` |
 | EN | `/en/home-preview` | `/en/abduction` |
@@ -31,7 +31,7 @@ L'alias `/fr/home-preview` doit rediriger vers `/home-preview`. Tant que la basc
 
 ## Contrat de contenu
 
-**Home — 6 cartes** : « My Dear Daughter » avec l'ouverture historique et les deux paragraphes, « Patience and hope », « A long search », « Daddy loves you more than yesterday and less than tomorrow », « People I contacted » et notice d'identité sans nouveau détail personnel. Vérifier la disponibilité du contact et des liens d'archives ; le récit de la recherche doit rester **historique**, sans localiser actuellement l'enfant.
+**Home — 7 cartes** (13/12/2026, aucune section ne les double ; seuls l'ouverture « Je suis ton Papa et je m'appelle Alban… » et « Me contacter » restent) : « Abduction is Child Abuse » (lien Wikipédia), « My Dear Daughter », « Patience and hope », « A long search », « Daddy loves you more than yesterday and less than tomorrow », « People I contacted » et la carte ID historique (image du passeport + `14CV32249` + texte d'origine, **approuvée par le propriétaire le 13/12/2026**, limitée à `/home-preview`). Vérifier la disponibilité du contact et des liens d'archives ; le récit de la recherche doit rester **historique**, sans localiser actuellement l'enfant.
 
 **Abduction — 7 cartes** : sensibilisation à l'enlèvement d'enfants, lien de contact pour parents, ressources pour les pères, appels aux traducteurs norvégiens/suédois et allemands, notice de traitement des documents, explication de confidentialité. Vérifier les associations et les liens vers NRE/autorités centrales. Le contenu ne doit pas tirer de conclusion juridique sur un dossier individuel.
 

@@ -48,27 +48,29 @@ test("both pages have native, complete content in four languages", () => {
       }
     }
     assert.equal(child.letter.length, 3);
-    assert.equal(child.cards.length, 6);
+    assert.equal(child.cards.length, 7);
     assert.equal(fathers.cards.length, 7);
   }
 });
 
-test("child-facing cards preserve six reviewed media and safe anchors", () => {
+test("child-facing cards preserve seven reviewed media and safe anchors", () => {
   for (const locale of locales) {
+    // Les cartes sans lien (href vide) portent leur contenu elles-mêmes.
     const expected = [
+      "https://en.wikipedia.org/wiki/Child_abduction",
       "#preview-opening",
-      "#preview-hope",
-      "#preview-journey",
-      "#preview-letter",
+      "",
+      "",
+      "",
       locale === "fr" ? "/people-contacted" : `/${locale}/people-contacted`,
-      "#preview-identity",
+      "",
     ];
     const cards = homeAudienceCards(locale, "child");
     assert.deepEqual(
       cards.map((c) => c.href),
       expected,
     );
-    assert.equal(cards.length, 6);
+    assert.equal(cards.length, 7);
     for (const c of cards) {
       assert.ok(c.image.startsWith("/assets/"));
       assert.ok(
@@ -119,21 +121,40 @@ test("the full original Dear Daughter introduction is preserved in English and t
   );
 });
 
-test("minor's personal identifier and location are not republished into native copy", () => {
+test("only the owner-approved ID card carries the minor's identifier; location stays out of native copy", () => {
   const data = read("lib/homeAudienceCopy.mjs");
   const child = read("components/home/ChildHomeSections.tsx");
   const fathers = read("components/home/AbductionResources.tsx");
+  // Les composants ne codent jamais l'identifiant ni l'image : ils lisent le catalogue.
+  for (const source of [child, fathers]) {
+    assert.doesNotMatch(source, /14CV[0-9]+|passport-fr-bababou/i);
+  }
   for (const source of [data, child, fathers]) {
     assert.doesNotMatch(
       source,
-      /14CV[0-9]+|passport|passport-fr-bababou|child-abuse\.jpg|flag-norway-location|lat(?:itude)?=|longitude=/i,
+      /flag-norway-location|lat(?:itude)?=|longitude=/i,
     );
   }
   for (const locale of locales) {
-    const text = JSON.stringify(homeAudienceCopy(locale));
+    const { child: childCopy, fathers: fathersCopy } = homeAudienceCopy(locale);
+    // Approbation du propriétaire (13/12/2026) : une seule carte, celle de l'ID de l'enfant.
+    assert.deepEqual(
+      JSON.stringify(childCopy).match(/14CV[0-9]+/g),
+      ["14CV32249"],
+      locale,
+    );
+    assert.equal(
+      homeAudienceCards(locale, "child")[6].image,
+      "/assets/passport-fr-bababou-4.png",
+    );
     assert.doesNotMatch(
-      text,
-      /14CV[0-9]+|street address|home address|kidnapper is|was kidnapped by/i,
+      JSON.stringify(fathersCopy),
+      /14CV[0-9]+|passport-fr/i,
+      locale,
+    );
+    assert.doesNotMatch(
+      JSON.stringify(homeAudienceCopy(locale)),
+      /street address|home address|kidnapper is|was kidnapped by/i,
     );
   }
 });
@@ -175,15 +196,13 @@ test("people infographic and identity card have native translations and private 
   for (const locale of locales) {
     const { child } = homeAudienceCopy(locale);
     assert.equal(
-      homeAudienceCards(locale, "child")[4].image,
+      homeAudienceCards(locale, "child")[5].image,
       "/assets/people-contacted-europe.avif",
     );
+    // L'ID est une carte autonome : sans lien, donc sans section qui la double.
+    assert.equal(homeAudienceCards(locale, "child")[6].href, "");
     assert.equal(
       homeAudienceCards(locale, "child")[5].href,
-      "#preview-identity",
-    );
-    assert.equal(
-      homeAudienceCards(locale, "child")[4].href,
       locale === "fr" ? "/people-contacted" : `/${locale}/people-contacted`,
     );
     assert.equal(child.peopleTitle, undefined);
@@ -191,9 +210,9 @@ test("people infographic and identity card have native translations and private 
     assert.equal(child.peopleMapAlt, undefined);
     assert.equal(child.peopleMapCaption, undefined);
   }
-  assert.match(
+  assert.doesNotMatch(
     read("components/home/ChildHomeSections.tsx"),
-    /id="preview-identity"/,
+    /id="preview-(?:letter|hope|journey|identity)"/,
   );
   assert.doesNotMatch(
     read("components/home/ChildHomeSections.tsx"),
