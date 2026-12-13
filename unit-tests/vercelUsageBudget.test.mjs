@@ -212,3 +212,56 @@ test("agent freshness mode rejects stale 30-day reports and future periods", () 
   );
   assert.equal(future.status, "STALE_USAGE");
 });
+
+test("CLI as-of freshness is explicit, offline and fail-closed for agents", () => {
+  const exportJson = JSON.stringify({
+    period,
+    allowances: [
+      {
+        name: "Active CPU",
+        used: 0.25,
+        unit: "hours",
+        groups: [{ name: "project-a", used: 0.25 }],
+      },
+    ],
+  });
+  const invoke = (args) =>
+    spawnSync(process.execPath, [script, ...args], {
+      input: exportJson,
+      encoding: "utf8",
+    });
+  const historical = invoke(["--stdin"]);
+  assert.equal(historical.status, 0);
+  assert.equal(JSON.parse(historical.stdout).status, "OK");
+
+  const fresh = invoke(["--stdin", "--as-of", "2026-11-09T08:00:00Z"]);
+  assert.equal(fresh.status, 0, fresh.stderr);
+  assert.equal(JSON.parse(fresh.stdout).status, "OK");
+
+  for (const asOf of [
+    "2026-11-12T12:00:00Z",
+    "2026-11-08T00:00:00Z",
+  ]) {
+    const stale = invoke(["--stdin", "--as-of", asOf]);
+    assert.equal(stale.status, 2, stale.stderr);
+    const result = JSON.parse(stale.stdout);
+    assert.equal(result.status, "STALE_USAGE");
+    assert.equal(result.percentOfQuota, null);
+    assert.equal(result.freshnessVerified, false);
+    assert.doesNotMatch(stale.stdout + stale.stderr, /project-a/);
+  }
+
+  for (const args of [
+    ["--stdin", "--as-of"],
+    ["--stdin", "--as-of", "tomorrow"],
+    ["--stdin", "--as-of", "2026-13-09T00:00:00Z"],
+    ["--stdin", "--as-of", "2026-11-09"],
+    ["--stdin", "--as-of", "2026-11-09T08:00:00Z", "--as-of", "2026-11-09T08:00:00Z"],
+    ["--stdin", "--stdin"],
+    ["--stdin", "--input", "unexpected.json"],
+  ]) {
+    const rejected = invoke(args);
+    assert.equal(rejected.status, 2, args.join(" "));
+    assert.equal(rejected.stdout, "");
+  }
+});
