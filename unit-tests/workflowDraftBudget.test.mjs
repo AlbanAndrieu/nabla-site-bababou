@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -9,7 +15,12 @@ import { fileURLToPath } from "node:url";
 const checker = fileURLToPath(
   new URL("../scripts/ci/check-draft-workflows.mjs", import.meta.url),
 );
-const workflows = ["ci", "docker-build", "node24-compat", "copilot-setup-steps"];
+const workflows = [
+  "ci",
+  "docker-build",
+  "node24-compat",
+  "copilot-setup-steps",
+];
 
 function fixture(t, { unguarded, missingReview } = {}) {
   const root = mkdtempSync(join(tmpdir(), "bababou-draft-budget-"));
@@ -39,10 +50,13 @@ function fixture(t, { unguarded, missingReview } = {}) {
         "    steps:",
         "      - run: echo valid",
         "",
-      ].filter(Boolean).join("\n"),
+      ]
+        .filter(Boolean)
+        .join("\n"),
     );
   }
-  return () => spawnSync(process.execPath, [checker, root], { encoding: "utf8" });
+  return () =>
+    spawnSync(process.execPath, [checker, root], { encoding: "utf8" });
 }
 
 test("all four PR workflows block runners on drafts", (t) => {

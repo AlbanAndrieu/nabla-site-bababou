@@ -1,6 +1,6 @@
 # Roadmap d’ingénierie — Site Bababou
 
-**Gates techniques réconciliées le 5 décembre 2026.** Ce document complète l'unique [roadmap des priorités](roadmap.md) : **critères de réception, commandes et preuves**, sans deuxième backlog. Les décisions et preuves anciennes sont dans l'[archive](archive/roadmap-loop-through-2026-12-02.md).
+**Gates techniques réconciliées le 13 décembre 2026 (`master@a7977abb`).** Ce document complète l'unique [roadmap des priorités](roadmap.md) : **critères de réception, commandes et preuves**, sans deuxième backlog. Les décisions et preuves anciennes sont dans l'[archive](archive/roadmap-loop-through-2026-12-02.md).
 
 ## Chaîne de preuves (ne pas confondre les états)
 
@@ -16,7 +16,7 @@ Un contrôle CI lancé mais non terminé conserve **IN_PROGRESS**. La politique
 `AGENTS.md` interdit tout contournement des vérifications et tout merge
 d'agent sans décision.
 
-## Incident P0 préalable — Quality `master` (résolu le 07/12)
+## Incident P0 préalable — Quality `master` (réouvert le 13/12)
 
 [Quality #47548076552](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47548076552)
 avait échoué le **05/12** sur `master@b960e769` : hook
@@ -28,7 +28,9 @@ avait échoué le **05/12** sur `master@b960e769` : hook
 sur `2cb12f5d` et
 [#47889225704](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47889225704)
 sur `e0f7cd37`. Le run intermédiaire #47888240755 (échec, 29 s) précède ce
-correctif. `OWASP ZAP Preview` du 07/12 est `skipped` : non vérifié, non vert.
+correctif. Cette réparation du 07/12 reste historique.
+
+**Régression effective le 13/12** : [Quality #49124694297](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124694297), `master@a7977abb`, **FAIL** après #314. Cause précise : `QG_AUTOFIX_REQUIRED` sur le formatage déterministe de `unit-tests/workflowDraftBudget.test.mjs`. [Post-merge follow-up #49124736258](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124736258) SUCCESS ne prouve **pas** une Quality verte. Sortie P0 : formatter, tester sur PR Draft, puis **deux derniers runs Quality `master` successifs**, au HEAD effectivement fusionné ; jamais de contournement du hook. `OWASP ZAP Preview` du 12/12 est `skipped`, pas PASS.
 
 ## Critères par BB-xx — ordre propriétaire A → B → E → D → C
 
@@ -153,7 +155,7 @@ Cible « Renovate du code source » : [OASIS SARIF 2.1.0 Errata 01](https://docs
 
 ## BB-02 — précontrôle Nuclei (08/12, PR #307)
 
-**CODED ; TESTED = NOT_RUN au SHA de la branche.** Avant le scan hebdomadaire
+**CODED et MERGED via [#307](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/307) (11/12) ; scan Nuclei complet après restriction = NOT_RUN / non attesté.** Avant le scan hebdomadaire
 Nuclei, le workflow `security-deep.yml` effectue une requête HTTPS sur
 l'unique origine publique autorisée, sans suivre les redirections et sans
 écrire les en-têtes dans les logs. Le module
@@ -210,7 +212,7 @@ Un `skipped` reste `skipped`, jamais PASS.
 Tests : `node --test unit-tests/scanRunReceipt.test.mjs` puis `npm run test:unit`
 sur un clone complet et la CI du SHA exact. La chaîne de rapprochement
 des journaux et la projection privée sont préparées dans `nabla-compose`
-PR #562. Prochaines preuves : extraction des runs réels, heure UTC et IP
+[#562](https://github.com/AlbanAndrieu/nabla-compose/pull/562) et [#582](https://github.com/AlbanAndrieu/nabla-compose/pull/582), **MERGED** ; collecte/corrélation réelle toujours `NOT_RUN`. Prochaines preuves : extraction des runs réels, heure UTC et IP
 egress indépendantes, disponibilité des champs dans les logs Vercel,
 comparaison sur un échantillon contrôlé ; avant cela `DEPLOYED: NOT_RUN`,
 `ACCEPTED: NOT_RUN`. Aucune modification du WAF/rate limit.
