@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.23.5](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.4...v0.23.5) (2026-12-14)
+
+
+### Bug Fixes
+
+* **ci:** réparer le formatage canonique du précontrôle Nuclei (P0 master) ([#325](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/325)) ([62b0887](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/62b0887e9e2e663841569f42d1a895d5175a5ae5))
+* **security:** remplacer la regex de contrôle du préflight Nuclei par un balayage de codes ([#326](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/326)) ([ec5aa7a](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/ec5aa7aae0bc9830570548baa44f6ba3e4222ef1)), closes [#325](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/325)
+* **security:** renforcer les preuves HTTP du précontrôle Nuclei (BB-02) ([#322](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/322)) ([6941719](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/69417198a0f1c2b4712c5b0a5c8d57df265fc0e3))
+
 ## [0.23.4](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.3...v0.23.4) (2026-12-14)
 
 
