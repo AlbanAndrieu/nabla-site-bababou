@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.4](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.3...v0.23.4) (2026-12-14)
+
+
+### Bug Fixes
+
+* **tests:** tolérer une machine chargée dans le test du wrapper next-env ([#321](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/321)) ([aebe999](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/aebe9997a59ced643863c1962974c76df7e979c3))
+
 ## [0.23.3](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.2...v0.23.3) (2026-12-13)
 
 
