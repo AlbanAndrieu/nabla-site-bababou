@@ -10,6 +10,25 @@ const MAX_HEADERS_BYTES = 16_384;
 const HTTP_STATUS =
   /^HTTP\/(?:1\.[01]|2|3)(?:\.\d+)?[ \t]+([0-9]{3})(?:[ \t]|$)/i;
 
+// CR isolé ou tout caractère de contrôle hors HT, LF et CRLF. Balayage de codes
+// plutôt qu'une regex : ESLint (no-control-regex) et Biome refusent \x00-\x1f.
+function hasUnsafeControlCharacter(text) {
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    const loneCarriageReturn =
+      code === 0x0d && text.charCodeAt(index + 1) !== 0x0a;
+    const control =
+      code !== 0x0d &&
+      code !== 0x09 &&
+      code !== 0x0a &&
+      (code < 0x20 || code === 0x7f);
+    if (loneCarriageReturn || control) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function verifyNucleiPreflight(status, rawHeaders) {
   if (
     typeof status !== "string" ||
@@ -24,8 +43,7 @@ export function verifyNucleiPreflight(status, rawHeaders) {
   // accessible HTTPS origin. Fail closed without logging attacker input.
   if (
     !/\r?\n\r?\n$/.test(rawHeaders) ||
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: rejet volontaire des caractères de contrôle d'une réponse non fiable (fail-closed).
-    /\r(?!\n)|[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(rawHeaders)
+    hasUnsafeControlCharacter(rawHeaders)
   ) {
     throw new Error("NUCLEI_PREFLIGHT_INVALID_HEADERS");
   }
