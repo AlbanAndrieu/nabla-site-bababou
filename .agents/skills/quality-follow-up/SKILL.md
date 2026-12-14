@@ -1,6 +1,8 @@
 ---
 name: quality-follow-up
-description: Réparer le premier échec de qualité et documenter les preuves sur la PR Draft active.
+description: >-
+  Réparer le premier échec de qualité et documenter les preuves sur la PR Draft
+  active.
 ---
 # Quality follow-up — décisions humaines ou d'agent
 
@@ -16,6 +18,22 @@ Le jugement du modèle se limite à :
 - appliquer le diff exact d'un formateur lorsqu'il est attesté et revoir
   les mutations avant commit ; ne jamais désactiver BetterLeaks, SAST,
   SCA, DAST, privacy, Playwright, pre-commit ou les protections de branches ;
+- **tout corriger dans la même PR, en une séquence locale** avant de pousser :
+  `just quality-fix` (formatage + Biome, qui font partie des gates
+  obligatoires), puis `npm run check:prebuild` (ESLint, Stylelint, typecheck,
+  tests unitaires, confidentialité), puis `just p0`. Le job CI s'arrête au
+  premier échec : une cause peut en masquer une autre, donc un pre-commit vert
+  ne prouve pas un Quality vert. Une PR Draft ignore `quality` ;
+- patch de formateur lu dans un journal CI : il est **tronqué** (36 lignes par
+  défaut, « diff lines omitted »). Ne pas l'appliquer à moitié : relancer
+  `just quality-fix` ou `QUALITY_DIFF_LINES=0 bash scripts/quality-gate.sh`,
+  puis comparer `git hash-object <fichier>` à la ligne `index …..xxxxxxx` du
+  patch ;
+- une suppression `biome-ignore` ne couvre pas ESLint (et inversement) :
+  corriger le code (par exemple un balayage de codes au lieu d'une regex de
+  contrôle) plutôt que supprimer une règle ;
+- sans runtime Node/npm, aucun succès implicite : `NOT_RUN` et commande de
+  réception Workstation ;
 - distinguer incident applicatif, régression de déploiement et absence
   d'observateur. Une PR fusionnée ne prouve pas une CI passée ; ne pas
   modifier une issue où une personne est intervenue ;
