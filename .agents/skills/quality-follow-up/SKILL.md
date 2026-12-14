@@ -18,7 +18,8 @@ Le jugement du modèle se limite à :
 - appliquer le diff exact d'un formateur lorsqu'il est attesté et revoir
   les mutations avant commit ; ne jamais désactiver BetterLeaks, SAST,
   SCA, DAST, privacy, Playwright, pre-commit ou les protections de branches ;
-- **tout corriger dans la même PR, en une séquence locale** avant de pousser :
+- **tout corriger dans la même PR** (règle commune dans nabla-openclaw,
+  `docs/agent-pr-workflow.md`) ; séquence locale de ce dépôt avant de pousser :
   `just quality-fix` (formatage + Biome, qui font partie des gates
   obligatoires), puis `npm run check:prebuild` (ESLint, Stylelint, typecheck,
   tests unitaires, confidentialité), puis `just p0`. Le job CI s'arrête au
