@@ -15,6 +15,15 @@ export function verifyNucleiPreflight(status, rawHeaders) {
     throw new Error("NUCLEI_PREFLIGHT_INVALID_INPUT");
   }
 
+  // A truncated or control-character-bearing header dump is not proof of an
+  // accessible HTTPS origin. Fail closed without logging attacker input.
+  if (
+    !/\r?\n\r?\n$/.test(rawHeaders) ||
+    /\r(?!\n)|[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(rawHeaders)
+  ) {
+    throw new Error("NUCLEI_PREFLIGHT_INVALID_HEADERS");
+  }
+
   // Proxy CONNECT or interim responses may precede the final HTTPS response.
   // Never accept a 200 from an intermediate block in place of the target response.
   const blocks = rawHeaders.replace(/\r\n/g, "\n").split(/\n[ \t]*\n/g).filter(Boolean);
