@@ -42,13 +42,14 @@ un prompt ni dans une skill.
    revue de sécurité/confidentialité pertinente et committer un lot cohérent.
    Le script ne corrige jamais le code métier. Pour un correctif déterministe,
    `just quality-fix` puis revue du diff ; ne pas neutraliser les gates.
-   **Une PR, tous les échecs :** corriger dans la **même PR** chaque échec
-   successif révélé par la CI (formatage, Biome, ESLint, types, tests) jusqu'à
-   un HEAD entièrement vert ; une PR par cause est interdite. Avant tout push,
-   exécuter localement l'équivalent du job Quality, pas seulement le
-   pre-commit : `just quality-fix`, puis `npm run check:prebuild` et
-   `just p0`. Une PR Draft ignore le job `quality` : ce passage local le
-   remplace. Détail et pièges dans `quality-follow-up`.
+   **Une PR, tous les échecs** (règle commune :
+   [`docs/agent-pr-workflow.md`](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/docs/agent-pr-workflow.md)
+   de nabla-openclaw, [PR #86](https://github.com/AlbanAndrieu/nabla-openclaw/pull/86)) :
+   avant tout push, exécuter localement l'équivalent du job Quality de ce
+   dépôt, pas seulement le pre-commit : `just quality-fix`, puis
+   `npm run check:prebuild` et `just p0`. Une PR Draft ignore le job
+   `quality` : ce passage local le remplace. Commandes et pièges propres à
+   Bababou dans `quality-follow-up`.
 4. **Jusqu'au compte rendu final, chaque message de l'agent contient un
    appel d'outil effectif.** Les messages de simple intention ne constituent
    pas un progrès. Le dernier appel est
