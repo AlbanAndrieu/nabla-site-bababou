@@ -48,9 +48,9 @@ test("Nuclei preflight accepts only final HTTPS 2xx without access mitigation", 
       "200",
       "HTTP/2 200\r\nx-vercel-mitigated: none\r\n injected: header\r\n\r\n",
     ],
-    ["200", "HTTP/2 200\\r\\ncontent-type: text/html\\r\\n"],
-    ["200", "HTTP/2 200\\r\\nx-vercel-mitigated: none\\r\\nX-Test: ok\\r"],
-    ["200", "HTTP/2 200\\r\\nx-test: safe\\u0000unsafe\\r\\n\\r\\n"],
+    ["200", "HTTP/2 200\r\ncontent-type: text/html\r\n"],
+    ["200", "HTTP/2 200\r\nx-vercel-mitigated: none\r\nX-Test: ok\r"],
+    ["200", "HTTP/2 200\r\nx-test: safe\u0000unsafe\r\n\r\n"],
     ["000", ""],
   ]) {
     assert.throws(
