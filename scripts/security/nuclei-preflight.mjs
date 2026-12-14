@@ -7,11 +7,16 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const MAX_HEADERS_BYTES = 16_384;
-const HTTP_STATUS = /^HTTP\/(?:1\.[01]|2|3)(?:\.\d+)?[ \t]+([0-9]{3})(?:[ \t]|$)/i;
+const HTTP_STATUS =
+  /^HTTP\/(?:1\.[01]|2|3)(?:\.\d+)?[ \t]+([0-9]{3})(?:[ \t]|$)/i;
 
 export function verifyNucleiPreflight(status, rawHeaders) {
-  if (typeof status !== "string" || !/^[0-9]{3}$/.test(status) ||
-    typeof rawHeaders !== "string" || Buffer.byteLength(rawHeaders) > MAX_HEADERS_BYTES) {
+  if (
+    typeof status !== "string" ||
+    !/^[0-9]{3}$/.test(status) ||
+    typeof rawHeaders !== "string" ||
+    Buffer.byteLength(rawHeaders) > MAX_HEADERS_BYTES
+  ) {
     throw new Error("NUCLEI_PREFLIGHT_INVALID_INPUT");
   }
 
@@ -19,6 +24,7 @@ export function verifyNucleiPreflight(status, rawHeaders) {
   // accessible HTTPS origin. Fail closed without logging attacker input.
   if (
     !/\r?\n\r?\n$/.test(rawHeaders) ||
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: rejet volontaire des caractères de contrôle d'une réponse non fiable (fail-closed).
     /\r(?!\n)|[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(rawHeaders)
   ) {
     throw new Error("NUCLEI_PREFLIGHT_INVALID_HEADERS");
@@ -26,22 +32,36 @@ export function verifyNucleiPreflight(status, rawHeaders) {
 
   // Proxy CONNECT or interim responses may precede the final HTTPS response.
   // Never accept a 200 from an intermediate block in place of the target response.
-  const blocks = rawHeaders.replace(/\r\n/g, "\n").split(/\n[ \t]*\n/g).filter(Boolean);
+  const blocks = rawHeaders
+    .replace(/\r\n/g, "\n")
+    .split(/\n[ \t]*\n/g)
+    .filter(Boolean);
   const last = blocks.at(-1)?.trim();
   const lines = last?.split("\n") ?? [];
   const match = HTTP_STATUS.exec(lines[0] ?? "");
-  if (!match || match[1] !== status || Number(status) < 200 || Number(status) >= 300) {
+  if (
+    !match ||
+    match[1] !== status ||
+    Number(status) < 200 ||
+    Number(status) >= 300
+  ) {
     throw new Error("NUCLEI_PREFLIGHT_HTTP_BLOCKED");
   }
 
   for (const header of lines.slice(1)) {
     if (!header) continue;
-    if (/^[ \t]/.test(header) || !/^[!#$%&'*+.^_\x60|~0-9A-Za-z-]+[ \t]*:/.test(header)) {
+    if (
+      /^[ \t]/.test(header) ||
+      !/^[!#$%&'*+.^_\x60|~0-9A-Za-z-]+[ \t]*:/.test(header)
+    ) {
       throw new Error("NUCLEI_PREFLIGHT_INVALID_HEADERS");
     }
     const separator = header.indexOf(":");
     const name = header.slice(0, separator).trim().toLowerCase();
-    const value = header.slice(separator + 1).trim().toLowerCase();
+    const value = header
+      .slice(separator + 1)
+      .trim()
+      .toLowerCase();
     if (name === "x-vercel-mitigated" && value !== "none") {
       throw new Error("NUCLEI_PREFLIGHT_WAF_BLOCKED");
     }
@@ -63,12 +83,17 @@ function main(args) {
   process.stdout.write("NUCLEI_PREFLIGHT_OK\n");
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+if (
+  process.argv[1] &&
+  pathToFileURL(resolve(process.argv[1])).href === import.meta.url
+) {
   try {
     main(process.argv.slice(2));
   } catch {
     // No HTTP status detail, user identifiers, headers, URLs or server responses.
-    console.error("NUCLEI_PREFLIGHT_BLOCKED: incomplete coverage; scanner NOT_RUN");
+    console.error(
+      "NUCLEI_PREFLIGHT_BLOCKED: incomplete coverage; scanner NOT_RUN",
+    );
     process.exitCode = 1;
   }
 }
