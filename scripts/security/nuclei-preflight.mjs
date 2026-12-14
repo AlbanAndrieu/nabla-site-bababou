@@ -24,6 +24,7 @@ export function verifyNucleiPreflight(status, rawHeaders) {
   // accessible HTTPS origin. Fail closed without logging attacker input.
   if (
     !/\r?\n\r?\n$/.test(rawHeaders) ||
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: rejet volontaire des caractères de contrôle d'une réponse non fiable (fail-closed).
     /\r(?!\n)|[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(rawHeaders)
   ) {
     throw new Error("NUCLEI_PREFLIGHT_INVALID_HEADERS");
@@ -57,7 +58,10 @@ export function verifyNucleiPreflight(status, rawHeaders) {
     }
     const separator = header.indexOf(":");
     const name = header.slice(0, separator).trim().toLowerCase();
-    const value = header.slice(separator + 1).trim().toLowerCase();
+    const value = header
+      .slice(separator + 1)
+      .trim()
+      .toLowerCase();
     if (name === "x-vercel-mitigated" && value !== "none") {
       throw new Error("NUCLEI_PREFLIGHT_WAF_BLOCKED");
     }
@@ -87,7 +91,9 @@ if (
     main(process.argv.slice(2));
   } catch {
     // No HTTP status detail, user identifiers, headers, URLs or server responses.
-    console.error("NUCLEI_PREFLIGHT_BLOCKED: incomplete coverage; scanner NOT_RUN");
+    console.error(
+      "NUCLEI_PREFLIGHT_BLOCKED: incomplete coverage; scanner NOT_RUN",
+    );
     process.exitCode = 1;
   }
 }
