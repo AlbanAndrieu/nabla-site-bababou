@@ -15,6 +15,32 @@ const workflow = readFileSync(
   "utf8",
 );
 
+test("Nuclei preflight rejects control characters but tolerates HT and CRLF", () => {
+  assert.equal(
+    verifyNucleiPreflight("200", "HTTP/2 200\r\nx-test:\tvalue\r\n\r\n"),
+    true,
+  );
+  for (const injected of [
+    "\x00",
+    "\x08",
+    "\x0b",
+    "\x0c",
+    "\x1f",
+    "\x7f",
+    "\r",
+  ]) {
+    assert.throws(
+      () =>
+        verifyNucleiPreflight(
+          "200",
+          `HTTP/2 200\r\nx-test: a${injected}b\r\n\r\n`,
+        ),
+      /NUCLEI_PREFLIGHT_INVALID_HEADERS/,
+      `caractère ${JSON.stringify(injected)} doit être refusé`,
+    );
+  }
+});
+
 test("Nuclei preflight accepts only final HTTPS 2xx without access mitigation", () => {
   assert.equal(
     verifyNucleiPreflight(
