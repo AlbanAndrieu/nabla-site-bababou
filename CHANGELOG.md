@@ -1,5 +1,12 @@
 # Changelog
 
+# [0.24.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.5...v0.24.0) (2026-12-15)
+
+
+### Features
+
+* **security:** jeton secret optionnel pour que Nuclei franchisse Bot Protection (BB-02) ([#329](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/329)) ([3ae4e07](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/3ae4e0770411fca3f149986aaeda5d3aa9665c68)), closes [#86](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/86)
+
 ## [0.23.5](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.4...v0.23.5) (2026-12-14)
 
 
