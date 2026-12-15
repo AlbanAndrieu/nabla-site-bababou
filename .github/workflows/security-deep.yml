@@ -215,17 +215,27 @@ jobs:
       - name: Preflight canonical origin before Nuclei
         id: preflight
         shell: bash
+        env:
+          # Secret optionnel : sans lui, le WAF reste le comportement actuel (NOT_RUN).
+          WAF_BYPASS_TOKEN: ${{ secrets.NUCLEI_WAF_BYPASS_TOKEN }}
         run: |
           set -euo pipefail
           umask 077
           headers="$(mktemp "${RUNNER_TEMP}/nuclei-preflight.XXXXXX")"
           trap 'rm -f -- "$headers"' EXIT
+          # Jeton de contournement Bot Protection : seulement vers l'origine fixe
+          # (aucune redirection suivie), jamais journalisé ni publié.
+          bypass_args=()
+          if [[ -n "${WAF_BYPASS_TOKEN:-}" ]]; then
+            bypass_args=(--header "X-Nabla-Scan-Token: ${WAF_BYPASS_TOKEN}")
+          fi
           # Never follow redirects, disclose response headers or expand the
           # allowlisted public origin. A WAF challenge/HTTP 402 is NOT_RUN.
           status="$(curl --silent --show-error --connect-timeout 7 --max-time 25 \
             --max-redirs 0 --proto '=https' --retry 0 \
             --header "User-Agent: Nabla-Security-Scan/1.0 (nabla-site-bababou; nuclei)" \
             --header "X-Nabla-Scan: nabla-site-bababou/nuclei/${GITHUB_RUN_ID}" \
+            "${bypass_args[@]}" \
             --output /dev/null --dump-header "$headers" --write-out '%{http_code}' \
             -- 'https://www.bababou.com/')" || {
             echo "::error::NUCLEI_PREFLIGHT_UNREACHABLE: scan NOT_RUN"
@@ -241,11 +251,16 @@ jobs:
         env:
           NUCLEI_DISABLE_UPDATE_CHECK: "true"
           NUCLEI_NO_COLOR: "true"
+          WAF_BYPASS_TOKEN: ${{ secrets.NUCLEI_WAF_BYPASS_TOKEN }}
         run: |
           set -euo pipefail
           umask 077
           scan_dir="$(mktemp -d "${RUNNER_TEMP}/nuclei-bababou.XXXXXX")"
           echo "NUCLEI_SCAN_DIR=$scan_dir" >> "$GITHUB_ENV"
+          bypass_args=()
+          if [[ -n "${WAF_BYPASS_TOKEN:-}" ]]; then
+            bypass_args=(-H "X-Nabla-Scan-Token: ${WAF_BYPASS_TOKEN}")
+          fi
           # Reviewed per-template exceptions, never arbitrary tags or paths.
           excludes=()
           while IFS= read -r template_id || [[ -n "$template_id" ]]; do
@@ -277,6 +292,7 @@ jobs:
             -pt http -ni -duc -tags cve,misconfig,exposure \
             -H "User-Agent: Nabla-Security-Scan/1.0 (nabla-site-bababou; nuclei)" \
             -H "X-Nabla-Scan: nabla-site-bababou/nuclei/${GITHUB_RUN_ID}" \
+            "${bypass_args[@]}" \
             -tc "$NUCLEI_TEMPLATE_CONDITION" \
             -severity medium,high,critical -etags dos,fuzz,bruteforce,intrusive \
             -rl 2 -c 1 -timeout 5 -retries 0 -stats -si 60 \

@@ -102,6 +102,20 @@ just waf-snapshot-verify /chemin/prive/waf-active.json
 
 **Séquence d'activation :** (1) droits et forfait, événements + faux positifs et budget ; (2) import de l'existant dans le Garage de Compose et `plan` sans destruction ; (3) approbation spécifique du diff ; (4) activation contrôlée, smoke FR/EN/DE/NO et vérification 403/429, ZAP ≤1 req/s et coûts ; (5) rollback IaC et relecture de la configuration active. Aucun bypass global des IP GitHub Actions, et aucun scan actif ZAP en production.
 
+### Nuclei — contournement de Bot Protection par en-tête secret (décision du 15/12/2026)
+
+**CODED côté Bababou, NOT_RUN, WAF de production inchangé.** Le run planifié du 14/12 s'est arrêté au préflight (`WAF_BLOCKED` : Bot Protection en `challenge`). Le propriétaire a retenu un contournement **par secret**, et non par adresse IP : seule une requête portant le jeton passe.
+
+- **Workflow** ([`security-deep.yml`](../.github/workflows/security-deep.yml)) : le job `nuclei-public` ajoute `X-Nabla-Scan-Token` au préflight et au scan **uniquement si** le secret GitHub `NUCLEI_WAF_BYPASS_TOKEN` existe. Sans secret, rien n'est envoyé et le comportement reste `WAF_BLOCKED`/`NOT_RUN`. Le jeton ne passe que par l'environnement de l'étape, jamais dans une expression de commande, un résumé ou un artefact (le SARIF ne publie que identifiants de règle et sévérité).
+- **Côté Vercel (non fait, propriétaire)** : une custom rule `bypass` dans [nabla-compose `terraform/vercel-waf`](https://github.com/AlbanAndrieu/nabla-compose/tree/master/terraform/vercel-waf), avec **trois conditions cumulées** : hôte `www.bababou.com`, en-tête `x-nabla-scan-token` égal au jeton, et User-Agent `Nabla-Security-Scan/1.0 (nabla-site-bababou; nuclei)`. Le jeton est une variable Terraform `sensitive`.
+- **Ce que la documentation Vercel établit** (pages WAF custom rules, rule configuration, bot management, relues le 15/12) : l'action `bypass` existe pour toute règle personnalisée, elle fait ignorer la managed ruleset Bot Protection, une condition peut porter sur un en-tête (opérateur `eq`), et les règles personnalisées sont évaluées avant les managed rulesets. Hobby : 3 custom rules par projet.
+- **Non démontré — à vérifier par le `plan` avant tout `apply`** : que Hobby accepte `bypass` (déduit de la liste des actions, pas écrit), que la règle de débit `300/60 s` compte dans le même quota de 3, et que `bypass` n'écarte pas aussi l'inspection OWASP (documentation silencieuse ; ces groupes sont en `log` seulement). Un `payment_required` reste un arrêt, jamais un contournement par l'API.
+- **Ce que le contournement n'écarte pas** : la mitigation DDoS système. Le jeton ne donne **aucun droit applicatif** : il ne sert qu'à franchir le challenge de bot.
+- **Risques résiduels** : le jeton est lisible par quiconque lit la configuration WAF du projet et l'état Garage ; Nuclei l'envoie à chaque requête vers `www.bababou.com`, donc un modèle qui suivrait une redirection hors domaine pourrait le divulguer. Rotation obligatoire en cas de doute, et après tout changement d'accès au dépôt ou au projet Vercel.
+- **Ordre (propriétaire)** : (1) générer un jeton aléatoire d'au moins 32 octets et le conserver dans Vaultwarden ; (2) le déposer dans le secret GitHub `NUCLEI_WAF_BYPASS_TOKEN` de ce dépôt ; (3) `plan` Compose relu (une seule règle ajoutée, OWASP et bot inchangés) puis `apply` ; (4) `check_vercel_waf.py --live` puis un run `security-deep.yml` manuel : le préflight doit répondre en 2xx. Retour arrière : retirer la règle (nouveau `plan`/`apply`) et révoquer le secret.
+
+Tant que (2) et (3) ne sont pas faits, Nuclei reste `NOT_RUN` et aucune absence de finding ne doit être déduite.
+
 ## Critères de GO
 
 - Exécuter `node --test unit-tests/legacy-sri-contract.test.mjs`, `node --import tsx --test unit-tests/securityHeaders.test.ts unit-tests/zap-preview-workflow-contract.test.ts unit-tests/security-pipeline-contract.test.ts`, l'analyse YAML, `npm run build` et les contrôles de confidentialité au SHA exact.
