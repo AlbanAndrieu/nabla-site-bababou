@@ -3,12 +3,7 @@ import { writeFileSync } from "node:fs";
 const token = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const output = process.argv[2];
 
-if (
-  !output ||
-  !token ||
-  token !== token.trim() ||
-  /[^\x21-\x7e]/.test(token)
-) {
+if (!output || !token || token !== token.trim() || /[^\x21-\x7e]/.test(token)) {
   console.error("NUCLEI_AUTOMATION_SECRET_INVALID: scan NOT_RUN");
   process.exit(1);
 }
