@@ -155,31 +155,23 @@ test("Nuclei preflight and scan use identical traceable, non-secret HTTP attribu
   assert.match(deep, /-rl 2 -c 1 -timeout 5 -retries 0/);
 });
 
-test("Nuclei WAF bypass token comes only from an optional secret, in preflight and scan alike", () => {
-  // Une seule source : le secret GitHub, via l'environnement des deux étapes.
+test("Nuclei reuses native Vercel authentication without a global secret header", () => {
   assert.equal(
-    deep.split("WAF_BYPASS_TOKEN: ${{ secrets.NUCLEI_WAF_BYPASS_TOKEN }}")
-      .length - 1,
+    deep.split(
+      "VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}",
+    ).length - 1,
     2,
   );
-  // Jamais dans une expression de commande : seulement par la variable d'environnement.
-  const secretLines = deep
-    .split("\n")
-    .filter((line) => line.includes("secrets.NUCLEI_WAF_BYPASS_TOKEN"));
-  assert.ok(
-    secretLines.every((line) =>
-      /^\s+WAF_BYPASS_TOKEN: \$\{\{ secrets\./.test(line),
-    ),
+  assert.match(deep, /NUCLEI_AUTOMATION_SECRET_MISSING/);
+  assert.match(
+    deep,
+    /--header "x-vercel-protection-bypass: \$VERCEL_AUTOMATION_BYPASS_SECRET"/,
   );
-  assert.match(deep, /--header "X-Nabla-Scan-Token: \$\{WAF_BYPASS_TOKEN\}"/);
-  assert.match(deep, /-H "X-Nabla-Scan-Token: \$\{WAF_BYPASS_TOKEN\}"/);
-  // Sans secret, aucun en-tête n'est envoyé : le comportement WAF_BLOCKED/NOT_RUN reste inchangé.
-  assert.equal(
-    deep.split('if [[ -n "${WAF_BYPASS_TOKEN:-}" ]]; then').length - 1,
-    2,
-  );
-  assert.equal(deep.split('"${bypass_args[@]}"').length - 1, 2);
-  // Le jeton ne doit pas servir de marqueur d'attribution ni apparaître dans un rapport.
-  assert.doesNotMatch(deep, /GITHUB_STEP_SUMMARY[^\n]*WAF_BYPASS_TOKEN/);
-  assert.doesNotMatch(deep, /echo[^\n]*WAF_BYPASS_TOKEN/);
+  assert.match(deep, /node scripts\/security\/nuclei-vercel-auth\.mjs/);
+  assert.match(deep, /-sf "\$auth_dir\/auth\.json" -dr -rd x-vercel-protection-bypass/);
+  assert.match(deep, /unset VERCEL_AUTOMATION_BYPASS_SECRET/);
+  assert.match(deep, /trap 'rm -rf -- "\$auth_dir"' EXIT/);
+  assert.doesNotMatch(deep, /-H "x-vercel-protection-bypass:/i);
+  assert.doesNotMatch(deep, /NUCLEI_WAF_BYPASS_TOKEN|X-Nabla-Scan-Token/);
+  assert.doesNotMatch(deep, /echo[^\n]*\$VERCEL_AUTOMATION_BYPASS_SECRET/);
 });
