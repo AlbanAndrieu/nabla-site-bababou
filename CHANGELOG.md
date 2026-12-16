@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.24.0...v0.24.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **security:** reuse domain-scoped Vercel auth for Nuclei ([#330](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/330)) ([7a1ce06](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/7a1ce06c779cf5f8ced5cab138eda79c0c23ca60))
+
 # [0.24.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.23.5...v0.24.0) (2026-12-15)
 
 
