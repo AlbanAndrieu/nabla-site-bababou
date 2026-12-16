@@ -168,7 +168,10 @@ test("Nuclei reuses native Vercel authentication without a global secret header"
     /--header "x-vercel-protection-bypass: \$VERCEL_AUTOMATION_BYPASS_SECRET"/,
   );
   assert.match(deep, /node scripts\/security\/nuclei-vercel-auth\.mjs/);
-  assert.match(deep, /-sf "\$auth_dir\/auth\.json" -dr -rd x-vercel-protection-bypass/);
+  assert.match(
+    deep,
+    /-sf "\$auth_dir\/auth\.json" -dr -rd x-vercel-protection-bypass/,
+  );
   assert.match(deep, /unset VERCEL_AUTOMATION_BYPASS_SECRET/);
   assert.match(deep, /trap 'rm -rf -- "\$auth_dir"' EXIT/);
   assert.doesNotMatch(deep, /-H "x-vercel-protection-bypass:/i);
