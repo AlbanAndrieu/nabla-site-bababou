@@ -73,6 +73,21 @@ de facture). CPU moyen 0,113 h/j du 13/11 au 11/12, puis 0,054 h le 12/12
 remesurer à J+3, aucune causalité affirmée. Les exports bruts restent hors dépôt
 (`~/w/nabla-ops/logs/`).
 
+**Remesure du 17 décembre 2026 (J+4, lecture seule, fenêtre du 17/11 au 16/12).**
+Active CPU **2,977 h sur 4 h (74,4 %, WATCH)**, repassé sous le seuil de 75 % :
+`nabla-site-alban` 1,715 h, `nabla-site-bababou` 1,146 h, `checklist` 0,116 h,
+`nabla-site-apache` 0. #312 (`2cade813`, fusionné le 12/12 à 12:03Z) a un
+déploiement Production `success` à 12:04Z (API GitHub Deployments). CPU moyen par
+projet, du 05 au 11/12 puis du 13 au 16/12 : bababou **0,0459 → 0,0001 h/j**,
+alban 0,0594 → 0,0065 h/j, checklist 0,0043 → 0,0025 h/j. Le déploiement est
+désormais vérifié et la baisse de bababou est nette, mais la **causalité n'est
+pas isolée** : le trafic n'est pas mesuré et alban a baissé dans la même
+période. La fenêtre étant glissante, le pourcentage continuera de baisser quand
+les jours chargés de début décembre en sortiront ; les alertes 50/75/90 %
+restent non prouvées. Contrôle : `vercel usage … --json | node
+scripts/finops/vercel-usage-budget.mjs --stdin --as-of …` → `WATCH`,
+`periodVerified: true`.
+
 Documentation : https://vercel.com/docs/cli/usage,
 https://vercel.com/docs/observability,
 https://vercel.com/docs/query et
