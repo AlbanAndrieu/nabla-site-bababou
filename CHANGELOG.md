@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.2](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.24.1...v0.24.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** ws 8.23.4 pour CVE-2026-140009 et premier import DefectDojo consigné (BB-02) ([#339](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/339)) ([16c721e](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/16c721e9736e6d627d0902ab63ec83b321f423f7))
+
 ## [0.24.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.24.0...v0.24.1) (2026-12-16)
 
 
