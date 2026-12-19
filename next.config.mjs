@@ -116,6 +116,31 @@ const candidateCsp = [
   "form-action 'self'",
 ].join("; ");
 
+// Pages HTML historiques (hors React) : politique APPLIQUÉE. Elles ne chargent que
+// des scripts externes (aucun script inline) ; le widget Google Translate injecte
+// des styles inline, d'où 'unsafe-inline' limité à style-src. Les routes Next
+// natives restent sur la baseline + Report-Only : leur hydratation exige un
+// nonce, donc un rendu dynamique (coût CPU Hobby), décision séparée.
+const legacyCsp = candidateCsp
+  .split("; ")
+  .map((directive) => {
+    if (directive.startsWith("script-src ")) {
+      // Widget Google Translate et Bootstrap JS (jsDelivr), limités à leur chemin.
+      return `${directive} https://translate.googleapis.com/_/translate_http/ https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/js/`;
+    }
+    if (directive.startsWith("style-src ")) {
+      return `${directive} 'unsafe-inline' https://www.gstatic.com https://incidents.betterstack.com`;
+    }
+    if (directive.startsWith("img-src ")) {
+      return `${directive} https://translate.googleapis.com/translate_static/`;
+    }
+    if (directive.startsWith("connect-src ")) {
+      return `${directive} https://translate.googleapis.com https://translate-pa.googleapis.com`;
+    }
+    return directive;
+  })
+  .join("; ");
+
 const securityHeaders = [
   { key: "Content-Security-Policy", value: baselineCsp },
   { key: "Content-Security-Policy-Report-Only", value: candidateCsp },
@@ -149,6 +174,14 @@ const nextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      // Pages HTML historiques : la dernière règle correspondante l'emporte sur
+      // la règle globale pour `Content-Security-Policy`.
+      ...[...(isHomeCutoverEnabled() ? [] : ["/"]), "/(.*)\\.html"].map(
+        (source) => ({
+          source,
+          headers: [{ key: "Content-Security-Policy", value: legacyCsp }],
+        }),
+      ),
       // Keep the old physical HTML for rollback, but exclude the duplicate
       // /index.html URL from search only once the SHA-approved React home ships.
       // This decision is evaluated at build time; env changes require redeploy.
