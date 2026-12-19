@@ -76,7 +76,7 @@ test("Nuclei cannot report PASS or upload raw results on WAF or scanner failures
   assert.match(deep, /nuclei-safe-report\.mjs/);
   assert.match(deep, /path: nuclei-master\.sarif/);
   assert.doesNotMatch(deep, /path:.*nuclei\.raw\.jsonl/);
-  assert.match(deep, /retention-days: 3/);
+  assert.match(deep, /retention-days: 7/);
 });
 
 test("ZAP Production derives HTML solely from minimized SARIF and retains the private collector path", () => {
@@ -92,7 +92,7 @@ test("ZAP Production derives HTML solely from minimized SARIF and retains the pr
   assert.match(production, /zap-production-safe\.sarif/);
   assert.match(production, /zap-production-safe\.html/);
   assert.match(production, /zap-production-summary\.md/);
-  assert.match(production, /retention-days: 3/);
+  assert.match(production, /retention-days: 7/);
   assert.match(preview, /--hook=\/zap\/wrk\/rate-limit-hook\.py/);
   assert.match(production, /--hook=\/zap\/wrk\/rate-limit-hook\.py/);
   assert.doesNotMatch(production, /zaproxy\/action-baseline/);

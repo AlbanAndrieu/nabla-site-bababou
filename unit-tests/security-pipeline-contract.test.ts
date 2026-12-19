@@ -230,7 +230,7 @@ test("Security deep scans run on master only and keep raw HTTP evidence private"
   assert.match(workflow, /-rl 2 -c 1 -timeout 5 -retries 0/);
   assert.match(workflow, /-etags dos,fuzz,bruteforce,intrusive/);
   assert.doesNotMatch(workflow, /upload-artifact[\s\S]*?path: .*nuclei.jsonl/);
-  assert.match(workflow, /retention-days: 3/g);
+  assert.match(workflow, /retention-days: 7/g);
 });
 test("Production DAST schedule has bounded cadence (other runs on release)", async () => {
   const workflow = await readFile(productionDastUrl, "utf8");
@@ -287,7 +287,7 @@ test("Production ZAP publishes only minimized DAST evidence to the LAN collector
     workflow,
     /name: zap-production-safe-\$\{\{ github\.run_id \}\}/,
   );
-  assert.match(workflow, /retention-days: 3/);
+  assert.match(workflow, /retention-days: 7/);
   assert.match(workflow, /steps\.zap\.outcome == 'success'/);
   assert.match(workflow, /zap-production-safe\.sarif/);
   assert.doesNotMatch(

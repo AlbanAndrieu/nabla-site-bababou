@@ -81,7 +81,7 @@ jobs:
           path: |
             trivy-master.json
             sbom-master.cdx.json
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: error
       - name: Enforce CRITICAL Trivy findings after evidence retention
         shell: bash
@@ -126,7 +126,7 @@ jobs:
         with:
           name: codeql-master-${{ github.run_id }}
           path: codeql-sarif/*.sarif
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: error
 
   semgrep-full:
@@ -158,7 +158,7 @@ jobs:
         with:
           name: semgrep-master-${{ github.run_id }}
           path: semgrep-master.sarif
-          retention-days: 3
+          retention-days: 7
 
   nuclei-public:
     name: Nuclei bounded public templates
@@ -370,11 +370,11 @@ jobs:
             rm -rf -- "$NUCLEI_SCAN_DIR"
           fi
 
-      - name: Upload only sanitized Nuclei SARIF (3 days)
+      - name: Upload only sanitized Nuclei SARIF (7 days)
         if: steps.nuclei.outcome == 'success'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: nuclei-master-${{ github.run_id }}
           path: nuclei-master.sarif
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: error

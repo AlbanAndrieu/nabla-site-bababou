@@ -287,7 +287,7 @@ jobs:
             zap-production-safe.sarif
             zap-production-safe.html
             zap-production-summary.md
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: error
 
       # Same scan, distinct allowlisted HIGH-only import artifact. Never
@@ -324,7 +324,7 @@ jobs:
         with:
           name: zap-production-report
           path: ${{ env.ZAP_IMPORT_DIR }}/report_json.json
-          retention-days: 3
+          retention-days: 7
           if-no-files-found: error
 
       - name: Summarize production DAST
