@@ -84,3 +84,7 @@ Le [moteur principal](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master
 ## CI sur les branches de PR
 
 Le Pre-commit canonique s'exécute en Draft et Ready, sans filtre de chemins, sur le HEAD exact. Les workflows de build, Preview et DAST conservent leurs conditions et leurs contrôles existants. Interdiction de toute directive globale de skip CI dans les commits de PR, y compris les messages de synchronisation hérités de Semantic Release. Utiliser un message de merge explicite et neutre. Ne pas modifier les rulesets ou utiliser `pull_request_target` pour exécuter le code de la PR ; vérifier les contrôles requis du HEAD exact avant fusion. Les commits du bot release sur master restent une exception distincte. La gate Pre-commit indépendante est ajoutée sans retirer la gate existante Ready ; leur recouvrement reste temporaire jusqu'à preuve de parité.
+
+## OpenSpec — chantiers actifs
+
+La roadmap BB-xx conserve priorités, statuts, décisions et preuves ; les tâches détaillées résident dans le changement OpenSpec lié ([index](openspec/README.md)). Lire proposition/conception/spec/tâches du lot retenu par le triage. Ne cocher qu'avec preuve propre au SHA et conserver les gates natives ; valider via le CLI local épinglé puis les contrôles Quality et privacy existants. Un lot conditionnel ne vaut jamais GO. Aucun accès aux pièces privées, installation automatique de skills, activation ou fusion implicite.
