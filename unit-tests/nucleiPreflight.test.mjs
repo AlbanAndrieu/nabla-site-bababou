@@ -11,7 +11,7 @@ const script = fileURLToPath(
   new URL("../scripts/security/nuclei-preflight.mjs", import.meta.url),
 );
 const workflow = readFileSync(
-  new URL("../.github/workflows/security-deep.yml", import.meta.url),
+  new URL("../.github/workflows/nuclei-public.yml", import.meta.url),
   "utf8",
 );
 

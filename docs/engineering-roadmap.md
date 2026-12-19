@@ -162,7 +162,7 @@ Cible « Renovate du code source » : [OASIS SARIF 2.1.0 Errata 01](https://docs
 ## BB-02 — précontrôle Nuclei (08/12, PR #307)
 
 **CODED et MERGED via [#307](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/307) (11/12) ; scan Nuclei complet avec préflight = NOT_RUN (le complet sous restriction du 07/12 précède #307).** Avant le scan hebdomadaire
-Nuclei, le workflow `security-deep.yml` effectue une requête HTTPS sur
+Nuclei, le workflow `nuclei-public.yml` (ex-`security-deep.yml`, 20/12/2026) effectue une requête HTTPS sur
 l'unique origine publique autorisée, sans suivre les redirections et sans
 écrire les en-têtes dans les logs. Le module
 `scripts/security/nuclei-preflight.mjs` refuse les réponses hors 2xx,

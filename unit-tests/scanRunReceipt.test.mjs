@@ -103,7 +103,7 @@ test("CLI appends only sanitized evidence to GitHub Step Summary", () => {
 
 test("Nuclei and ZAP workflows keep source-only receipts separate from scan gates", () => {
   const sources = [
-    ["security-deep.yml", "nuclei"],
+    ["nuclei-public.yml", "nuclei"],
     ["master-dast.yml", "zap"],
     ["zap-preview.yml", "zap"],
   ];

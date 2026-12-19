@@ -5,13 +5,22 @@ import { URL } from "node:url";
 
 const load = (path) =>
   readFileSync(new URL("../" + path, import.meta.url), "utf8");
-const deep = load(".github/workflows/security-deep.yml");
+const deep = load(".github/workflows/nuclei-public.yml");
+const trivy = load(".github/workflows/security-deep.yml");
 const production = load(".github/workflows/master-dast.yml");
 const preview = load(".github/workflows/zap-preview.yml");
 const reviewedExclusions = load(".nuclei/ignore-templates.txt");
 
-test("Bababou reuses the single master-only weekly Nuclei job (no duplicate schedules)", () => {
+test("Bababou runs Nuclei in one master-only weekly workflow (no duplicate schedules)", () => {
+  assert.match(deep, /^name: Nuclei public DAST \(Bababou\)$/m);
   assert.equal(deep.match(/^ {2}nuclei-public:/gm)?.length, 1);
+  assert.equal(deep.match(/cron:/g)?.length, 1);
+  assert.doesNotMatch(deep, /^\s*pull_request:/m);
+  assert.match(deep, /workflow_dispatch:/);
+  assert.doesNotMatch(
+    trivy,
+    /^ {2}nuclei-public:|nuclei-master|projectdiscovery/m,
+  );
   assert.match(deep, /if: github\.ref == 'refs\/heads\/master'/);
   assert.match(deep, /cron: "17 4 \* \* 1"/);
   assert.match(deep, /https:\/\/www\.bababou\.com/);
@@ -76,7 +85,11 @@ test("Nuclei cannot report PASS or upload raw results on WAF or scanner failures
   assert.match(deep, /nuclei-safe-report\.mjs/);
   assert.match(deep, /path: nuclei-master\.sarif/);
   assert.doesNotMatch(deep, /path:.*nuclei\.raw\.jsonl/);
-  assert.match(deep, /retention-days: 3/);
+  assert.match(
+    deep,
+    /name: nuclei-master-\$\{\{ github\.run_id \}\}\n {10}path: nuclei-master\.sarif\n {10}retention-days: 7\n/,
+  );
+  assert.doesNotMatch(deep, /retention-days: (?!7\b)/);
 });
 
 test("ZAP Production derives HTML solely from minimized SARIF and retains the private collector path", () => {
@@ -92,7 +105,8 @@ test("ZAP Production derives HTML solely from minimized SARIF and retains the pr
   assert.match(production, /zap-production-safe\.sarif/);
   assert.match(production, /zap-production-safe\.html/);
   assert.match(production, /zap-production-summary\.md/);
-  assert.match(production, /retention-days: 3/);
+  assert.equal(production.match(/retention-days: 7/g)?.length, 2);
+  assert.doesNotMatch(production, /retention-days: (?!7\b)/);
   assert.match(preview, /--hook=\/zap\/wrk\/rate-limit-hook\.py/);
   assert.match(production, /--hook=\/zap\/wrk\/rate-limit-hook\.py/);
   assert.doesNotMatch(production, /zaproxy\/action-baseline/);

@@ -1,0 +1,235 @@
+name: Nuclei public DAST (Bababou)
+
+# Weekly bounded DAST of the public origin, master only; never on PRs.
+# Only the sanitized SARIF leaves the runner (DefectDojo collector contract).
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuclei-public-master
+  cancel-in-progress: true
+
+jobs:
+  nuclei-public:
+    name: Nuclei bounded public templates
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    # ~4,885 templates at 2 req/s need >40 minutes even before bootstrap.
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Checkout shared H13 scan contract
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: AlbanAndrieu/nabla-compose
+          ref: 60862754a5ffa5050e20cabc88151a323df199f6
+          path: .security-scanners/nabla-contract
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/security/scan-contract.py
+            scripts/security/nuclei-preflight.py
+          sparse-checkout-cone-mode: false
+
+      - name: Install pinned Nuclei and verify real templates (Alban #338 parity)
+        shell: bash
+        env:
+          # GitHub token is for template updater API quota only; never sent to scan targets.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          archive="${RUNNER_TEMP}/nuclei.zip"
+          curl --fail --location --silent --show-error --max-time 90 \
+            "https://github.com/projectdiscovery/nuclei/releases/download/v3.11.1/nuclei_3.11.1_linux_amd64.zip" --output "$archive"
+          printf '%s  %s\n' 'ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6' "$archive" | sha256sum --check --status
+          unzip -p "$archive" nuclei > "${RUNNER_TEMP}/nuclei"
+          chmod 700 "${RUNNER_TEMP}/nuclei"
+          "${RUNNER_TEMP}/nuclei" -version
+          templates_dir="${HOME}/nuclei-templates"
+          "${RUNNER_TEMP}/nuclei" -ut
+          if [[ ! -d "$templates_dir" ]]; then
+            echo "::error::NUCLEI_TEMPLATES_UNAVAILABLE: no template directory"
+            exit 1
+          fi
+          first_template="$(find "$templates_dir" -type f \( -name '*.yaml' -o -name '*.yml' \) -print -quit)"
+          if [[ -z "$first_template" ]]; then
+            echo "::error::NUCLEI_TEMPLATES_UNAVAILABLE: no usable YAML template; scan NOT_RUN"
+            exit 1
+          fi
+          echo "NUCLEI_TEMPLATE_DIR=$templates_dir" >> "$GITHUB_ENV"
+
+      - name: Preflight canonical origin before Nuclei
+        id: preflight
+        shell: bash
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          set -euo pipefail
+          umask 077
+          headers="$(mktemp "${RUNNER_TEMP}/nuclei-preflight.XXXXXX")"
+          trap 'rm -f -- "$headers"' EXIT
+          # Reuse the native project automation identity, never an IP or custom rule.
+          if [[ -z "${VERCEL_AUTOMATION_BYPASS_SECRET:-}" ]]; then
+            echo "::error::NUCLEI_AUTOMATION_SECRET_MISSING: scan NOT_RUN"
+            exit 1
+          fi
+          # Never follow redirects, disclose response headers or expand the
+          # allowlisted public origin. A WAF challenge/HTTP 402 is NOT_RUN.
+          status="$(curl --silent --show-error --connect-timeout 7 --max-time 25 \
+            --max-redirs 0 --proto '=https' --retry 0 \
+            --header "User-Agent: Nabla-Security-Scan/1.0 (nabla-site-bababou; nuclei)" \
+            --header "X-Nabla-Scan: nabla-site-bababou/nuclei/${GITHUB_RUN_ID}" \
+            --header "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" \
+            --output /dev/null --dump-header "$headers" --write-out '%{http_code}' \
+            -- 'https://www.bababou.com/')" || {
+            echo "::error::NUCLEI_PREFLIGHT_UNREACHABLE: scan NOT_RUN"
+            exit 1
+          }
+          contract_dir="${GITHUB_WORKSPACE}/.security-scanners/nabla-contract"
+          test "$(git -C "$contract_dir" rev-parse HEAD)" = "60862754a5ffa5050e20cabc88151a323df199f6"
+          python3 "$contract_dir/scripts/security/scan-contract.py" http-preflight "$status" "$headers" --mode 2xx
+
+      - name: Scan fixed canonical public origin (rate 2/s, no OAST)
+        id: nuclei
+        shell: bash
+        env:
+          NUCLEI_DISABLE_UPDATE_CHECK: "true"
+          NUCLEI_NO_COLOR: "true"
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          set -euo pipefail
+          umask 077
+          scan_dir="$(mktemp -d "${RUNNER_TEMP}/nuclei-bababou.XXXXXX")"
+          echo "NUCLEI_SCAN_DIR=$scan_dir" >> "$GITHUB_ENV"
+          # Nuclei 3.11.1 supports domain-scoped credentials via -sf.
+          # Keep the secret outside artifacts and never set it as a global -H.
+          auth_dir="$(mktemp -d "${RUNNER_TEMP}/nuclei-auth.XXXXXX")"
+          trap 'rm -rf -- "$auth_dir"' EXIT
+          node scripts/security/nuclei-vercel-auth.mjs "$auth_dir/auth.json"
+          unset VERCEL_AUTOMATION_BYPASS_SECRET
+          # Reviewed per-template exceptions, never arbitrary tags or paths.
+          excludes=()
+          while IFS= read -r template_id || [[ -n "$template_id" ]]; do
+            [[ -z "$template_id" || "$template_id" == \#* ]] && continue
+            if [[ ! "$template_id" =~ ^[A-Za-z0-9_-]+$ ]]; then
+              echo "::error::NUCLEI_EXCLUSION_INVALID: non-allowlisted template ID"
+              exit 1
+            fi
+            excludes+=("$template_id")
+          done < .nuclei/ignore-templates.txt
+          exclusion_args=()
+          if (( ${#excludes[@]} )); then
+            joined="$(IFS=,; echo "${excludes[*]}")"
+            exclusion_args=(-eid "$joined")
+          fi
+          echo "NUCLEI_EXCLUSION_COUNT=${#excludes[@]}" >> "$GITHUB_ENV"
+          # Leave 5 minutes inside the job budget for report minimization,
+          # cleanup and reliable INCOMPLETE status (rather than GitHub cancellation).
+          # timeout(1) returns 124 on expiry; raw output remains runner-local.
+          # Every CVE template (~8.6k requests) cannot finish at 2 req/s in 55 min
+          # (6.6k max): keep all misconfig/exposure templates, CVEs only for the
+          # stack actually served. Dependency CVEs stay covered by Trivy/Dependabot.
+          NUCLEI_TEMPLATE_CONDITION="contains(tags,'misconfig') || contains(tags,'exposure') || (contains(tags,'cve') && (contains(tags,'nextjs') || contains(tags,'next.js') || contains(tags,'nodejs') || contains(tags,'node.js') || contains(tags,'vercel') || contains(tags,'react')))"
+          scan_started_at="$(date +%s)"
+          set +e
+          timeout --signal=TERM --kill-after=15s 3300s \
+            "${RUNNER_TEMP}/nuclei" -u https://www.bababou.com \
+            -t "$NUCLEI_TEMPLATE_DIR" \
+            -pt http -ni -duc -tags cve,misconfig,exposure \
+            -H "User-Agent: Nabla-Security-Scan/1.0 (nabla-site-bababou; nuclei)" \
+            -H "X-Nabla-Scan: nabla-site-bababou/nuclei/${GITHUB_RUN_ID}" \
+            -sf "$auth_dir/auth.json" -dr -rd x-vercel-protection-bypass \
+            -tc "$NUCLEI_TEMPLATE_CONDITION" \
+            -severity medium,high,critical -etags dos,fuzz,bruteforce,intrusive \
+            -rl 2 -c 1 -timeout 5 -retries 0 -stats -si 60 \
+            -jsonl -o "$scan_dir/nuclei.raw.jsonl" \
+            "${exclusion_args[@]}" \
+            > "$scan_dir/scan.log" 2>&1
+          scan_exit=$?
+          set -e
+          scan_elapsed_seconds=$(( $(date +%s) - scan_started_at ))
+          echo "NUCLEI_SCAN_ELAPSED_SECONDS=$scan_elapsed_seconds" >> "$GITHUB_ENV"
+          if (( scan_exit == 124 || scan_exit == 137 )); then
+            echo "NUCLEI_SCAN_TIMEOUT=true" >> "$GITHUB_ENV"
+            echo "::error::NUCLEI_SCAN_TIMEOUT: bounded scan exceeded 55 minutes; findings INCOMPLETE, not zero"
+            exit 1
+          fi
+          # Never publish raw scan logs. A WAF checkpoint invalidates coverage.
+          if grep -Eiq 'no templates provided for scan|no templates found|no templates loaded|no templates to run' "$scan_dir/scan.log"; then
+            echo "::error::NUCLEI_TEMPLATES_UNAVAILABLE: scan did not load templates"
+            exit 1
+          fi
+          if grep -Eiq 'too many requests|security checkpoint|x-vercel-mitigated|HTTP[ /]+429|HTTP[ /]+402|response[^[:cntrl:]]{0,30}429' "$scan_dir/scan.log"; then
+            echo "::error::NUCLEI_COVERAGE_BLOCKED: WAF or platform denied requests; raw log withheld"
+            exit 1
+          fi
+          if (( scan_exit != 0 )); then
+            echo "::error::NUCLEI_SCAN_INCOMPLETE: scanner error; raw log withheld"
+            exit 1
+          fi
+          # A zero exit without loaded templates is NOT proof of coverage.
+          loaded="$(grep -Eo 'Templates loaded for current scan: [0-9]+' "$scan_dir/scan.log" | tail -n 1 | awk '{print $NF}' || true)"
+          if [[ ! "$loaded" =~ ^[0-9]+$ ]] || (( loaded == 0 )); then
+            echo "::error::NUCLEI_COVERAGE_UNVERIFIED: missing positive template-load evidence"
+            exit 1
+          fi
+          echo "NUCLEI_TEMPLATES_LOADED=$loaded" >> "$GITHUB_ENV"
+          test -e "$scan_dir/nuclei.raw.jsonl" || : > "$scan_dir/nuclei.raw.jsonl"
+          node scripts/security/nuclei-safe-report.mjs "$scan_dir/nuclei.raw.jsonl" nuclei-master.sarif
+
+      - name: Summarize Nuclei only after a complete sanitized scan
+        if: always()
+        shell: bash
+        env:
+          SCAN_OUTCOME: ${{ steps.nuclei.outcome }}
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
+        run: |
+          if [[ "$SCAN_OUTCOME" != "success" ]]; then
+            {
+              echo "## Nuclei Bababou — INCOMPLETE / NOT_RUN"
+              echo "No reliable count: scanner, template bootstrap, WAF or 55-minute scan deadline blocked coverage."
+              echo "Elapsed seconds: ${NUCLEI_SCAN_ELAPSED_SECONDS:-unknown}"
+              echo "Preflight outcome: ${PREFLIGHT_OUTCOME:-unknown}"
+              echo "Templates loaded: ${NUCLEI_TEMPLATES_LOADED:-unknown}"
+              echo "Scanner timeout: ${NUCLEI_SCAN_TIMEOUT:-false}"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync("nuclei-master.sarif","utf8"));const a=r.runs[0].results;console.log("## Nuclei Bababou — COMPLETE");console.log("Sanitized medium/high/critical matches: "+a.length+"; not verified vulnerabilities. Raw URLs and HTTP withheld.")'
+              echo "Reviewed template exclusions: ${NUCLEI_EXCLUSION_COUNT:-0}"
+              echo "Elapsed seconds: ${NUCLEI_SCAN_ELAPSED_SECONDS:-unknown}"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Record non-secret Nuclei scan run receipt
+        if: always() && hashFiles('scripts/security/scan-run-receipt.mjs') != ''
+        shell: bash
+        env:
+          SCAN_STEP_OUTCOME: ${{ steps.nuclei.outcome }}
+        run: node scripts/security/scan-run-receipt.mjs nuclei "$SCAN_STEP_OUTCOME"
+
+      - name: Erase runner-local raw Nuclei evidence
+        if: always()
+        shell: bash
+        run: |
+          if [[ -n "${NUCLEI_SCAN_DIR:-}" && "$NUCLEI_SCAN_DIR" == "$RUNNER_TEMP"/nuclei-bababou.* ]]; then
+            rm -rf -- "$NUCLEI_SCAN_DIR"
+          fi
+
+      - name: Upload only sanitized Nuclei SARIF (7 days)
+        if: steps.nuclei.outcome == 'success'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: nuclei-master-${{ github.run_id }}
+          path: nuclei-master.sarif
+          retention-days: 7
+          if-no-files-found: error
