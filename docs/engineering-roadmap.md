@@ -1,6 +1,6 @@
 # Roadmap d’ingénierie — Site Bababou
 
-**Gates techniques réconciliées le 13 décembre 2026 (`master@07bcbdf9`).** Ce document complète l'unique [roadmap des priorités](roadmap.md) : **critères de réception, commandes et preuves**, sans deuxième backlog. Les décisions et preuves anciennes sont dans l'[archive](archive/roadmap-loop-through-2026-12-02.md).
+**Gates techniques réconciliées le 13 décembre 2026 (`master@07bcbdf9`).** Ce document complète l'unique [roadmap des priorités](roadmap.md) : **critères de réception, commandes et preuves**, sans deuxième backlog. Les tâches exécutables des lots migrés sont dans [OpenSpec](../openspec/README.md#correspondance-des-chantiers-restants). Les décisions et preuves anciennes sont dans l'[archive](archive/roadmap-loop-through-2026-12-02.md).
 
 ## Chaîne de preuves (ne pas confondre les états)
 
