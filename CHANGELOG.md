@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.3](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.24.2...v0.24.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* **security:** CSP appliquée sur les pages HTML historiques (ZAP 10055, BB-02) + décisions du 19/12 ([#341](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/341)) ([ec9c4cb](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/ec9c4cbc6ccf3c1a6853c51ebbdbf87ca8efc17e))
+
 ## [0.24.2](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.24.1...v0.24.2) (2026-12-18)
 
 
