@@ -61,6 +61,46 @@ test("ZAP 10055: report-only candidate never approves unsafe-inline or wildcard 
   assert.doesNotMatch(candidate, /report-uri|report-to/);
 });
 
+test("pages HTML historiques : CSP appliquée sans script inline ni schéma ouvert", async () => {
+  const { default: nextConfig } = await import("../next.config.mjs");
+  const rules = await nextConfig.headers();
+  const legacy = rules.filter((rule: { headers: { key: string }[] }) =>
+    rule.headers.some((header) => header.key === "Content-Security-Policy"),
+  );
+  const sources = legacy.map((rule: { source: string }) => rule.source);
+  assert.ok(sources.includes("/(.*)\\.html"), "les pages .html sont couvertes");
+  // La règle globale reste la baseline : seules les pages historiques durcissent.
+  assert.equal(sources.includes("/:path*"), true);
+  const rule = legacy.find(
+    (item: { source: string }) => item.source === "/(.*)\\.html",
+  );
+  const csp: string = rule.headers.find(
+    (header: { key: string }) => header.key === "Content-Security-Policy",
+  ).value;
+  const directive = (name: string) =>
+    csp.split("; ").find((item) => item.startsWith(`${name} `)) ?? "";
+
+  assert.match(csp, /default-src 'self'/);
+  assert.match(csp, /object-src 'none'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  // Négatifs : aucun script inline/eval, aucun schéma ou joker ouvert.
+  assert.doesNotMatch(
+    directive("script-src"),
+    /unsafe-inline|unsafe-eval|unsafe-hashes/,
+  );
+  assert.doesNotMatch(csp, /(^|\s)\*(\s|;|$)|https:(\s|;|$)|http:(\s|;|$)/);
+  // 'unsafe-inline' reste cantonné à style-src (widget Google Translate).
+  assert.match(directive("style-src"), /'unsafe-inline'/);
+  assert.equal(csp.match(/unsafe-inline/g)?.length, 1);
+  // jsDelivr n'est autorisé que sur le chemin de Bootstrap, pas sur toute l'origine.
+  assert.match(
+    directive("script-src"),
+    /https:\/\/cdn\.jsdelivr\.net\/npm\/bootstrap@5\.2\.1\/dist\/js\//,
+  );
+  assert.doesNotMatch(directive("script-src"), /cdn\.jsdelivr\.net(\s|;|$)/);
+  assert.doesNotMatch(csp, /report-uri|report-to/);
+});
+
 test("CORS remains fail-closed on Next config and the public sample API", async () => {
   const [config, api, notFound] = await Promise.all([
     readFile(configUrl, "utf8"),
