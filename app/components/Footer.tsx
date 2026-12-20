@@ -1,7 +1,7 @@
-import Icon from "@/components/ui/Icon";
 import BackToTopButton from "@/components/BackToTopButton";
 import SiteDisplayControls from "@/components/SiteDisplayControls";
 import ActionLink, { actionClassName } from "@/components/ui/ActionLink";
+import Icon from "@/components/ui/Icon";
 import type { AppLocale } from "@/i18n/routing";
 import { isHomeCutoverEnabled } from "@/lib/homeCutoverPolicy.mjs";
 import { canonicalPagePath, releasedHomepagePath } from "@/lib/sitePageCatalog";
@@ -69,6 +69,21 @@ export default function Footer({
       <div className={`${styles.links} footer-links`}>
         <a href="/policy/legal">{legalNotices}</a>
       </div>
+      <a
+        href="https://app.strix.ai/trust/58fe2924-8a3e-44a9-8777-33d62ef753d4"
+        className={styles.trustBadge}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {/* biome-ignore lint/performance/noImgElement: SVG tiers de taille fixe, next/image n'optimise pas les SVG. */}
+        <img
+          src="https://app.strix.ai/trust/58fe2924-8a3e-44a9-8777-33d62ef753d4/badge.svg"
+          alt="Secured by Strix"
+          width={210}
+          height={48}
+          loading="lazy"
+        />
+      </a>
       <nav className={styles.actions} aria-label={navigationAriaLabel}>
         <ActionLink href={homeHref}>
           <Icon name="home" />
