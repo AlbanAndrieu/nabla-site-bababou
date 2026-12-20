@@ -227,14 +227,24 @@ test("Security deep scans run on master only and keep raw HTTP evidence private"
   assert.match(workflow, /queries: security-extended/);
   assert.match(workflow, /upload: never/);
   assert.match(workflow, /Full source Semgrep with SARIF/);
-  assert.match(workflow, /-rl 2 -c 1 -timeout 5 -retries 0/);
-  assert.match(workflow, /-etags dos,fuzz,bruteforce,intrusive/);
-  assert.doesNotMatch(workflow, /upload-artifact[\s\S]*?path: .*nuclei.jsonl/);
-  assert.match(workflow, /retention-days: 3/g);
+  // Contrat DefectDojo du 20/12/2026 : Trivy quotidien 02:00-04:30 UTC, rétention 3 jours.
+  assert.match(workflow, /^name: Security deep scan \(master\)$/m);
+  assert.equal(workflow.match(/cron:/g)?.length, 1);
+  assert.match(workflow, /cron: "17 3 \* \* \*"/);
+  assert.match(
+    workflow,
+    /name: trivy-master-\$\{\{ github\.run_id \}\}\n {10}path: \|\n {12}trivy-master\.json\n {12}sbom-master\.cdx\.json\n {10}retention-days: 3\n/,
+  );
+  assert.doesNotMatch(
+    workflow,
+    /^ {2}nuclei-public:|nuclei-master|projectdiscovery/m,
+  );
+  assert.doesNotMatch(workflow, /retention-days: (?!3\b)/);
 });
 test("Production DAST schedule has bounded cadence (other runs on release)", async () => {
   const workflow = await readFile(productionDastUrl, "utf8");
-  assert.match(workflow, /cron: "23 3 \* \* 2,5"/);
+  assert.equal(workflow.match(/cron:/g)?.length, 1);
+  assert.match(workflow, /cron: "23 3 \* \* 2"/);
   assert.match(workflow, /repository_dispatch:/);
 });
 test("PR BetterLeaks scans committed SHA diff, not the empty staging index", async () => {
@@ -287,7 +297,11 @@ test("Production ZAP publishes only minimized DAST evidence to the LAN collector
     workflow,
     /name: zap-production-safe-\$\{\{ github\.run_id \}\}/,
   );
-  assert.match(workflow, /retention-days: 3/);
+  assert.match(
+    workflow,
+    /name: zap-production-report\n[\s\S]*?retention-days: 7\n/,
+  );
+  assert.doesNotMatch(workflow, /retention-days: (?!7\b)/);
   assert.match(workflow, /steps\.zap\.outcome == 'success'/);
   assert.match(workflow, /zap-production-safe\.sarif/);
   assert.doesNotMatch(
