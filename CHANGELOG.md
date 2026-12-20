@@ -1,5 +1,12 @@
 # Changelog
 
+# [0.26.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.25.0...v0.26.0) (2026-12-20)
+
+
+### Features
+
+* **footer:** badge de confiance « Secured by Strix » ([#346](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/346)) ([83c10fb](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/83c10fbb6e22fbd2effceae881c2ed44ed5fc2b8))
+
 # [0.25.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.24.3...v0.25.0) (2026-12-20)
 
 
