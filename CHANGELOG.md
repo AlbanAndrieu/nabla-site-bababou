@@ -1,5 +1,12 @@
 # Changelog
 
+# [0.25.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.24.3...v0.25.0) (2026-12-20)
+
+
+### Features
+
+* **agent:** banc BB-10 qui départage les modèles de code (tests cachés, nonce anti-cache) ([#345](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/345)) ([a963a5d](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/a963a5d94d42b84b70c04d6d9a02a74ecd684ed3))
+
 ## [0.24.3](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.24.2...v0.24.3) (2026-12-19)
 
 
