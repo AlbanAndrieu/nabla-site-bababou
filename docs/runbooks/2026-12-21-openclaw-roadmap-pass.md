@@ -22,6 +22,8 @@ Les deux derniers runs CI (Quality and Security) de master lus le 21/12 sont SUC
 
 | BB-03 | RUNTIME | Contrats existants PASS ; aucun navigateur sur Preview exécuté depuis la devbox, rendu réel non reçu. | `docs/recettes/bb03-react-preview.md`, mainteneur lors de la prochaine Preview autorisée |
 
+| BB-09 | RUNTIME | Contrats source exécutés ; navigateurs, zoom natif et PDF non reçus depuis la devbox. | `docs/recettes/bb09-accessibilite.md`, mainteneur à la prochaine Preview autorisée |
+
 ## Vérifications locales du lot documentaire
 
 - `npm run check:prebuild` : PASS, dont 862/862 tests unitaires et les deux contrôles de confidentialité.
