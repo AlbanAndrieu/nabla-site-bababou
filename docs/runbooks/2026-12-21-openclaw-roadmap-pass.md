@@ -62,6 +62,17 @@ familial, contact ni archive modifié. La recette commune ne clôture aucun item
 | BB-05 | RUNTIME | Contacts/clavier sur Preview NOT_RUN : Preview autorisée et navigateur indisponibles sur devbox | `docs/recettes/bb05-contacts-react.md`, mainteneur Workstation |
 | BB-11 | RUNTIME | Archives/impression sur Preview NOT_RUN : même limite ; revue éditoriale distincte | `docs/recettes/bb05-contacts-react.md`, mainteneur Workstation |
 
+## BB-10 — Item suivant imposé
+
+Contrats natifs **38/38 Python**, **4/4 coordination/CSS**, auto-test synthétique
+**8 tâches PASS**, sans fournisseur ni nouvelle dépendance. Pas de hotspot
+mesuré justifiant un refactoring. Extension et déploiement du moteur externes
+au dépôt : aucune modification ni activation tentée.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-10 | RUNTIME | PT-01 : révision installée/extension épinglée et reçus de parité NOT_RUN, responsabilité externe au dépôt | `docs/recettes/bb10-parite-agents.md`, mainteneur nabla-openclaw puis Workstation |
+
 ## Vérifications locales de cette passe
 
 - Contrats navigation documentaire et identifiants roadmap : **PASS 10/10**.
