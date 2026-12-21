@@ -1,0 +1,29 @@
+# Passe roadmap du 21 décembre 2026
+
+## Diagnostic de l’item imposé
+
+`CI_ROUGE`, BB-02, axe A : `gh run view 50688548310 --log-failed` ne produit aucune ligne. La lecture des métadonnées établit CANCELLED sur `83c10fbb`, pendant ZAP. Le run suivant `50688883961` est SUCCESS sur `48838e4d`. La concurrence annule les scans précédents ; cause probable, non prouvée par les logs inaccessibles. Aucun défaut de code reproduit : aucun correctif artificiel, changement de workflow ou relâchement de contrôle.
+
+Les deux derniers runs CI (Quality and Security) de master lus le 21/12 sont SUCCESS : `50688466012` (`83c10fbb`) et `50664028417` (`a963a5d9`). Ce constat ne transforme pas la CI de la future branche en PASS et aucune issue n’est clôturée.
+
+## Consolidation
+
+- Statuts/preuves : DAST courant et annulation distingués dans BB-02 ; MEDIUM historiques conservés sans décompte inventé.
+- Doublons/obsolètes : ancien constat DAST remplacé dans la synthèse ; correction de la couverture Nuclei déjà prouvée le 16/12 dans le tableau d’ordre, sans réalisation attribuée à cette passe.
+- Recommandation prioritaire : recevoir le rapport courant puis l’import séparément ; ne pas relancer ZAP pour remplacer un scan déjà réussi.
+- Refactoring/performance non effectué : aucun défaut applicatif ni chemin coûteux reproduit dans cet item documentaire. Coder reprend uniquement si une preuve ciblée apparaît.
+
+## Dépendances restantes
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-02 — rapport DAST et import | RUNTIME | Journaux détaillés refusés par le proxy ; rapport courant non lu, projection/import SKIPPED. Aucun échec du site déduit. | [Fiche Workstation](../recettes/bb02-dast-production.md), mainteneur à la prochaine réception privée |
+| BB-02 — publication du lot | CODE | `just quality-fix` échoue à préparer les hooks : dépendances Go redirigées vers `storage.googleapis.com`, refus Forbidden du proxy. Aucun contrôle désactivé. | Mainteneur de la devbox : rendre les dépendances verrouillées disponibles par le chemin réseau approuvé, puis coder relance les portes et reprend cette branche |
+
+## Vérifications locales du lot documentaire
+
+- `npm run check:prebuild` : PASS, dont 862/862 tests unitaires et les deux contrôles de confidentialité.
+- `just p0` : PASS, 299/299 contrats hors ligne et documentation roadmap.
+- `git diff --check` : PASS.
+- `just quality-fix` : FAIL, préparation des hooks bloquée par le proxy (voir ci-dessus), pas un défaut applicatif reproduit.
+- Build, navigateurs, rapport DAST courant et import : NOT_RUN ; aucun changement applicatif, pas de réception Workstation dans cette passe.
