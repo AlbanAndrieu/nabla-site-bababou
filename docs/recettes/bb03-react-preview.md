@@ -1,0 +1,34 @@
+# BB-03 — parité React sur Preview
+
+## Item
+
+BB-03, axe B : recevoir les deux surfaces de revue et préserver l’accueil historique. La part code est déjà fusionnée ; ne pas confondre contrats hors ligne et rendu réel.
+
+## Préconditions
+
+Mainteneur sur Workstation ; navigateurs déjà installés, dépendances verrouillées et URL Preview autorisée associée au SHA choisi. Conserver les captures hors Git dans un espace privé. Aucun contenu, document, redirection ou accueil public à modifier. L’accès Preview n’est pas disponible sur la devbox.
+
+## Commandes
+
+Depuis le clone du SHA candidat, vérifier son identité et utiliser la Preview correspondante :
+
+```bash
+git rev-parse HEAD
+node --test unit-tests/homeCardsRecette.test.mjs
+just homepage-validation-list
+: "${BASE_URL:?URL Preview autorisée du SHA candidat requise}"
+BASE_URL="$BASE_URL" just homepage-validation
+```
+
+Aucun téléchargement de navigateur implicite. Si la Preview est protégée, utiliser exclusivement l’accès approuvé de la Workstation, sans copier de secret dans un reçu.
+
+## Critères d'acceptation
+
+- Sept cartes Home et sept Abduction dans les quatre langues, images réellement chargées, liens et ancres fonctionnels.
+- Footer, navigation clavier, impression/PDF, anciennes URL et accueil historique préservés ; contrôle manuel en complément des tests.
+- Routes de revue non indexables ; Chromium, Firefox et WebKit réussis sur le même SHA.
+- Aucun résultat de source ni ancienne CI ne suffit à accepter le rendu. GO éditorial et bascule de `/` restent séparés.
+
+## Reçu
+
+21/12/2026 : `node --test unit-tests/homeCardsRecette.test.mjs` PASS (5/5) sur la base `48838e4d` plus modifications documentaires ; code existant vérifié, aucune fonctionnalité nouvelle. Liste Playwright énumérée localement, navigateurs **NOT_RUN** : Preview et recette Workstation indisponibles ici. Le mainteneur complète SHA, URL privée, date et résultats lors de la prochaine réception, sans exporter de contenu familial.
