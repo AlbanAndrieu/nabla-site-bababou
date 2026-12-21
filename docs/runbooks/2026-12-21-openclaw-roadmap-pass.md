@@ -36,7 +36,7 @@ item ; mainteneur Workstation reprend d'abord la preuve ci-dessous.
 
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
-| BB-02 / DAST Production | RUNTIME | Contenu SARIF récent NOT_RUN : proxy devbox refuse le blob GitHub (403) ; projection/import H13 SKIPPED, réception non démontrée | [Recette Workstation](../recettes/bb02-dast-production.md), mainteneur ; prochain artefact disponible |
+| BB-02 / DAST Production | RUNTIME | Contenu SARIF récent NOT_RUN : proxy devbox refuse le blob GitHub (403) ; projection/import H13 SKIPPED, réception non démontrée | Fiche `docs/recettes/bb02-dast-production.md` ([Recette Workstation](../recettes/bb02-dast-production.md)), mainteneur ; prochain artefact disponible |
 | Publication de la passe | OUTILLAGE | `just quality-fix` FAIL : installation pre-commit interrompue par 403 du proxy sur des dépendances Go servies par `storage.googleapis.com` ; aucun contrôle désactivé | Mainteneur devbox : rendre disponibles les dépendances épinglées via le provisionnement autorisé, puis relancer les gates et la publication Draft |
 
 ## Vérifications locales de cette passe
