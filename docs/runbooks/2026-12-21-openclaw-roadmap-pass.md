@@ -51,6 +51,17 @@ est isolée dans une fiche exécutable ; pas de nouvelle dépendance ni de dépl
 | BB-03 | RUNTIME | Recette Preview exacte NOT_RUN : navigateur et Preview autorisée non disponibles sur devbox | `docs/recettes/bb03-react-preview.md`, mainteneur Workstation |
 | BB-09 | RUNTIME | WCAG, trois moteurs et rendu impression sur Preview NOT_RUN pour la même limite | `docs/recettes/bb03-react-preview.md`, mainteneur Workstation |
 
+## BB-05 — Item suivant imposé
+
+Contrats existants de contacts, confidentialité et migrations React :
+**PASS 11/11**, incluant la parité statique des 13 messages BB-11. Aucun contenu
+familial, contact ni archive modifié. La recette commune ne clôture aucun item.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-05 | RUNTIME | Contacts/clavier sur Preview NOT_RUN : Preview autorisée et navigateur indisponibles sur devbox | `docs/recettes/bb05-contacts-react.md`, mainteneur Workstation |
+| BB-11 | RUNTIME | Archives/impression sur Preview NOT_RUN : même limite ; revue éditoriale distincte | `docs/recettes/bb05-contacts-react.md`, mainteneur Workstation |
+
 ## Vérifications locales de cette passe
 
 - Contrats navigation documentaire et identifiants roadmap : **PASS 10/10**.
