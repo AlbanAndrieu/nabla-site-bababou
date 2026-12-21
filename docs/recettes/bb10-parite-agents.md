@@ -1,0 +1,54 @@
+# BB-10 / PT-01 — Parité du moteur et contrats d'agents
+
+## Item
+
+Conserver les protections natives jusqu'à preuve de parité avec l'extension
+commune. Ne pas confondre fusion du moteur, déploiement et acceptation.
+
+## Préconditions
+
+- Checkout complet Bababou au SHA identifié, sans corpus privé supplémentaire.
+- Dépendances épinglées et hooks disponibles ; aucun secret ni appel de modèle
+  requis pour les commandes ci-dessous.
+- Le moteur/extension déployé relève du mainteneur nabla-openclaw, hors périmètre
+  de modification de cette passe. Ne pas installer, remplacer ou retirer le CLI.
+
+## Commandes
+
+Contrôles locaux reproductibles, sans appel fournisseur :
+
+```bash
+python3 -m unittest discover -s unit-tests -p 'test_agent_*.py' -v
+python3 scripts/agent/model_bench.py --self-check
+node --test unit-tests/agentPrCoordination.test.mjs \
+  unit-tests/reactLegacyStyleOwnership.test.mjs
+just p0
+npm run check:prebuild
+npm run quality:agent:publish
+```
+
+Pour PT-01, le mainteneur du moteur consigne séparément la révision réellement
+installée, l'empreinte de l'extension et les reçus de comparaison sur le même
+SHA Bababou : P0/Quality, refus confidentialité, cache exact-SHA et publication.
+Ne jamais déduire ces reçus de la fusion d'une PR ni d'un test local du CLI natif.
+
+## Critères d'acceptation
+
+- Contrats natifs et extension commune : mêmes refus, preuves exact-SHA,
+  priorités et absence de publication sans gate complète.
+- Préserver le CLI natif, privacy, BetterLeaks, protections et ordre roadmap.
+- `--self-check` valide seulement les références synthétiques, pas un modèle.
+- Mesures fournisseurs du 20/12 conservées comme historiques ; aucune nouvelle
+  dépense, activation, rotation ou mesure distante pendant cette recette.
+- Modularisation/performance seulement après mesure d'un hotspot ; aucun gain
+  présumé ni nouveau benchmark automatique.
+
+## Reçu
+
+21/12/2026, sur `57635d08` : **38/38** tests Python, **4/4** contrats coordination
+et propriété CSS, **SELF_CHECK_OK** (8 tâches) en local. Aucun appel de modèle.
+PT-01 : révision installée et parité réelle **NOT_RUN**, mainteneur
+nabla-openclaw ; reprendre lors de la livraison de l'extension épinglée et de
+ses preuves. La PR externe #97 est fusionnée, mais concerne la sélection de
+l'item, pas une preuve de réception de l'extension. Hooks devbox bloqués par
+403 proxy : gate de publication non reçue ; aucune suppression de protection.
