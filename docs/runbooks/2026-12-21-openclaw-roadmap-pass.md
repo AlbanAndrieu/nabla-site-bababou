@@ -39,6 +39,18 @@ item ; mainteneur Workstation reprend d'abord la preuve ci-dessous.
 | BB-02 / DAST Production | RUNTIME | Contenu SARIF récent NOT_RUN : proxy devbox refuse le blob GitHub (403) ; projection/import H13 SKIPPED, réception non démontrée | Fiche `docs/recettes/bb02-dast-production.md` ([Recette Workstation](../recettes/bb02-dast-production.md)), mainteneur ; prochain artefact disponible |
 | Publication de la passe | OUTILLAGE | `just quality-fix` FAIL : installation pre-commit interrompue par 403 du proxy sur des dépendances Go servies par `storage.googleapis.com` ; aucun contrôle désactivé | Mainteneur devbox : rendre disponibles les dépendances épinglées via le provisionnement autorisé, puis relancer les gates et la publication Draft |
 
+## BB-03 — Item suivant imposé
+
+Implémentation déjà présente sur master ; les contrats cartes, audiences et
+contrôles natifs sont **PASS 23/23**. Aucune régression de code reproduite,
+pas de modification artificielle des composants. La réception en navigateur
+est isolée dans une fiche exécutable ; pas de nouvelle dépendance ni de déploiement.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-03 | RUNTIME | Recette Preview exacte NOT_RUN : navigateur et Preview autorisée non disponibles sur devbox | `docs/recettes/bb03-react-preview.md`, mainteneur Workstation |
+| BB-09 | RUNTIME | WCAG, trois moteurs et rendu impression sur Preview NOT_RUN pour la même limite | `docs/recettes/bb03-react-preview.md`, mainteneur Workstation |
+
 ## Vérifications locales de cette passe
 
 - Contrats navigation documentaire et identifiants roadmap : **PASS 10/10**.
