@@ -24,6 +24,8 @@ Les deux derniers runs CI (Quality and Security) de master lus le 21/12 sont SUC
 
 | BB-09 | RUNTIME | Contrats source exécutés ; navigateurs, zoom natif et PDF non reçus depuis la devbox. | `docs/recettes/bb09-accessibilite.md`, mainteneur à la prochaine Preview autorisée |
 
+| BB-05 | RUNTIME | Contrats contacts PASS ; parité visuelle et clavier non reçus depuis la devbox. | `docs/recettes/bb05-contacts.md`, mainteneur à la prochaine Preview autorisée |
+
 ## Vérifications locales du lot documentaire
 
 - `npm run check:prebuild` : PASS, dont 862/862 tests unitaires et les deux contrôles de confidentialité.
