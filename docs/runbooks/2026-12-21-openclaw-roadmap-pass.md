@@ -20,6 +20,8 @@ Les deux derniers runs CI (Quality and Security) de master lus le 21/12 sont SUC
 | BB-02 — rapport DAST et import | RUNTIME | Journaux détaillés refusés par le proxy ; rapport courant non lu, projection/import SKIPPED. Aucun échec du site déduit. | `docs/recettes/bb02-dast-production.md` ([fiche Workstation](../recettes/bb02-dast-production.md)), mainteneur à la prochaine réception privée |
 | BB-02 — publication du lot | CODE | `just quality-fix` échoue à préparer les hooks : dépendances Go redirigées vers `storage.googleapis.com`, refus Forbidden du proxy. Aucun contrôle désactivé. | Mainteneur de la devbox : rendre les dépendances verrouillées disponibles par le chemin réseau approuvé, puis coder relance les portes et reprend cette branche |
 
+| BB-03 | RUNTIME | Contrats existants PASS ; aucun navigateur sur Preview exécuté depuis la devbox, rendu réel non reçu. | `docs/recettes/bb03-react-preview.md`, mainteneur lors de la prochaine Preview autorisée |
+
 ## Vérifications locales du lot documentaire
 
 - `npm run check:prebuild` : PASS, dont 862/862 tests unitaires et les deux contrôles de confidentialité.
