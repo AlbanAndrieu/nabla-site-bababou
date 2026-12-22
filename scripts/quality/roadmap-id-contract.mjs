@@ -1,5 +1,6 @@
 // Contract for approved BB-xx priorities; no network or private data.
 // Owner decision 2026-12-05: A -> B -> E -> D -> C; BB-04 remains a final GO gate.
+// BB-12 (WebMCP, proposé le 22/12, non codé) suit BB-10 comme dans la roadmap ; position à confirmer par le propriétaire.
 export const approvedPriorityOrder = Object.freeze([
   "BB-02",
   "BB-03",
@@ -7,6 +8,7 @@ export const approvedPriorityOrder = Object.freeze([
   "BB-05",
   "BB-11",
   "BB-10",
+  "BB-12",
   "BB-01",
   "BB-06",
   "BB-07",

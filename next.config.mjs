@@ -107,7 +107,7 @@ const candidateCsp = [
   "script-src 'self' https://challenges.cloudflare.com https://translate.google.com https://www.googletagmanager.com https://cdnjs.cloudflare.com https://code.jquery.com https://stackpath.bootstrapcdn.com https://uptime.betterstack.com https://analytics.ahrefs.com",
   "style-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com",
   "font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com",
-  "img-src 'self' data: https://avatars.githubusercontent.com https://github.com https://www.google.com https://www.gstatic.com https://app.strix.ai",
+  "img-src 'self' data: https://avatars.githubusercontent.com https://github.com https://www.google.com https://www.gstatic.com",
   "connect-src 'self' https://challenges.cloudflare.com https://translate.google.com https://www.google-analytics.com https://analytics.ahrefs.com https://uptime.betterstack.com",
   "frame-src 'self' https://challenges.cloudflare.com https://www.google.com",
   "object-src 'none'",

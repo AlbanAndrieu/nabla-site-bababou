@@ -56,8 +56,8 @@ test("ZAP 10055: report-only candidate never approves unsafe-inline or wildcard 
   assert.match(candidate, /form-action 'self'/);
   assert.match(candidate, /connect-src 'self'/);
   assert.match(candidate, /img-src 'self' data:/);
-  // Badge Strix du pied de page : seul ce domaine est ajouté à img-src.
-  assert.match(candidate, /"img-src [^"]* https:\/\/app\.strix\.ai"/);
+  // Badge Strix en texte : aucune image tierce, donc pas de app.strix.ai dans img-src.
+  assert.doesNotMatch(candidate, /app\.strix\.ai/);
   assert.doesNotMatch(candidate, /unsafe-inline|unsafe-eval|unsafe-hashes/);
   assert.doesNotMatch(candidate, /https:("|'|\s|$)/);
   assert.doesNotMatch(candidate, /report-uri|report-to/);

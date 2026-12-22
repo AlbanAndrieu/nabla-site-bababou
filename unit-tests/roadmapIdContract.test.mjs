@@ -17,11 +17,11 @@ function documents(ids = approvedPriorityOrder, technicalIds = ids) {
   };
 }
 
-test("les 11 chantiers approuvés sont présents dans le même ordre", () => {
+test("les 12 chantiers approuvés sont présents dans le même ordre", () => {
   const { roadmap, engineering } = documents();
   const result = auditRoadmapIds(roadmap, engineering);
   assert.deepEqual(result.errors, []);
-  assert.equal(result.priorityIds.length, 11);
+  assert.equal(result.priorityIds.length, 12);
   assert.deepEqual(result.priorityIds, [...approvedPriorityOrder]);
 });
 
@@ -34,7 +34,7 @@ test("une suppression symétrique dans les deux documents échoue", () => {
 test("un ajout non approuvé dans les deux documents échoue", () => {
   const { roadmap, engineering } = documents([
     ...approvedPriorityOrder,
-    "BB-12",
+    "BB-13",
   ]);
   assert.notDeepEqual(auditRoadmapIds(roadmap, engineering).errors, []);
 });
