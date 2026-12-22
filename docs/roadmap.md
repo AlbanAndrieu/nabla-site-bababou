@@ -26,7 +26,7 @@ Les pages historiques et les pièces approuvées restent accessibles : ni suppre
 
 ## Backlog unique — nouvel ordre du propriétaire : A → B → E → D → C
 
-**Nouvel ordre approuvé le 5 décembre 2026 : A (BB-02) → B (BB-03/09/05/11) → E (BB-10) → D (BB-01/06/07) → C (BB-08), puis BB-04 (décision de bascule, NO-GO).** Les 11 identifiants restent inchangés. L'ordre est contrôlé par `just docs-audit` et `roadmap-id-contract.mjs`. BB-04 est à sa place **décisionnelle**, **pas** exécutable avant BB-01/02/03/08/09 et GO distinct. Les autres prérequis peuvent progresser en parallèle.
+**Nouvel ordre approuvé le 5 décembre 2026 : A (BB-02) → B (BB-03/09/05/11) → E (BB-10) → D (BB-01/06/07) → C (BB-08), puis BB-04 (décision de bascule, NO-GO).** Les 11 identifiants du 5 décembre restent inchangés ; BB-12 (WebMCP, proposé le 22/12, non codé) suit BB-10, position à confirmer par le propriétaire. L'ordre est contrôlé par `just docs-audit` et `roadmap-id-contract.mjs`. BB-04 est à sa place **décisionnelle**, **pas** exécutable avant BB-01/02/03/08/09 et GO distinct. Les autres prérequis peuvent progresser en parallèle.
 
 | ID | Périmètre canonique | État (dernière preuve datée) | Prochaine preuve de sortie |
 | --- | --- | --- | --- |
