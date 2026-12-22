@@ -1,14 +1,15 @@
 """Hermetic pass-triage regressions: fake gh/just/uv, local bare origin."""
+
 from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/agent/pass_triage.py"
 
@@ -25,19 +26,26 @@ class TriageTests(unittest.TestCase):
         self.bin.mkdir()
         (self.base / "empty.gitconfig").write_text("", encoding="utf-8")
         self.env = os.environ.copy()
-        self.env.update({
-            "PATH": str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
-            "GIT_CONFIG_GLOBAL": str(self.base / "empty.gitconfig"),
-            "GIT_CONFIG_NOSYSTEM": "1",
-            "HOME": str(self.base),
-            "GH_PRS": str(self.base / "prs.json"),
-            "GH_MASTER": str(self.base / "master.json"),
-            "GH_CURRENT": str(self.base / "current.json"),
-            "GH_JOBS": str(self.base / "jobs.json"),
-            "FAKE_CALLS": str(self.base / "calls.log"),
-        })
-        self.git("init", "--bare", "--initial-branch=master", str(self.origin),
-                 cwd=self.base)
+        self.env.update(
+            {
+                "PATH": str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
+                "GIT_CONFIG_GLOBAL": str(self.base / "empty.gitconfig"),
+                "GIT_CONFIG_NOSYSTEM": "1",
+                "HOME": str(self.base),
+                "GH_PRS": str(self.base / "prs.json"),
+                "GH_MASTER": str(self.base / "master.json"),
+                "GH_CURRENT": str(self.base / "current.json"),
+                "GH_JOBS": str(self.base / "jobs.json"),
+                "FAKE_CALLS": str(self.base / "calls.log"),
+            },
+        )
+        self.git(
+            "init",
+            "--bare",
+            "--initial-branch=master",
+            str(self.origin),
+            cwd=self.base,
+        )
         self.git("init", "--initial-branch=master")
         self.git("config", "user.email", "agent-test@example.invalid")
         self.git("config", "user.name", "Agent Test")
@@ -53,17 +61,42 @@ class TriageTests(unittest.TestCase):
         self.git("commit", "-m", "feat: sample scope")
         self.sha = self.git("rev-parse", "HEAD").stdout.strip()
         self.set_gh(
-            prs=[{"number": 7, "headRefName": "feat/triage",
-                  "baseRefName": "master", "isDraft": True}],
-            master=[{"databaseId": 10, "status": "completed", "conclusion": "success",
-                     "headSha": "a" * 40},
-                    {"databaseId": 9, "status": "completed", "conclusion": "success",
-                     "headSha": "b" * 40}],
+            prs=[
+                {
+                    "number": 7,
+                    "headRefName": "feat/triage",
+                    "baseRefName": "master",
+                    "isDraft": True,
+                },
+            ],
+            master=[
+                {
+                    "databaseId": 10,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "headSha": "a" * 40,
+                },
+                {
+                    "databaseId": 9,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "headSha": "b" * 40,
+                },
+            ],
             current=[],
-            jobs={"jobs": [{"databaseId": 81, "conclusion": "failure",
-                             "steps": [{"number": 3, "conclusion": "failure"}]}]},
+            jobs={
+                "jobs": [
+                    {
+                        "databaseId": 81,
+                        "conclusion": "failure",
+                        "steps": [{"number": 3, "conclusion": "failure"}],
+                    },
+                ],
+            },
         )
-        self.make_fake("gh", '''
+        self.make_fake(
+            "gh",
+            """
 import json, os, pathlib, sys, time
 args = sys.argv[1:]
 with open(os.environ["FAKE_CALLS"], "a") as f:
@@ -87,18 +120,25 @@ elif args[:2] == ["run", "watch"]:
     time.sleep(float(os.environ.get("FAKE_WATCH_SLEEP", "0")))
     sys.exit(int(os.environ.get("FAKE_WATCH_EXIT", "0")))
 else: sys.exit(4)
-''')
-        self.make_fake("just", '''
+""",
+        )
+        self.make_fake(
+            "just",
+            """
 import os, sys, time
 with open(os.environ["FAKE_CALLS"], "a") as f: f.write("just " + " ".join(sys.argv[1:]) + "\\n")
 time.sleep(float(os.environ.get("FAKE_JUST_SLEEP", "0")))
 sys.exit(int(os.environ.get("FAKE_JUST_EXIT", "0")))
-''')
-        self.make_fake("uv", '''
+""",
+        )
+        self.make_fake(
+            "uv",
+            """
 import os, sys
 with open(os.environ["FAKE_CALLS"], "a") as f: f.write("uv " + " ".join(sys.argv[1:]) + "\\n")
 sys.exit(15)
-''')
+""",
+        )
 
     def make_fake(self, name, source):
         script = self.bin / name
@@ -106,19 +146,34 @@ sys.exit(15)
         script.chmod(0o700)
 
     def git(self, *args, cwd=None):
-        p = subprocess.run(["git", *args], cwd=cwd or self.root, env=self.env,
-                           capture_output=True, text=True, check=False)
+        p = subprocess.run(
+            ["git", *args],
+            cwd=cwd or self.root,
+            env=self.env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         self.assertEqual(p.returncode, 0, p.stderr)
         return p
 
     def cli(self, action, *options):
         return subprocess.run(
             [sys.executable, str(SCRIPT), action, "--root", str(self.root), *options],
-            cwd=self.root, env=self.env, capture_output=True, text=True, timeout=20)
+            cwd=self.root,
+            env=self.env,
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,  # les tests lisent le code de retour eux-mêmes
+        )
 
     def set_gh(self, **named):
         for key, value in named.items():
-            (self.base / (key + ".json")).write_text(json.dumps(value), encoding="utf-8")
+            (self.base / (key + ".json")).write_text(
+                json.dumps(value),
+                encoding="utf-8",
+            )
 
     def calls(self):
         file = self.base / "calls.log"
@@ -145,12 +200,22 @@ sys.exit(15)
         self.assertEqual(self.calls().count("just p0"), 1)
 
     def test_red_master_is_first_and_never_green_or_silent(self):
-        self.set_gh(master=[
-            {"databaseId": 12, "status": "completed", "conclusion": "failure",
-             "headSha": "c" * 40},
-            {"databaseId": 11, "status": "completed", "conclusion": "success",
-             "headSha": "b" * 40},
-        ])
+        self.set_gh(
+            master=[
+                {
+                    "databaseId": 12,
+                    "status": "completed",
+                    "conclusion": "failure",
+                    "headSha": "c" * 40,
+                },
+                {
+                    "databaseId": 11,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "headSha": "b" * 40,
+                },
+            ],
+        )
         self.assertIn("ITEM=MASTER_RED", self.cli("start").stdout)
         self.assertEqual(self.cli("check").returncode, 2)
         report = self.cli("report")
@@ -166,10 +231,16 @@ sys.exit(15)
         self.assertIn("CI=NOT_RUN", report.stdout)
 
     def test_running_master_waits_in_script_not_in_model(self):
-        self.set_gh(master=[
-            {"databaseId": 12, "status": "in_progress", "conclusion": None,
-             "headSha": "c" * 40}
-        ])
+        self.set_gh(
+            master=[
+                {
+                    "databaseId": 12,
+                    "status": "in_progress",
+                    "conclusion": None,
+                    "headSha": "c" * 40,
+                },
+            ],
+        )
         self.env["FAKE_WATCH_SLEEP"] = "0.25"
         first = self.cli("check", "--wait", "0.02")
         self.assertIn("ITEM=MASTER_RUNNING", first.stdout)
@@ -202,12 +273,26 @@ sys.exit(15)
         self.assertIn("PASS: PR_CREATE", self.cli("check", "--wait", "1").stdout)
         self.assertTrue(json.loads((self.base / "prs.json").read_text())[0]["isDraft"])
 
+    def test_branch_without_diff_never_creates_an_empty_pr(self):
+        self.set_gh(prs=[])
+        self.git("switch", "-c", "feat/empty", "origin/master")
+        out = self.cli("start").stdout
+        self.assertNotIn("ITEM=PR_CREATE", out)
+        self.assertIn("ITEM=P0", out)
+        self.assertNotIn("gh pr create", self.calls())
+
     def test_overlapping_pr_is_selected_before_pr_create(self):
-        self.set_gh(prs=[{
-            "number": 44, "headRefName": "feat/existing",
-            "baseRefName": "master", "isDraft": True,
-            "files": [{"path": "README.md"}],
-        }])
+        self.set_gh(
+            prs=[
+                {
+                    "number": 44,
+                    "headRefName": "feat/existing",
+                    "baseRefName": "master",
+                    "isDraft": True,
+                    "files": [{"path": "README.md"}],
+                },
+            ],
+        )
         started = self.cli("start")
         self.assertIn("ITEM=PR_EXISTING", started.stdout)
         self.assertIn("gh pr view 44", started.stdout)
@@ -215,28 +300,49 @@ sys.exit(15)
         self.assertNotIn("gh pr create", self.calls())
 
     def test_missing_pr_file_inventory_fails_closed(self):
-        self.set_gh(prs=[{
-            "number": 44, "headRefName": "feat/existing",
-            "baseRefName": "master", "isDraft": True,
-        }])
+        self.set_gh(
+            prs=[
+                {
+                    "number": 44,
+                    "headRefName": "feat/existing",
+                    "baseRefName": "master",
+                    "isDraft": True,
+                },
+            ],
+        )
         started = self.cli("start")
         self.assertEqual(started.returncode, 2)
         self.assertIn("PR_FILES_NON_VERIFIES", started.stderr)
 
     def test_two_overlapping_prs_never_pick_an_arbitrary_owner(self):
-        self.set_gh(prs=[
-            {"number": number, "headRefName": "feat/" + str(number),
-             "baseRefName": "master", "isDraft": True,
-             "files": [{"path": "README.md"}]} for number in (44, 45)
-        ])
+        self.set_gh(
+            prs=[
+                {
+                    "number": number,
+                    "headRefName": "feat/" + str(number),
+                    "baseRefName": "master",
+                    "isDraft": True,
+                    "files": [{"path": "README.md"}],
+                }
+                for number in (44, 45)
+            ],
+        )
         started = self.cli("start")
         self.assertEqual(started.returncode, 2)
         self.assertIn("PR_COMPATIBLE_AMBIGUE", started.stderr)
         self.assertNotIn("gh pr create", self.calls())
 
     def test_non_draft_pr_is_returned_to_draft(self):
-        self.set_gh(prs=[{"number": 7, "headRefName": "feat/triage",
-                           "baseRefName": "master", "isDraft": False}])
+        self.set_gh(
+            prs=[
+                {
+                    "number": 7,
+                    "headRefName": "feat/triage",
+                    "baseRefName": "master",
+                    "isDraft": False,
+                },
+            ],
+        )
         self.assertIn("ITEM=PR_NOT_DRAFT", self.cli("start").stdout)
         self.assertIn("PASS: PR_NOT_DRAFT", self.cli("check", "--wait", "1").stdout)
         self.assertTrue(json.loads((self.base / "prs.json").read_text())[0]["isDraft"])
@@ -318,21 +424,38 @@ sys.exit(15)
         self.assertIn("supports_reasoning: false", p.stdout)
         self.assertIn("drop_params: true", p.stdout)
         self.assertIn('"gpt-4.1": {"budget_limit": 0.5, "time_period": "1d"}', p.stdout)
-        self.assertIn('"gpt-5.3-codex": {"budget_limit": 2.0, "time_period": "1d"}', p.stdout)
+        self.assertIn(
+            '"gpt-5.3-codex": {"budget_limit": 2.0, "time_period": "1d"}',
+            p.stdout,
+        )
         self.assertIn('"claude": {"budget_limit": 3.0, "time_period": "1d"}', p.stdout)
         self.assertIn("EXEMPLE_NON_DEPLOYE", p.stdout)
 
     def test_no_model_can_infer_success_from_failures(self):
-        self.set_gh(current=[{"databaseId": 33, "headSha": self.sha,
-                             "status": "completed", "conclusion": "failure"}])
+        self.set_gh(
+            current=[
+                {
+                    "databaseId": 33,
+                    "headSha": self.sha,
+                    "status": "completed",
+                    "conclusion": "failure",
+                },
+            ],
+        )
         self.assertIn("ITEM=PR_RED", self.cli("start").stdout)
         self.assertIn("ICONE=❌", self.cli("report").stdout)
 
     def test_first_failed_job_is_reported_without_log_contents(self):
-        self.set_gh(master=[
-            {"databaseId": 99, "status": "completed", "conclusion": "failure",
-             "headSha": "a" * 40},
-        ])
+        self.set_gh(
+            master=[
+                {
+                    "databaseId": 99,
+                    "status": "completed",
+                    "conclusion": "failure",
+                    "headSha": "a" * 40,
+                },
+            ],
+        )
         self.assertIn("ITEM=MASTER_RED", self.cli("start").stdout)
         p = self.cli("check")
         self.assertEqual(p.returncode, 2)
@@ -343,10 +466,23 @@ sys.exit(15)
 
     def test_missing_steps_are_never_reported_as_success(self):
         self.set_gh(
-            master=[{"databaseId": 99, "status": "completed",
-                     "conclusion": "failure", "headSha": "a" * 40}],
-            jobs={"jobs": [{"databaseId": 81, "conclusion": "failure",
-                            "steps": None}]},
+            master=[
+                {
+                    "databaseId": 99,
+                    "status": "completed",
+                    "conclusion": "failure",
+                    "headSha": "a" * 40,
+                },
+            ],
+            jobs={
+                "jobs": [
+                    {
+                        "databaseId": 81,
+                        "conclusion": "failure",
+                        "steps": None,
+                    },
+                ],
+            },
         )
         self.assertIn("ITEM=MASTER_RED", self.cli("start").stdout)
         p = self.cli("check")
@@ -356,10 +492,22 @@ sys.exit(15)
 
     def test_skipped_master_cannot_make_current_pr_ci_pass(self):
         self.set_gh(
-            master=[{"databaseId": 10, "status": "completed",
-                     "conclusion": "skipped", "headSha": "a" * 40}],
-            current=[{"databaseId": 11, "status": "completed",
-                      "conclusion": "success", "headSha": self.sha}],
+            master=[
+                {
+                    "databaseId": 10,
+                    "status": "completed",
+                    "conclusion": "skipped",
+                    "headSha": "a" * 40,
+                },
+            ],
+            current=[
+                {
+                    "databaseId": 11,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "headSha": self.sha,
+                },
+            ],
         )
         self.assertIn("ITEM=P0", self.cli("start").stdout)
         self.assertIn("PASS: P0", self.cli("check", "--wait", "1").stdout)
@@ -369,10 +517,16 @@ sys.exit(15)
         self.assertIn("SILENCE=INTERDIT", reported)
 
     def test_old_sha_failed_pr_run_is_not_our_failure(self):
-        self.set_gh(current=[{
-            "databaseId": 35, "headSha": "f" * 40,
-            "status": "completed", "conclusion": "failure",
-        }])
+        self.set_gh(
+            current=[
+                {
+                    "databaseId": 35,
+                    "headSha": "f" * 40,
+                    "status": "completed",
+                    "conclusion": "failure",
+                },
+            ],
+        )
         self.assertIn("ITEM=P0", self.cli("start").stdout)
         report = self.cli("report").stdout
         self.assertIn("ICONE=⚠️", report)
@@ -390,14 +544,22 @@ sys.exit(15)
 
     def test_red_master_overrides_current_green(self):
         self.set_gh(
-            master=[{
-                "databaseId": 39, "status": "completed",
-                "conclusion": "failure", "headSha": "c" * 40,
-            }],
-            current=[{
-                "databaseId": 38, "status": "completed",
-                "conclusion": "success", "headSha": self.sha,
-            }],
+            master=[
+                {
+                    "databaseId": 39,
+                    "status": "completed",
+                    "conclusion": "failure",
+                    "headSha": "c" * 40,
+                },
+            ],
+            current=[
+                {
+                    "databaseId": 38,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "headSha": self.sha,
+                },
+            ],
         )
         self.assertIn("ITEM=MASTER_RED", self.cli("start").stdout)
         report = self.cli("report").stdout
