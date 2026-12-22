@@ -29,6 +29,25 @@ test("pre-commit failure excerpt keeps the last actionable lines at a fixed budg
   );
 });
 
+test("failure excerpt redacts HTTP credentials and secrets", () => {
+  const input = [
+    "Hook......................................Failed",
+    "Authorization: Bearer abc",
+    "Set-Cookie: session=abc",
+    "url?token=abc",
+    "ERROR: kept",
+  ].join("\n");
+  const args = ["-v", "max=10", "-f", fileURLToPath(source)];
+  const result = spawnSync("awk", args, { input, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /abc/);
+  assert.match(result.stdout, /ERROR: kept/);
+  assert.equal(
+    result.stdout.match(/\[redacted sensitive diagnostic\]/g)?.length,
+    3,
+  );
+});
+
 test("missing failure marker requires caller fallback instead of false success", () => {
   const args = ["-v", "max=4", "-f", fileURLToPath(source)];
   const result = spawnSync("awk", args, {
