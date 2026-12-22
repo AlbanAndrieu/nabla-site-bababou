@@ -32,3 +32,5 @@ Aucun téléchargement de navigateur implicite. Si la Preview est protégée, ut
 ## Reçu
 
 21/12/2026 : `node --test unit-tests/homeCardsRecette.test.mjs` PASS (5/5) sur la base `48838e4d` plus modifications documentaires ; code existant vérifié, aucune fonctionnalité nouvelle. Liste Playwright énumérée localement, navigateurs **NOT_RUN** : Preview et recette Workstation indisponibles ici. Le mainteneur complète SHA, URL privée, date et résultats lors de la prochaine réception, sans exporter de contenu familial.
+
+22/12/2026, Workstation : build de production local du code `48838e4d` (seule la doc diffère), `CI=1 just homepage-validation` : premier passage 175 PASS / 5 FAIL Chromium — requêtes vers `app.strix.ai` (badge Strix, #346) sur les pages de revue. Badge remplacé par un lien texte, `img-src` resserré : **180/180 PASS** Chromium, Firefox, WebKit. Preview Vercel protégée NOT_RUN (secret de contournement disponible seulement dans GitHub) ; contrôle manuel impression/anciennes URL NOT_RUN.

@@ -52,8 +52,8 @@ test("roadmap and engineering reference the same active BB items and canonical r
   );
   assert.equal(
     roadmapIds.length,
-    11,
-    "Canonical backlog must contain eleven decisions",
+    12,
+    "Canonical backlog must contain twelve decisions",
   );
   assert.equal(new Set(roadmapIds).size, roadmapIds.length);
   assert.deepEqual(engineeringIds, roadmapIds);

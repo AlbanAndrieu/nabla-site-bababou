@@ -30,3 +30,5 @@ Comparer localement les cartes à la source approuvée `public/arf.json`, sans e
 ## Reçu
 
 21/12/2026 : contrats unitaires contacts et confidentialité/langues PASS ; scénarios Playwright énumérés uniquement. Parité visuelle, clavier et Preview **NOT_RUN** depuis la devbox (réception Workstation indisponible). Mainteneur : compléter SHA/date et verdict à la prochaine Preview autorisée, sans données nominatives dans le reçu.
+
+22/12/2026, Workstation : même build, `tests/people-contacted.spec.ts` **11 PASS, 1 SKIP** sur trois moteurs. Parité visuelle manuelle avec `public/arf.json` NOT_RUN ; aucune redirection.

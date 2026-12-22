@@ -32,3 +32,5 @@ Compléter manuellement le zoom natif 200 % : le test responsive agrandit la pol
 ## Reçu
 
 21/12/2026 : contrats source axe, clavier, footer/SEO et encodage Preview exécutés avec succès depuis la devbox. `just homepage-validation-list` énumère 300 tests sans les exécuter. Navigateurs, zoom natif, PDF et Preview **NOT_RUN** : réception Workstation non disponible ici. Mainteneur : compléter SHA/date/résultats à la prochaine Preview autorisée ; aucune acceptation implicite.
+
+22/12/2026, Workstation : axe, clavier, responsive 320 px et SEO inclus dans les 180 PASS de `just homepage-validation` (trois moteurs). Production relue dans un navigateur : CSP appliquée, HSTS, canonical `https://bababou.com/`. Zoom natif 200 % et PDF manuels NOT_RUN.
