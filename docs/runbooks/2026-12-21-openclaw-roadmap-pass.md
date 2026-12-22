@@ -36,4 +36,15 @@ Les deux derniers runs CI (Quality and Security) de master lus le 21/12 sont SUC
 
 ## Limite de publication et reprise
 
-Le moteur refuse une nouvelle Draft pour un lot exclusivement documentaire : aucun défaut applicatif reproduit, aucun code artificiel ajouté. BB-11 reste au prochain passage coder selon `docs/roadmap.md` (ligne BB-11), après la borne d’itération ; aucun travail sur les archives dans cette passe. Les recettes restent ouvertes auprès du mainteneur Workstation ; la reprise de publication dépend des portes obligatoires et d’un lot de code pertinent, pas d’un contournement du refus.
+Le moteur refuse une nouvelle Draft pour un lot exclusivement documentaire : aucun défaut applicatif reproduit, aucun code artificiel ajouté. BB-11 n’a pas été traité par cette passe de l’après-midi ; ses contrats ont été exécutés par la passe du matin (ci-dessous). Les recettes restent ouvertes auprès du mainteneur Workstation ; la reprise de publication dépend des portes obligatoires et d’un lot de code pertinent, pas d’un contournement du refus.
+
+## Passe du matin (09:44–09:53, reprise le 22/12)
+
+Une passe antérieure du même jour, coupée avant publication, avait traité BB-03, BB-05/BB-11 et BB-10 en plus du même diagnostic DAST. Son travail utile est repris ici sans doublon de fiche : BB-11 rejoint la [fiche BB-05](../recettes/bb05-contacts.md) et BB-10 reçoit sa [fiche PT-01](../recettes/bb10-parite-agents.md).
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-11 | RUNTIME | Parité statique des 13 messages PASS (11 contrats) ; impression/PDF, Preview et revue éditoriale non reçues | `docs/recettes/bb05-contacts.md`, mainteneur à la prochaine Preview autorisée |
+| BB-10 | RUNTIME | 38 tests Python, 4 contrats coordination/CSS et auto-test synthétique PASS ; révision installée et parité PT-01 non reçues, responsabilité externe au dépôt | `docs/recettes/bb10-parite-agents.md`, mainteneur nabla-openclaw puis Workstation |
+
+Vérifications de cette passe : contrats BB-03 (cartes, audiences, contrôles) 23/23 PASS, `npm run check:prebuild` PASS (862/862), `just p0` PASS (299/299), `just quality-fix` FAIL d’environnement (même 403 proxy). Aucun hotspot mesuré justifiant un refactoring BB-10 ; aucune modification ni activation du moteur externe.

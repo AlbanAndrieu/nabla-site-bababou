@@ -14,13 +14,15 @@ Depuis le clone du SHA candidat, vérifier son identité et utiliser la Preview 
 
 ```bash
 git rev-parse HEAD
-node --test unit-tests/homeCardsRecette.test.mjs
+node --test unit-tests/homeCardsRecette.test.mjs \
+  unit-tests/homeAudienceSplit.test.mjs unit-tests/homeAudienceUx.test.mjs \
+  unit-tests/homePreviewControlsContract.test.mjs
 just homepage-validation-list
 : "${BASE_URL:?URL Preview autorisée du SHA candidat requise}"
 BASE_URL="$BASE_URL" just homepage-validation
 ```
 
-Aucun téléchargement de navigateur implicite. Si la Preview est protégée, utiliser exclusivement l’accès approuvé de la Workstation, sans copier de secret dans un reçu.
+Ne pas lancer `home-cutover-verify` ni activer de variable de bascule ; en cas de 403/429/challenge, noter la recette bloquée sans contourner le filtrage. Aucun téléchargement de navigateur implicite. Si la Preview est protégée, utiliser exclusivement l’accès approuvé de la Workstation, sans copier de secret dans un reçu.
 
 ## Critères d'acceptation
 
@@ -32,5 +34,7 @@ Aucun téléchargement de navigateur implicite. Si la Preview est protégée, ut
 ## Reçu
 
 21/12/2026 : `node --test unit-tests/homeCardsRecette.test.mjs` PASS (5/5) sur la base `48838e4d` plus modifications documentaires ; code existant vérifié, aucune fonctionnalité nouvelle. Liste Playwright énumérée localement, navigateurs **NOT_RUN** : Preview et recette Workstation indisponibles ici. Le mainteneur complète SHA, URL privée, date et résultats lors de la prochaine réception, sans exporter de contenu familial.
+
+21/12/2026 (passe du matin, devbox) : 23/23 contrats cartes, audiences et contrôles natifs PASS ; navigateurs NOT_RUN.
 
 22/12/2026, Workstation : build de production local du code `48838e4d` (seule la doc diffère), `CI=1 just homepage-validation` : premier passage 175 PASS / 5 FAIL Chromium — requêtes vers `app.strix.ai` (badge Strix, #346) sur les pages de revue. Badge remplacé par un lien texte, `img-src` resserré : **180/180 PASS** Chromium, Firefox, WebKit. Preview Vercel protégée NOT_RUN (secret de contournement disponible seulement dans GitHub) ; contrôle manuel impression/anciennes URL NOT_RUN.

@@ -1,5 +1,10 @@
 # Roadmap pass 2026-12-05
 
+Archive des blocages constatés à cette date, non file active. Pour DAST/Quality,
+voir la [réconciliation du 21/12](2026-12-21-openclaw-roadmap-pass.md) et la
+[roadmap canonique](../roadmap.md). Les commandes et absences de runs ci-dessous
+ne décrivent pas nécessairement l’état actuel.
+
 | item         | classe     | blocage                                       | question ou commande de réception                       |
 |-------------|------------|-----------------------------------------------|--------------------------------------------------------|
 | BB-04        | DÉCISION   | GO de bascule `/` distinct non accordé         | Autoriser la bascule `/` vers l’accueil React après validation BB-01/02/03/08/09 ? |

@@ -4,7 +4,9 @@ La [roadmap principale](roadmap.md) conserve les priorités BB-xx ; cet index ne
 
 | Item | Fiche | État | Responsable et déclencheur |
 | --- | --- | --- | --- |
-| BB-02 — DAST Production | `docs/recettes/bb02-dast-production.md` ([recette](recettes/bb02-dast-production.md)) | Métadonnées reçues ; rapport courant et import NOT_RUN | Mainteneur, prochaine session Workstation avec accès aux artefacts privés |
-| BB-03 — parité React | `docs/recettes/bb03-react-preview.md` ([recette](recettes/bb03-react-preview.md)) | Contrats source PASS ; Preview NOT_RUN | Mainteneur, prochaine Preview autorisée au SHA exact |
-| BB-09 — accessibilité | `docs/recettes/bb09-accessibilite.md` ([recette](recettes/bb09-accessibilite.md)) | Contrats source PASS ; navigateurs/zoom/PDF NOT_RUN | Mainteneur, prochaine Preview autorisée au SHA exact |
-| BB-05 — contacts | `docs/recettes/bb05-contacts.md` ([recette](recettes/bb05-contacts.md)) | Contrats source PASS ; parité Preview NOT_RUN | Mainteneur, prochaine Preview autorisée au SHA exact |
+| BB-02 — DAST Production | `docs/recettes/bb02-dast-production.md` ([recette](recettes/bb02-dast-production.md)) | Rapport courant lu le 22/12 (0 HIGH, 5 MEDIUM) ; import Trivy reçu, ZAP/Nuclei sans constat importable ; 5 MEDIUM ouverts | Mainteneur, qualification des 5 MEDIUM puis recette Preview exact-SHA |
+| BB-03 — parité React | `docs/recettes/bb03-react-preview.md` ([recette](recettes/bb03-react-preview.md)) | Build local 180/180 PASS (22/12) ; Preview Vercel, impression et anciennes URL NOT_RUN | Mainteneur, prochaine Preview autorisée au SHA exact |
+| BB-09 — accessibilité | `docs/recettes/bb09-accessibilite.md` ([recette](recettes/bb09-accessibilite.md)) | Axe/clavier/320 px/SEO PASS sur build local (22/12) ; zoom natif 200 % et PDF NOT_RUN | Mainteneur, prochaine Preview autorisée au SHA exact |
+| BB-05 — contacts | `docs/recettes/bb05-contacts.md` ([recette](recettes/bb05-contacts.md)) | E2E 11 PASS, 1 SKIP sur build local (22/12) ; parité visuelle et Preview NOT_RUN | Mainteneur, prochaine Preview autorisée au SHA exact |
+| BB-11 — archives | `docs/recettes/bb05-contacts.md` ([recette](recettes/bb05-contacts.md)) | E2E 27/27 PASS sur build local (22/12) ; impression/PDF, Preview et revue éditoriale NOT_RUN | Mainteneur, prochaine Preview autorisée au SHA exact |
+| BB-10 / PT-01 — parité agents | `docs/recettes/bb10-parite-agents.md` ([recette](recettes/bb10-parite-agents.md)) | 38 tests Python, 4 contrats et auto-test PASS (22/12) ; parité déployée NOT_RUN | Mainteneur nabla-openclaw pour l'extension et ses preuves, puis Workstation |
