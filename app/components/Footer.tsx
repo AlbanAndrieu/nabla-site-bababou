@@ -75,14 +75,8 @@ export default function Footer({
         target="_blank"
         rel="noopener noreferrer"
       >
-        {/* biome-ignore lint/performance/noImgElement: SVG tiers de taille fixe, next/image n'optimise pas les SVG. */}
-        <img
-          src="https://app.strix.ai/trust/58fe2924-8a3e-44a9-8777-33d62ef753d4/badge.svg"
-          alt="Secured by Strix"
-          width={210}
-          height={48}
-          loading="lazy"
-        />
+        {/* Texte, pas l'image app.strix.ai : aucune requête tierce avant un clic (vie privée). */}
+        Secured by Strix
       </a>
       <nav className={styles.actions} aria-label={navigationAriaLabel}>
         <ActionLink href={homeHref}>
