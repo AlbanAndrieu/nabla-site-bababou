@@ -66,3 +66,11 @@ désormais l’API REST paginée ; un inventaire incomplet reste un refus et
 l’erreur nomme la commande sans ses arguments. **45/45** tests Python.
 `gh pr ready --undo` (GraphQL uniquement) reste réservé à la Workstation.
 Diagnostic d’oscillation corrigé sous `mawk`. Parité PT-01 toujours **NOT_RUN**.
+
+23/12/2026, session cloud, tâche 1b.2 : un seul comportement retenu pour
+`quality-log-excerpt.awk`, début **et** fin de la sortie du **premier** hook en
+échec. Les dernières lignes seules (Bababou) montraient des hooks réussis ; les
+premières seules (Alban) coupaient l’erreur finale. `--fix` utilise le même
+extrait. Masquage désormais insensible à la casse : `authorization:`,
+`set-cookie:`, `GITHUB_TOKEN=` et `Password:` sortaient en clair. Le fichier
+d’Alban garde ce défaut jusqu’au report : 1b.2 reste ouverte.

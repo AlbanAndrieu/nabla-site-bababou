@@ -39,3 +39,5 @@ Examiner localement le rapport assaini et consigner seulement les agrégats par 
 
 
 23/12/2026, devbox : run `51343100455` CANCELLED pendant ZAP ; run suivant `51343753274` SUCCESS sur `6d4ac71b`, scan et conservation privée SUCCESS, artefact `zap-production-safe-51343753274` présent et non expiré. Projection/import SKIPPED. `gh run view 51343100455 --log-failed` et `--log` ne renvoient aucun contenu : cause de l’annulation non prouvée. Rapport courant non téléchargé (**NOT_RUN**, lecture privée réservée à la Workstation) ; aucun nouveau décompte inféré de la réception du 22/12.
+
+23/12/2026, session cloud : [Production DAST #51401791354](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/51401791354) SUCCESS sur `7f280138` (`master`, version 0.27.2). Statut public du commit : **0 HIGH, 5 MEDIUM, 3 LOW, 6 INFO**. Rapport détaillé non téléchargé : identité des règles avec les 5 MEDIUM du 22/12 **non vérifiée**. Projection/import SKIPPED.
