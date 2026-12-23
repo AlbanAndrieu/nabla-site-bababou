@@ -10,6 +10,15 @@ La page Next.js `/nre` et ses variantes `/en/nre`, `/de/nre` et `/no/nre` utilis
 - **Contexte judiciaire déclaré** : suspension des visites en Allemagne signalée du 26/02/2026 au 25/02/2027, **texte intégral/dispositif non vérifié** ici. Ne pas présenter les mois suivants comme des refus illicites ni comme des visites judiciairement exigibles sans examen du titre applicable.
 - **Résultat à date** : 116 dates visibles au 31/10/2026, **109 visites déclarées manquées** (101 historiques + 8 déclarées en 2026), six exceptions historiques et une date antérieure. Au 14/11/2026 : 117 dates, **110 visites déclarées manquées** (101 + 9), six exceptions et une date antérieure.
 
+## Décision allemande de février 2026 — ajout du 23 décembre 2026
+
+À la demande explicite du propriétaire, `/nre` (FR/EN/DE/NO) indique que les autorités allemandes refusent toujours de lui communiquer cette décision malgré ses demandes, sa contestation et sa demande d'appel, et qu'il a versé **4 000 €** à une avocate restée sans nouvelle.
+
+- Déclarations à la première personne ; aucune pièce rapprochée, `NRE_REPORTED_SUSPENSION.verified` reste `false`.
+- Le propriétaire a approuvé la publication de **ce seul montant, sur cette seule page** : elle ne lève pas la protection des autres données financières.
+- L'avocate n'est ni nommée ni identifiable. Le texte décrit les faits (somme versée, absence de nouvelle) sans lui prêter d'intention.
+- Dates des demandes, de la contestation, de l'appel et du versement : non fournies, donc non affichées.
+
 ## Plaintes déclarées depuis 2017
 
 La page indique désormais en première personne que des plaintes ont été déposées en **France, en Norvège et en Allemagne depuis le jugement du 31 mars 2017**. Le document français déjà présent reste lié ; il n'est pas présenté comme preuve d'une condamnation ou d'un résultat définitif.

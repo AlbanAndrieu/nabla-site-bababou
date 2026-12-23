@@ -42,4 +42,4 @@ issue de cette initialisation. Appliquer les gates locales et les PR Draft.
 | BB-07 ; BB-01/06 et BB-04 conditionnels | [prepare-private-access-gates](changes/prepare-private-access-gates/tasks.md) |
 | BB-12 | [add-webmcp-public-tools](changes/add-webmcp-public-tools/tasks.md) |
 
-BB-01 et BB-06 restent en attente propriétaire ; BB-07 préparation seulement ; BB-04 NO-GO. Les reçus Quality, Nuclei, WAF débit et mesures déjà intégrés restent historiques, sans nouvelle exécution automatique.
+BB-01 reste en attente propriétaire ; BB-06 partiel ; BB-07 préparation seulement ; BB-04 NO-GO. Les reçus Quality, Nuclei, WAF débit et mesures déjà intégrés restent historiques, sans nouvelle exécution automatique.

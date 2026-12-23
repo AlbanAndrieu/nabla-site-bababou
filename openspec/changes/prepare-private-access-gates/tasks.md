@@ -3,6 +3,10 @@
 ## 1. Résidus à réceptionner
 
 - [ ] 1.1 [BB-07] Préparer les tests de Cloudflare Access/MFA et ACL par ressource, vérification issuer/audience/expiration, refus 401/403, révocation, non-cache public et rollback, avec données synthétiques ; ouverture ou compte réel restent réservés au propriétaire.
+- [ ] 1.3 [BB-07] Accès invités à échéance (demande du 23/12) : l'infrastructure suit [add-expiring-guest-access](https://github.com/AlbanAndrieu/nabla-compose/blob/master/openspec/changes/add-expiring-guest-access/tasks.md) dans nabla-compose (Cloudflare, OpenWebUI, OpenRAG, OpenHands, équipe LiteLLM GPT-4.1). Ici : fournir les références publiques des pièces choisies par personne, sans identité.
+- [ ] 1.4 [BB-07] Propriétaire : autoriser ou refuser l'envoi de chaque pièce à GPT-4.1, modèle externe que le plan d'ouverture interdit aujourd'hui.
+- [ ] 1.5 [BB-07] Remplacer `infra/cloudflare/nre-evidence-access.tf`, modèle inactif sans date de fin, par le registre de nabla-compose une fois la passerelle reçue ; ne pas maintenir deux sources.
+- [x] 1.6 [BB-06] Décision allemande de février 2026 : refus de communication et avocate sans nouvelle, publiés en FR/EN/DE/NO à la demande du propriétaire (23/12). Les autres faits NRE restent à vérifier.
 - [ ] 1.2 [BB-01/BB-06/BB-04] Maintenir BB-01/06 en attente de décision pièce par pièce ; ne pas réactiver ces travaux. BB-04 NO-GO : exiger réception BB-01/02/03/08/09, canonical/hreflang, rollback et GO distinct. Préserver `/`, originaux et 404.
 
 ## 2. Validation et clôture

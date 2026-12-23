@@ -27,6 +27,11 @@
       "judgment": "Zum französischen Strafrecht siehe",
       "document": "Anzeigedokument aus Frankreich (PDF)"
     },
+    "germanDecision": {
+      "heading": "Deutsche Entscheidung vom Februar 2026: weiterhin nicht ausgehändigt",
+      "refusal": "Trotz meiner zahlreichen Anfragen, meines Widerspruchs und meines Antrags auf Berufung weigern sich die deutschen Behörden weiterhin, mir die Entscheidung vom Februar 2026 auszuhändigen.",
+      "lawyer": "Ich habe einer Anwältin, die ich in dieser Sache kontaktiert hatte, 4.000 € gezahlt. Bis heute habe ich nichts von ihr gehört."
+    },
     "note": {
       "heading": "Warum ich diese Bemühungen öffentlich mache",
       "p1": "Ich veröffentliche diese Übersicht, um meine wiederholten Versuche, meine Tochter zu sehen, sichtbar zu machen. Nach meiner Darstellung beruht unsere Trennung weder auf Desinteresse noch auf dem Verzicht auf meine Verantwortung als Vater.",
@@ -82,7 +87,7 @@
       "scope": "In Frankreich werden zwei Aufenthalte von je sieben Tagen und einer von 28 Tagen mit 24 Stunden pro Anwesenheitstag angesetzt. Genaue Daten fehlen noch.",
       "source": "In Deutschland wurden ein Wiedersehen von etwa einer Stunde und ein späteres Wochenende von etwa 24 Stunden gemeldet. In Norwegen werden ungefähr drei einstündige Treffen berichtet; ihre Daten sind unbekannt, daher werden sie nur einmal in der Gesamtschätzung und nicht einzelnen Kalenderkarten zugeordnet.",
       "refresh": "Die Uhr aktualisiert sich jede Sekunde; die Terminliste folgt dem aktuellen Pariser Datum.",
-      "suspension": "Eine Aussetzung des Umgangs in Deutschland vom 26. Februar 2026 bis 25. Februar 2027 wurde berichtet, ohne überprüfte Originalentscheidung. Die Verweigerungen 2026 beruhen auf den Angaben des Vaters, nicht auf einem Nachweis der Missachtung eines vollstreckbaren Beschlusses.",
+      "suspension": "Eine Aussetzung des Umgangs in Deutschland vom 26. Februar 2026 bis 25. Februar 2027 wurde berichtet, die Entscheidung wurde mir trotz meiner Anfragen jedoch nicht ausgehändigt, ihr Wortlaut ist hier nicht überprüft. Die Verweigerungen 2026 beruhen auf den Angaben des Vaters, nicht auf einem Nachweis der Missachtung eines vollstreckbaren Beschlusses.",
       "beforeOrder": "Der Eintrag März 2017 liegt vor der Entscheidung vom 31. März 2017 und muss geprüft werden.",
       "intro": "Nach meiner Darstellung wurden die vorgesehenen zehn Stunden pro Wochenende nie eingehalten; seltene Treffen dauerten etwa eine Stunde.",
       "live": "Live-Aktualisierung",

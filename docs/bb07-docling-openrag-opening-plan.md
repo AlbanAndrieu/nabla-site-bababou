@@ -43,6 +43,12 @@ Le site public ne change pas : les liens « Demander l'accès » (`SITE-DOC-*`) 
 
 Statuts : CODED/TESTED/DEPLOYED/ACCEPTED = **NOT_RUN** pour l'instant.
 
+## Accès invités à échéance — demande du 23/12
+
+Personnes encore inconnues (avocat, expert) : registre Git sans identité, date de fin obligatoire (90 jours au plus), approbation de chaque session, équipe LiteLLM GPT-4.1 plafonnée. Code, tâches et blocages : [add-expiring-guest-access](https://github.com/AlbanAndrieu/nabla-compose/blob/master/openspec/changes/add-expiring-guest-access/design.md) dans nabla-compose. Toutes les applications restent fermées.
+
+**À trancher :** ce plan interdit l'envoi d'une pièce à un modèle externe, alors que GPT-4.1 en est un. L'interdiction reste la règle jusqu'à décision pièce par pièce.
+
 ## Réception préparée le 23/12
 
 [Matrice synthétique Workstation](recettes/bb07-acces-prive.md) : tests JWT/ACL,

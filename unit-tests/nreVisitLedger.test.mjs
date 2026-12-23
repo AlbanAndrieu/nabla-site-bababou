@@ -485,7 +485,7 @@ test("the public page uses live client recomputation and retains legal source", 
   const page = read("app/[locale]/nre/page.tsx");
   const history = read("app/[locale]/nre/NreHistory.tsx");
   const hours = read("app/[locale]/nre/NreLiveHours.tsx");
-  assert.match(page, /<NreHistory /);
+  assert.match(page, /<NreHistory\s/);
   assert.match(page, /<NreAdvocacy copy=\{copy\}/);
 
   assert.match(history, /completeNreInventory/);
