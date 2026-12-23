@@ -120,3 +120,53 @@ test("BB-03 accessibility: every gallery link has a unique accessible name and k
     /rel=\{\s*card\.href\.startsWith\("https:\/\/"\)\s*\?\s*"noopener noreferrer"\s*:\s*undefined\s*\}/,
   );
 });
+
+test("BB-03 : une image suivante reste visible après l’échec de la précédente", async () => {
+  const { default: ts } = await import("typescript");
+  const { runInNewContext } = await import("node:vm");
+  let state = null;
+  const exports = {};
+  const jsx = (type, props) => ({ type, props });
+  const source = ts.transpileModule(
+    read("components/home/GalleryCardMedia.tsx"),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        jsx: ts.JsxEmit.ReactJSX,
+      },
+    },
+  ).outputText;
+  runInNewContext(source, {
+    exports,
+    require(name) {
+      if (name === "react/jsx-runtime") return { jsx, jsxs: jsx };
+      if (name === "react")
+        return {
+          useState: (initial) => {
+            if (state === null) state = initial;
+            return [
+              state,
+              (value) => {
+                state = value;
+              },
+            ];
+          },
+        };
+      if (name === "next/image") return { default: "image" };
+      if (name.endsWith(".module.css")) return { default: {} };
+      throw new Error("Import inattendu : " + name);
+    },
+  });
+  const render = (image) => exports.default({ image }).props.children;
+  assert.equal(render("/first.png").type, "image");
+  render("/first.png").props.onError();
+  assert.equal(
+    render("/first.png").props["data-gallery-media-fallback"],
+    "error",
+  );
+  assert.equal(render("/next.png").type, "image");
+  assert.equal(
+    render(null).props["data-gallery-media-fallback"],
+    "placeholder",
+  );
+});

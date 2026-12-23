@@ -1,0 +1,54 @@
+# Passe roadmap du 23 décembre 2026
+
+## Diagnostic BB-02 — CI_ROUGE
+
+Le run imposé `51343100455` est CANCELLED pendant ZAP sur `6f118065`.
+Les commandes `gh run view 51343100455 --log-failed` et `--log` rendent
+une sortie vide. Le run suivant `51343753274` est SUCCESS sur `6d4ac71b` :
+précontrôle, ZAP et conservation privée réussis, projection/import SKIPPED.
+Remplacement par concurrence probable, non prouvé. Aucun défaut applicatif
+reproduit ; aucun changement de workflow ou contrôle de sécurité justifié.
+
+Quality `51342909483` SUCCESS sur `6f118065` ; le précédent `51342750028`
+est FAILURE sur `6d000d72`. Pas deux derniers Quality SUCCESS ; aucune
+clôture de panne ni réception de la branche déduite.
+
+## Consolidation
+
+- Statuts/preuves : BB-02 référence le dernier run et distingue annulation,
+  scan réussi et rapport non lu.
+- Doublons/obsolètes : les agrégats du 22/12 restent historiques ; la fiche
+  existante est actualisée, sans nouveau backlog ni duplication de recette.
+- Priorité : recevoir le rapport courant et les reçus indépendants avant
+  toute conclusion sur les cinq MEDIUM ou l’import.
+- Refactoring/performance non effectué : aucun défaut ou chemin coûteux
+  reproduit ; coder reprend sur preuve ciblée, aucun gain inventé.
+
+## Dépendances restantes
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-02 — rapport DAST | RUNTIME | Rapport privé courant NOT_RUN sur devbox ; projection/import SKIPPED | `docs/recettes/bb02-dast-production.md`, mainteneur Workstation à la prochaine réception privée |
+
+| BB-03 | RUNTIME | Correctif de fallback vérifié hors navigateur ; Preview du correctif et impression NOT_RUN, accès Preview indisponible ici | docs/recettes/bb03-react-preview.md ; mainteneur Workstation à la prochaine Preview autorisée |
+
+## Correctif BB-03
+
+`GalleryCardMedia` conservait un booléen d’échec après changement de source.
+Le test exécute le composant transpilé avec un état React simulé : source initiale,
+erreur, nouvelle source, absence de source. Rouge avant (`span` au lieu
+d’image), vert après : l’erreur est associée uniquement à la source fautive.
+Aucune dépendance ajoutée ni pièce familiale modifiée. Pas de benchmark :
+correctif de justesse sans gain de performance revendiqué.
+
+| BB-09 | RUNTIME | Contrats accessibilité, traductions et SEO PASS ; zoom natif et PDF manuels NOT_RUN, absence de recette Workstation | docs/recettes/bb09-accessibilite.md ; mainteneur Workstation à la prochaine Preview autorisée |
+
+| BB-05 | RUNTIME | Contrats de migration et ressources PASS ; parité visuelle et Preview NOT_RUN depuis la devbox | docs/recettes/bb05-contacts.md ; mainteneur Workstation à la prochaine Preview autorisée |
+
+| BB-11 | RUNTIME | Contrats des migrations publiques PASS ; impression/PDF, Preview et revue éditoriale NOT_RUN depuis la devbox | docs/recettes/bb05-contacts.md ; mainteneur Workstation à la prochaine Preview autorisée |
+
+## Vérifications du lot
+
+Contrats locaux exécutés ; aucune recette navigateur ni déploiement.
+Les sources publiques et privées, archives et anciennes URL sont inchangées.
+La réception existante du 22/12 reste historique, non renouvelée.

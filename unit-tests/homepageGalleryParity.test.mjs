@@ -93,8 +93,8 @@ test("gallery images have an accessible, network-free rendering fallback", () =>
   const media = read("components/home/GalleryCardMedia.tsx");
   assert.match(gallery, /<GalleryCardMedia image=\{card\.image\} \/>/);
   assert.match(media, /"use client"/);
-  assert.match(media, /useState\(false\)/);
-  assert.match(media, /onError=\{\(\) => setFailed\(true\)\}/);
+  assert.match(media, /useState<string \| null>\(null\)/);
+  assert.match(media, /onError=\{\(\) => setFailedImage\(image\)\}/);
   assert.match(media, /data-gallery-media-fallback/);
   assert.match(media, /aria-hidden="true"/);
   assert.doesNotMatch(media, /fetch\(|sendBeacon\(|setTimeout\(/);
