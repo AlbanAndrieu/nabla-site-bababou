@@ -12,7 +12,8 @@ import styles from "./LegacyStoryGallerySection.module.css";
  * through /_next/image, which removes an unnecessary proxy dependency.
  */
 export default function GalleryCardMedia({ image }: { image: string | null }) {
-  const [failed, setFailed] = useState(false);
+  // Une erreur appartient à sa source, pas à toutes les images suivantes.
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   // Preserve the original quote proportions and the complete translator flags.
   const variant = image?.includes("miss-and-love-you-quote")
     ? "quote"
@@ -25,7 +26,7 @@ export default function GalleryCardMedia({ image }: { image: string | null }) {
           : "standard";
   return (
     <div className={styles.media} data-gallery-variant={variant}>
-      {image && !failed ? (
+      {image && image !== failedImage ? (
         <Image
           src={image}
           alt=""
@@ -34,7 +35,7 @@ export default function GalleryCardMedia({ image }: { image: string | null }) {
           sizes="(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 33vw"
           unoptimized
           className={styles.image}
-          onError={() => setFailed(true)}
+          onError={() => setFailedImage(image)}
         />
       ) : (
         <span
