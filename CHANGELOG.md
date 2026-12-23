@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.2](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.27.1...v0.27.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* triage de passe en session cloud et lien d'évitement mobile ([#355](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/355)) ([1b9ff42](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/1b9ff42951b7d14c57ef30ef940eec329ad07717))
+
 ## [0.27.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.27.0...v0.27.1) (2026-12-23)
 
 
