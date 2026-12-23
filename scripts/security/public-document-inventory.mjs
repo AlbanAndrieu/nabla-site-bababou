@@ -29,6 +29,8 @@ const DOCUMENT_TYPES = new Set([
   ".pptx",
   ".csv",
   ".txt",
+  ".md",
+  ".xcf",
 ]);
 const MAX_ENTRIES = 100_000;
 const MAX_DOCUMENTS = 10_000;

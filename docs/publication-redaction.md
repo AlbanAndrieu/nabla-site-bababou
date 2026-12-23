@@ -62,6 +62,8 @@ just public-documents-review-manifest
   Pour BB-07, les originaux privés restent en dehors de ce répertoire et
   exigent un contrôle d'accès réel.
 
+La suite de la chaîne (registre, conversion, étiquette, brouillon, export) est décrite dans le [mode d'emploi BB-01](recettes/bb01-documents.md).
+
 ## Audit privé avant publication
 
 Auditer les originaux directement dans le workspace ignoré par Git :
