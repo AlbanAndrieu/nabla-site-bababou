@@ -38,3 +38,5 @@ Ne pas lancer `home-cutover-verify` ni activer de variable de bascule ; en cas d
 21/12/2026 (passe du matin, devbox) : 23/23 contrats cartes, audiences et contrôles natifs PASS ; navigateurs NOT_RUN.
 
 22/12/2026, Workstation : build de production local du code `48838e4d` (seule la doc diffère), `CI=1 just homepage-validation` : premier passage 175 PASS / 5 FAIL Chromium — requêtes vers `app.strix.ai` (badge Strix, #346) sur les pages de revue. Badge remplacé par un lien texte, `img-src` resserré : **180/180 PASS** Chromium, Firefox, WebKit. Preview Vercel protégée NOT_RUN (secret de contournement disponible seulement dans GitHub) ; contrôle manuel impression/anciennes URL NOT_RUN.
+
+23/12/2026, devbox : défaut reproduit hors navigateur dans `GalleryCardMedia` : après une erreur de chargement, une nouvelle source conservait le fallback de la précédente. Erreur désormais liée à sa source ; test de transition rouge avant, vert après. Contrats de carte exécutés sans recette Preview, sans nouvelle réception éditoriale.

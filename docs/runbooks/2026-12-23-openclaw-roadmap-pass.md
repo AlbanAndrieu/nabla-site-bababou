@@ -29,3 +29,14 @@ clôture de panne ni réception de la branche déduite.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | BB-02 — rapport DAST | RUNTIME | Rapport privé courant NOT_RUN sur devbox ; projection/import SKIPPED | `docs/recettes/bb02-dast-production.md`, mainteneur Workstation à la prochaine réception privée |
+
+| BB-03 | RUNTIME | Correctif de fallback vérifié hors navigateur ; Preview du correctif et impression NOT_RUN, accès Preview indisponible ici | docs/recettes/bb03-react-preview.md ; mainteneur Workstation à la prochaine Preview autorisée |
+
+## Correctif BB-03
+
+`GalleryCardMedia` conservait un booléen d’échec après changement de source.
+Le test exécute le composant transpilé avec un état React simulé : source initiale,
+erreur, nouvelle source, absence de source. Rouge avant (`span` au lieu
+d’image), vert après : l’erreur est associée uniquement à la source fautive.
+Aucune dépendance ajoutée ni pièce familiale modifiée. Pas de benchmark :
+correctif de justesse sans gain de performance revendiqué.
