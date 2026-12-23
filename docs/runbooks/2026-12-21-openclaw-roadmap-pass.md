@@ -84,3 +84,10 @@ aucun fait NRE ou donnée familiale modifié, aucune recette éditoriale déduit
 BB-07, 23/12 : 11 contrats existants du parcours documentaire public PASS.
 Aucune passerelle ni règle d'accès modifiée ; tests 401/403/JWT runtime NOT_RUN.
 La matrice de réception synthétique est écrite, pas présentée comme exécutée.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-08 | RUNTIME | Export Vercel actuel et réception des alertes non accessibles depuis la devbox, aucun jeton Vercel disponible | docs/recettes/bb08-finops.md |
+
+BB-08, 23/12 : contrats du parseur `unit-tests/vercelUsageBudget.test.mjs` PASS.
+Mesures historiques conservées, aucun gain ou budget actuel inféré des tests.
