@@ -72,6 +72,8 @@ POLICY_PATHS = (
     "scripts/agent/pass_triage.py",
     "scripts/agent/triage_support.py",
     "unit-tests/test_agent_pass_triage.py",
+    "unit-tests/test_agent_triage_pull_requests.py",
+    "unit-tests/triage_fixture.py",
 )
 
 
@@ -138,6 +140,21 @@ def load(path):
     return data
 
 
+def pr_create_prefix(owner):
+    """Fixed, worker-verified part: always a Draft, always onto master."""
+    return [
+        "gh",
+        "api",
+        "-X",
+        "POST",
+        f"repos/{owner}/pulls",
+        "-F",
+        "draft=true",
+        "-f",
+        "base=master",
+    ]
+
+
 def choose(ctx, facts, checks):
     """Owner priority table is executable: only the first eligible item wins."""
     owner = ctx["repo"]["github"]
@@ -184,26 +201,24 @@ def choose(ctx, facts, checks):
         if compatible is not None:
             candidates["PR_EXISTING"] = [
                 "gh",
-                "pr",
-                "view",
-                str(compatible["number"]),
-                "--repo",
-                owner,
-                "--json",
-                "number,headRefName,baseRefName,isDraft,files",
+                "api",
+                f"repos/{owner}/pulls/{compatible['number']}",
             ]
         elif facts["changed"]:
             # Branche identique à master : pas de PR vide (gh refuserait « No commits between »).
+            # REST : `gh pr create` passe par GraphQL, refusé en session cloud.
+            title, _, body = run(
+                ["git", "log", "-1", "--format=%s%n%b"],
+                ctx["root"],
+            ).partition("\n")
             candidates["PR_CREATE"] = [
-                "gh",
-                "pr",
-                "create",
-                "--repo",
-                owner,
-                "--draft",
-                "--base",
-                "master",
-                "--fill",
+                *pr_create_prefix(owner),
+                "-f",
+                "head=" + ctx["branch"],
+                "-f",
+                "title=" + title,
+                "-f",
+                "body=" + body.strip(),
             ]
     elif not pr.get("isDraft"):
         candidates["PR_NOT_DRAFT"] = [
@@ -328,7 +343,7 @@ def _worker(ctx, state_path, result_path):
     prefixes = {
         "POLICY_TESTS": ctx["repo"]["policy_gate"],
         "P0": ctx["repo"]["gate"],
-        "PR_CREATE": ["gh", "pr", "create"],
+        "PR_CREATE": pr_create_prefix(ctx["repo"]["github"]),
         "PR_NOT_DRAFT": ["gh", "pr", "ready", "--undo"],
         "MASTER_RUNNING": ["gh", "run", "watch"],
         "PR_RUNNING": ["gh", "run", "watch"],

@@ -58,3 +58,11 @@ reçue ; aucune suppression de protection.
 22/12/2026, Workstation, même base : mêmes commandes, **38/38**, **4/4** et
 **SELF_CHECK_OK** ; gates de la branche de reprise consignées dans sa PR Draft.
 Parité PT-01 déployée toujours **NOT_RUN**.
+
+23/12/2026, session cloud : `pass_triage.py` s’arrêtait sur `COMMANDE_ECHOUEE`,
+`gh pr list` et `gh pr create` passant par GraphQL, refusé dans ces sessions.
+Inventaire, recouvrement de fichiers et création de PR Draft utilisent
+désormais l’API REST paginée ; un inventaire incomplet reste un refus et
+l’erreur nomme la commande sans ses arguments. **45/45** tests Python.
+`gh pr ready --undo` (GraphQL uniquement) reste réservé à la Workstation.
+Diagnostic d’oscillation corrigé sous `mawk`. Parité PT-01 toujours **NOT_RUN**.

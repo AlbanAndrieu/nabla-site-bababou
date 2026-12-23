@@ -274,7 +274,9 @@ report_fix_oscillation() {
     awk -F'\t' -v first="${first}" -v last="${last}" '
         $1 >= first && $1 < last && $3 != "" {
             key = $2 "\t" $3
-            passes[key] = (key in passes) ? passes[key] " " $1 : $1
+            # Pas de test (key in passes) ici : mawk crée la clé avant de le lire.
+            passes[key] = passes[key] separator[key] $1
+            separator[key] = " "
             found[$2] = 1
         }
         END {

@@ -36,3 +36,5 @@ Compléter manuellement le zoom natif 200 % : le test responsive agrandit la pol
 22/12/2026, Workstation : axe, clavier, responsive 320 px et SEO inclus dans les 180 PASS de `just homepage-validation` (trois moteurs). Production relue dans un navigateur : CSP appliquée, HSTS, canonical `https://bababou.com/`. Zoom natif 200 % et PDF manuels NOT_RUN.
 
 23/12/2026, devbox : contrats existants de mouvement réduit, SEO, traductions des contrôles et cartes exécutés avec succès. Aucun nouveau GO axe, navigateur, zoom natif ou PDF ; recette Workstation encore requise.
+
+23/12/2026, session cloud, build de production local, Chromium et profil Pixel 5 : le lien d’évitement de l’accueil historique restait visible sur 4 px en haut d’écran mobile (cible tactile de 44 px, décalage fixe de 40 px dans `public/theme.css`). Décalage désormais relatif à sa hauteur ; régression `tests/homepage.spec.ts` rouge avant, verte après. Firefox, WebKit, Preview, zoom natif et PDF **NOT_RUN**. Les trois tests 404 qui dépendent des `routes` de `vercel.json` échouent par construction sous `next start` : les recevoir sur Preview.

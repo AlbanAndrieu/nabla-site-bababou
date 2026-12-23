@@ -60,6 +60,13 @@ test.describe("Homepage Tests", () => {
 			await expect(skipLink).toHaveCount(1);
 			await expect(skipLink).toHaveAttribute("href", "#main-content");
 			await expect(skipLink).not.toBeInViewport();
+
+			// Touch targets grow to 44px on phones: the link must stay fully hidden
+			// until focused, then be fully visible.
+			await page.setViewportSize({ width: 393, height: 727 });
+			await expect(skipLink).not.toBeInViewport();
+			await skipLink.focus();
+			await expect(skipLink).toBeInViewport({ ratio: 1 });
 		});
 	});
 });
