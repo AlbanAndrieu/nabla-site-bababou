@@ -8,6 +8,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import Footer from "@/app/components/Footer";
 import RouteHeader from "@/components/RouteHeader";
 import ThemeBootstrap from "@/components/ThemeBootstrap";
+import WebMcpTools from "@/components/WebMcpTools";
 import { routing } from "@/i18n/routing";
 import { localizedSiteMetadata } from "@/lib/siteSocialMetadata";
 
@@ -82,6 +83,7 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider locale={locale} messages={{ site }}>
           <RouteHeader />
+          <WebMcpTools enabled={process.env.VERCEL_ENV === "preview"} />
           {children}
           <Footer
             backHome={site.backHome}

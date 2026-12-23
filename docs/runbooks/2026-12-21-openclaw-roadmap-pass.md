@@ -48,3 +48,16 @@ Une passe antérieure du même jour, coupée avant publication, avait traité BB
 | BB-10 | RUNTIME | 38 tests Python, 4 contrats coordination/CSS et auto-test synthétique PASS ; révision installée et parité PT-01 non reçues, responsabilité externe au dépôt | `docs/recettes/bb10-parite-agents.md`, mainteneur nabla-openclaw puis Workstation |
 
 Vérifications de cette passe : contrats BB-03 (cartes, audiences, contrôles) 23/23 PASS, `npm run check:prebuild` PASS (862/862), `just p0` PASS (299/299), `just quality-fix` FAIL d’environnement (même 403 proxy). Aucun hotspot mesuré justifiant un refactoring BB-10 ; aucune modification ni activation du moteur externe.
+
+## Passe BB-12 du 23/12
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-12 | RUNTIME | Preview exacte et navigateur WebMCP non reçus depuis la devbox ; aucune production activée | docs/recettes/bb12-webmcp.md |
+
+Consolidation : BB-12 passe de proposition à implémentation minimale Preview ;
+aucune réalisation historique réattribuée. Les contacts détaillés et ressources
+Abduction restent des candidats, pas des outils annoncés comme livrés.
+Priorité : recevoir la Preview et la navigation avant tout GO production.
+Pas d’optimisation mesurée : aucun chemin coûteux reproduit ; coder reprend
+uniquement sur une mesure pertinente, sans gain de performance inventé.
