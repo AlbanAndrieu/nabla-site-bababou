@@ -61,3 +61,11 @@ Abduction restent des candidats, pas des outils annoncés comme livrés.
 Priorité : recevoir la Preview et la navigation avant tout GO production.
 Pas d’optimisation mesurée : aucun chemin coûteux reproduit ; coder reprend
 uniquement sur une mesure pertinente, sans gain de performance inventé.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-01 | DÉCISION (publication) | Décision du 19/12 : classification pièce par pièce suspendue ; inventaire existant vérifié sur fixtures synthétiques, aucune pièce relue/modifiée | Propriétaire : choix explicite par pièce avant reprise, `openspec/changes/prepare-private-access-gates/tasks.md:6` |
+
+BB-01, 23/12 : contrats `unit-tests/publicDocumentsInventory.test.mjs` PASS.
+Aucune reprise de classement, suppression ou publication de pièce autorisée.
+La part code d’inventaire est historique ; aucun succès nouveau attribué.
