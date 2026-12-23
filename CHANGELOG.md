@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.27.0...v0.27.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **bb03:** isoler le fallback par image et consolider la roadmap ([#354](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/354)) ([7787ef8](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/7787ef8bfbb73c5732e6c54041eca520dbb06f05))
+
 # [0.27.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.26.0...v0.27.0) (2026-12-23)
 
 
