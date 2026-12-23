@@ -42,3 +42,10 @@ Le site public ne change pas : les liens « Demander l'accès » (`SITE-DOC-*`) 
 4. GO du propriétaire, puis ouverture groupe par groupe.
 
 Statuts : CODED/TESTED/DEPLOYED/ACCEPTED = **NOT_RUN** pour l'instant.
+
+## Réception préparée le 23/12
+
+[Matrice synthétique Workstation](recettes/bb07-acces-prive.md) : tests JWT/ACL,
+révocation, non-cache et rollback, non exécutés sans passerelle d’infrastructure.
+Les 11 contrats existants du client public sont PASS ; ils ne prouvent aucun
+accès privé. Propriétaire pour WAN/compte, mainteneur nabla-compose pour passerelle.

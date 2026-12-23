@@ -76,3 +76,11 @@ La part code d’inventaire est historique ; aucun succès nouveau attribué.
 
 BB-06, 23/12 : contrats existants `unit-tests/nreVisitLedger.test.mjs` PASS ;
 aucun fait NRE ou donnée familiale modifié, aucune recette éditoriale déduite.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-07 | DÉCISION (WAN) | Compte Cloudflare et exposition non autorisés ; passerelle JWT/ACL relève de nabla-compose, pas du site client | docs/recettes/bb07-acces-prive.md ; propriétaire et mainteneur nabla-compose |
+
+BB-07, 23/12 : 11 contrats existants du parcours documentaire public PASS.
+Aucune passerelle ni règle d'accès modifiée ; tests 401/403/JWT runtime NOT_RUN.
+La matrice de réception synthétique est écrite, pas présentée comme exécutée.
