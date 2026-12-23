@@ -43,7 +43,7 @@ correctif. Cette réparation du 07/12 reste historique.
 | BB-11 | Parité des 13 messages et documents externes, liens/ancres, PDF, impression, footer ; décision de redirection explicite. |
 | BB-10 | Contrat `reactLegacyStyleOwnership.test.mjs`, refactorings soumis à parité ; PR #300 : tests hermétiques agents, exécution réelle sur GPT-4.1/Codex/Claude au même SHA avec coûts/durées, budget LiteLLM appliqué et reçu séparément. |
 | BB-12 | WebMCP chargé seulement si `window.toolManager` existe, lecture même origine `credentials: "omit"`, liste blanche testée en négatif, sources publiques approuvées uniquement ; recette Preview exact-SHA avec et sans WebMCP, GO distinct. |
-| BB-01 | Inventaire local des métadonnées `public/` en lecture seule et manifeste privé facultatif `0600`, puis maintien/caviardage/retrait **approuvés pièce par pièce**. |
+| BB-01 | Recette synthétique Docling/OpenRAG, puis ingestion privée, étiquette, correspondance avec la source et décision **approuvée pièce par pièce** ; critères dans [classify-source-documents](../openspec/changes/classify-source-documents/specs/document-classification/spec.md). |
 | BB-06 | `data/nre-evidence.public.json` cohérent avec week-ends, exceptions attestées, sources et i18n ; estimations distinguées des faits. |
 | BB-07 | Cloudflare Access/MFA et ACL, validation `iss/aud/exp`, tests 401/403 et révocation, interdiction de cache public, GO d'ouverture. |
 | BB-08 | Export Vercel Usage 30 jours daté, périmètre d'équipe, unités réelles CPU/mémoire/invocations/coûts, seuils 50/75/90 %, budget et droits WAF documentés. |
