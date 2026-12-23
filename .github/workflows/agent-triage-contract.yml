@@ -12,6 +12,7 @@ on:
       - ".codex/**"
       - ".github/copilot-instructions.md"
       - "scripts/agent/pass_triage.py"
+      - "scripts/agent/triage_support.py"
       - "unit-tests/test_agent_*.py"
       - "docs/agents/**"
       - ".github/workflows/agent-triage-contract.yml"
@@ -37,7 +38,7 @@ jobs:
 
       - name: Syntax check (no dependencies)
         run: |
-          python3 -m py_compile scripts/agent/pass_triage.py \
+          python3 -m py_compile scripts/agent/pass_triage.py scripts/agent/triage_support.py \
             unit-tests/test_agent_pass_triage.py \
             unit-tests/test_agent_instruction_contract.py
 
