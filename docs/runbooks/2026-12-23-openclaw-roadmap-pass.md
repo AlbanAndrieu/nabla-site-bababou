@@ -40,3 +40,5 @@ erreur, nouvelle source, absence de source. Rouge avant (`span` au lieu
 d’image), vert après : l’erreur est associée uniquement à la source fautive.
 Aucune dépendance ajoutée ni pièce familiale modifiée. Pas de benchmark :
 correctif de justesse sans gain de performance revendiqué.
+
+| BB-09 | RUNTIME | Contrats accessibilité, traductions et SEO PASS ; zoom natif et PDF manuels NOT_RUN, absence de recette Workstation | docs/recettes/bb09-accessibilite.md ; mainteneur Workstation à la prochaine Preview autorisée |
