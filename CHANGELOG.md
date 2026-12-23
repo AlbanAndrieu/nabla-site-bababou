@@ -1,5 +1,12 @@
 # Changelog
 
+# [0.28.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.27.2...v0.28.0) (2026-12-23)
+
+
+### Features
+
+* **nre:** décision allemande non communiquée, BB-07 en OpenSpec, masquage des secrets et recette WebMCP ([#356](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/356)) ([f1fef9b](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/f1fef9b8c16f12258b3fe111de58b5fc4eb09e6c))
+
 ## [0.27.2](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.27.1...v0.27.2) (2026-12-23)
 
 
