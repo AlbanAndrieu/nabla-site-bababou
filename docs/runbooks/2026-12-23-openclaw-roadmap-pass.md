@@ -44,3 +44,11 @@ correctif de justesse sans gain de performance revendiqué.
 | BB-09 | RUNTIME | Contrats accessibilité, traductions et SEO PASS ; zoom natif et PDF manuels NOT_RUN, absence de recette Workstation | docs/recettes/bb09-accessibilite.md ; mainteneur Workstation à la prochaine Preview autorisée |
 
 | BB-05 | RUNTIME | Contrats de migration et ressources PASS ; parité visuelle et Preview NOT_RUN depuis la devbox | docs/recettes/bb05-contacts.md ; mainteneur Workstation à la prochaine Preview autorisée |
+
+| BB-11 | RUNTIME | Contrats des migrations publiques PASS ; impression/PDF, Preview et revue éditoriale NOT_RUN depuis la devbox | docs/recettes/bb05-contacts.md ; mainteneur Workstation à la prochaine Preview autorisée |
+
+## Vérifications du lot
+
+Contrats locaux exécutés ; aucune recette navigateur ni déploiement.
+Les sources publiques et privées, archives et anciennes URL sont inchangées.
+La réception existante du 22/12 reste historique, non renouvelée.

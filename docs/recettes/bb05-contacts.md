@@ -41,3 +41,5 @@ Comparer localement les cartes à la source approuvée `public/arf.json`, sans e
 22/12/2026, Workstation, build de production local du même code : `tests/react-migrations.spec.ts` **27/27 PASS** (annuaire et trois liens de footer, 13 ancres des archives, versions historiques accessibles ; quatre langues, trois moteurs) ; contrats ciblés 11/11 PASS. Impression/PDF, Preview Vercel et revue éditoriale BB-11 **NOT_RUN** ; aucune redirection.
 
 23/12/2026, devbox, BB-05 : contrats `publicReactMigrations.test.mjs` et `homepageLegalResourcesParity.test.mjs` PASS ; aucune donnée de contact ou pièce modifiée. Parité visuelle et Preview non reçues, redirections toujours non autorisées.
+
+23/12/2026, devbox, BB-11 : contrats existants des migrations publiques PASS ; aucun contenu d’archive ni document modifié. Impression/PDF, Preview et revue éditoriale restent NOT_RUN, sans réception déduite du correctif de galerie.
