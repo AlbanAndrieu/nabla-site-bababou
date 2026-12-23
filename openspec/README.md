@@ -39,7 +39,8 @@ issue de cette initialisation. Appliquer les gates locales et les PR Draft.
 | BB-02, BB-08 | [complete-security-finops](changes/complete-security-finops/tasks.md) |
 | BB-03, BB-09, BB-05, BB-11 | [complete-react-preview-reception](changes/complete-react-preview-reception/tasks.md) |
 | BB-10, PT-01 | [complete-agent-parity](changes/complete-agent-parity/tasks.md) |
-| BB-07 ; BB-01/06 et BB-04 conditionnels | [prepare-private-access-gates](changes/prepare-private-access-gates/tasks.md) |
+| BB-01 | [classify-source-documents](changes/classify-source-documents/tasks.md) |
+| BB-07 ; BB-06 et BB-04 conditionnels | [prepare-private-access-gates](changes/prepare-private-access-gates/tasks.md) |
 | BB-12 | [add-webmcp-public-tools](changes/add-webmcp-public-tools/tasks.md) |
 
-BB-01 reste en attente propriétaire ; BB-06 partiel ; BB-07 préparation seulement ; BB-04 NO-GO. Les reçus Quality, Nuclei, WAF débit et mesures déjà intégrés restent historiques, sans nouvelle exécution automatique.
+BB-01 est spécifié, sans ingestion ni retrait ; BB-06 partiel ; BB-07 préparation seulement ; BB-04 NO-GO. Les reçus Quality, Nuclei, WAF débit et mesures déjà intégrés restent historiques, sans nouvelle exécution automatique.

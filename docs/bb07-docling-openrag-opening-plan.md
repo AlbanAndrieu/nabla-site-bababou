@@ -32,7 +32,7 @@ Le site public ne change pas : les liens « Demander l'accès » (`SITE-DOC-*`) 
 | Non-cache public | `Cache-Control: private, no-store` et `X-Robots-Tag: noindex` sur toute réponse |
 | Révocation | Retrait d'un utilisateur de la politique → refus à la session suivante (durée de session courte) |
 | Journalisation | Accès par identité et pièce, sans contenu du document |
-| Aucune donnée vers un modèle externe | Docling/OpenRAG restent sur le LAN ; pas de prompt ni de pièce hors infrastructure |
+| Aucune donnée vers un modèle externe, sauf GPT-4.1 pour les invités | Docling/OpenRAG restent sur le LAN ; seule exception, autorisée le 23/12 : les pièces choisies pour un invité, par LiteLLM |
 
 ## Ordre proposé
 
@@ -47,7 +47,7 @@ Statuts : CODED/TESTED/DEPLOYED/ACCEPTED = **NOT_RUN** pour l'instant.
 
 Personnes encore inconnues (avocat, expert) : registre Git sans identité, date de fin obligatoire (90 jours au plus), approbation de chaque session, équipe LiteLLM GPT-4.1 plafonnée. Code, tâches et blocages : [add-expiring-guest-access](https://github.com/AlbanAndrieu/nabla-compose/blob/master/openspec/changes/add-expiring-guest-access/design.md) dans nabla-compose. Toutes les applications restent fermées.
 
-**À trancher :** ce plan interdit l'envoi d'une pièce à un modèle externe, alors que GPT-4.1 en est un. L'interdiction reste la règle jusqu'à décision pièce par pièce.
+**Décidé le 23/12 par le propriétaire :** envoi des pièces à GPT-4.1 autorisé pour les accès invités, plafonds de 5 USD par personne et 20 USD par équipe sur 30 jours. L'interdiction demeure pour tout autre modèle externe. Reste à choisir les pièces par personne ; aucune n'est ouverte par défaut.
 
 ## Réception préparée le 23/12
 
