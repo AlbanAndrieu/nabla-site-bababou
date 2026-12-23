@@ -4,8 +4,8 @@ Les groupes 1 et 2 passent avant tout document réel. Le groupe 3 peut avancer h
 
 ## 1. Services fonctionnels (nabla-compose, poste ou TrueNAS)
 
-- [ ] 1.1 Relever l'état réel, en lecture seule : `diagnose-docling-readiness.py --check`, `diagnose-openrag-startup.sh --check`, `diagnose-openrag-dependencies.sh --check` ; noter date, version d'image et verdict.
-- [ ] 1.2 Convertir le PDF synthétique (`smoke-docling-synthetic-pdf.py --apply`) sur la version réellement installée ; refaire avec un DOCX, un Markdown et un TXT synthétiques.
+- [ ] 1.1 Relever l'état réel, en lecture seule : `diagnose-docling-readiness.py --check`, `diagnose-openrag-startup.sh --check`, `diagnose-openrag-dependencies.sh --check` ; noter date, version d'image et verdict. Attend SSH TrueNAS : [commandes et résultats attendus](../../../docs/recettes/bb01-documents.md#réceptions-en-attente-dun-accès-ssh-à-truenas).
+- [x] 1.2 Convertir le PDF synthétique (`smoke-docling-synthetic-pdf.py --apply`) sur la version réellement installée ; refaire avec un DOCX, un Markdown et un TXT synthétiques. Reçu le 24/12 sur le réseau local : Docling Serve 1.43.0, docling 2.159.0.
 - [ ] 1.3 Trancher l'accès à Docling sur le réseau local (clé d'API, interface web, durée de conservation des résultats).
 - [ ] 1.4 OpenRAG : ingérer un document synthétique, le retrouver, le supprimer par nom, vérifier zéro résultat. Seuls des embeddings locaux sont appelés.
 - [ ] 1.5 Prouver le refus d'un filtre vide, d'un `*` et d'un nom hors liste par la passerelle.
@@ -20,7 +20,7 @@ Les groupes 1 et 2 passent avant tout document réel. Le groupe 3 peut avancer h
 
 - [x] 3.1 Écrire les contrats stricts : étiquette, décision, nommage et projection publique, avec tests négatifs.
 - [x] 3.2 Étendre `public-document-inventory.mjs` aux `.md` et `.xcf` : 40 fichiers, sans imprimer de nom.
-- [ ] 3.3 Bloquer dans la porte de confidentialité tout `SRC-*`, chemin privé ou champ privé dans Git et dans le site construit.
+- [x] 3.3 Bloquer dans la porte de confidentialité tout `SRC-*`, chemin privé ou champ privé dans Git et dans le site construit. Preuve : `unit-tests/privateDocumentTrace.test.ts`, `npm run privacy:check` et `privacy:check:build`.
 - [ ] 3.4 Rendre une projection synthétique dans les quatre langues : texte échappé, tableaux et caviardage accessibles, impression.
 
 - [x] 3.5 Écrire la chaîne `just documents` : registre, conversion Docling, propositions, décision, brouillon versionné et export contrôlé. Testée avec des données fictives et Docling Serve 1.43.0.
@@ -29,7 +29,7 @@ Les groupes 1 et 2 passent avant tout document réel. Le groupe 3 peut avancer h
 
 ## 4. Tri, qualification et validation (propriétaire)
 
-- [ ] 4.1 Figer `cpool/bababou` par un instantané, puis relier les 35 fichiers à leur version de départ avec `just documents register --sources`.
+- [ ] 4.1 Figer `cpool/bababou` par un instantané, puis relier les 35 fichiers à leur version de départ avec `just documents register --sources`. Instantané : [commande de réception](../../../docs/recettes/bb01-documents.md#réceptions-en-attente-dun-accès-ssh-à-truenas).
 - [ ] 4.2 Convertir les sources reliées, étiquette `a-qualifier`, une première seule, puis par petits lots.
 - [ ] 4.3 Trier : doublons, versions, traductions et type de document.
 - [ ] 4.4 Qualifier : proposition locale de motifs, relecture contre l'original, étiquette finale du propriétaire.

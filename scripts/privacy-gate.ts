@@ -14,6 +14,7 @@ import {
   isMatchWithinLiteral,
   normalizeGeneratedPath,
 } from "./privacy-react-home.ts";
+import { scanPrivateTraces } from "./private-document-trace.ts";
 
 export { isApprovedReactHomeChunkMap };
 
@@ -24,7 +25,8 @@ export type PrivacyCategory =
   | "official-document-artifact"
   | "medical-or-psychological"
   | "special-category-personal-data"
-  | "father-financial";
+  | "father-financial"
+  | "private-document-trace";
 
 export type PrivacyDisposition = "BLOCK" | "REWRITE" | "REVIEW";
 
@@ -519,6 +521,12 @@ export async function runPrivacyGate({
       );
     }
   }
+
+  findings.push(
+    ...scanPrivateTraces(ROOT, {
+      buildFiles: files.filter((file) => file.startsWith(".next/")),
+    }),
+  );
 
   return dedupeFindings(findings);
 }

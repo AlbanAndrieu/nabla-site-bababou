@@ -65,6 +65,26 @@ L'export refuse une identité ou une donnée protégée restante, une trace de l
 
 Un nouvel appel à `draft` ouvre `v02`. `v0` et les versions exportées ne sont jamais écrasées.
 
+## Réceptions en attente d'un accès SSH à TrueNAS
+
+État du 24/12 : tunnel SSH fermé. Ces étapes ne bloquent pas le reste du chantier. Le propriétaire ouvre la connexion avec `ssht` ; ne rien lancer de réel avant les trois premières lignes. Garder les sorties hors de Git, noter ici la date et le verdict seulement.
+
+| Tâche | Commande, depuis la Workstation | Résultat attendu |
+| --- | --- | --- |
+| 1.1 Docling | `ssh -o BatchMode=yes truenas 'cd /mnt/cpool/compose/nabla-compose && python3 scripts/truenas/diagnose-docling-readiness.py --check'` | `status` = `READY_ONLY`, code 0 |
+| 1.1 OpenRAG | `ssh -o BatchMode=yes truenas 'cd /mnt/cpool/compose/nabla-compose && bash scripts/truenas/diagnose-openrag-startup.sh --check'` | Aucune ligne `BLOCKED`, code 0 |
+| 1.1 Dépendances | `ssh -o BatchMode=yes truenas 'cd /mnt/cpool/compose/nabla-compose && bash scripts/truenas/diagnose-openrag-dependencies.sh --check'` | Code 0 |
+| 4.1 Emplacement | `ssh -o BatchMode=yes truenas 'zfs get -H -o value mountpoint,mounted cpool/bababou'` | `/mnt/cpool/bababou` puis `yes` ; sinon adapter l'étape 1 |
+| 4.1 Instantané | `ssh -o BatchMode=yes truenas 'sudo zfs snapshot cpool/bababou@v0-20261224 && zfs list -t snapshot cpool/bababou'` | L'instantané `@v0-20261224` est listé |
+
+Ensuite seulement : étape 1 de ce guide, puis `just documents register --sources`. Pour 1.4 et 1.5 (ingestion, recherche, suppression et filtres d'OpenRAG), relever d'abord les routes de la version déployée, comme le demande le [diagnostic OpenRAG](https://github.com/AlbanAndrieu/nabla-compose/blob/master/docs/runbooks/openrag-babou-ingestion-diagnostics.md) : aucune commande n'est supposée ici.
+
+**Déjà reçu sans SSH, le 24/12 :** Docling Serve 1.43.0 (docling 2.159.0) répond sur le réseau local. Les quatre documents fictifs sont convertis (`just documents smoke`) et `smoke-docling-synthetic-pdf.py --apply` de nabla-compose passe. Une autre version de Docling demande une nouvelle recette.
+
+## Contrôle automatique des traces privées
+
+`npm run privacy:check` bloque, dans tout fichier suivi par Git, une vraie référence `SRC-…`, un champ du registre ou le chemin d'un fichier source. Dans le site et son build, tout chemin privé est refusé. Un fichier privé ajouté de force est signalé sans son nom. Le contenu des PDF et des images n'est pas lu : c'est la tâche 3.7.
+
 ## Règles de nommage
 
 `<date>_<type>_<langue>_<référence>_<version>.<extension>`, par exemple `2024-02_courrier_fr_doc-0123456789abcdef_v01.pdf`.
