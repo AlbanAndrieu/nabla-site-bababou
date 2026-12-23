@@ -48,3 +48,46 @@ Une passe antérieure du même jour, coupée avant publication, avait traité BB
 | BB-10 | RUNTIME | 38 tests Python, 4 contrats coordination/CSS et auto-test synthétique PASS ; révision installée et parité PT-01 non reçues, responsabilité externe au dépôt | `docs/recettes/bb10-parite-agents.md`, mainteneur nabla-openclaw puis Workstation |
 
 Vérifications de cette passe : contrats BB-03 (cartes, audiences, contrôles) 23/23 PASS, `npm run check:prebuild` PASS (862/862), `just p0` PASS (299/299), `just quality-fix` FAIL d’environnement (même 403 proxy). Aucun hotspot mesuré justifiant un refactoring BB-10 ; aucune modification ni activation du moteur externe.
+
+## Passe BB-12 du 23/12
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-12 | RUNTIME | Preview exacte et navigateur WebMCP non reçus depuis la devbox ; aucune production activée | docs/recettes/bb12-webmcp.md |
+
+Consolidation : BB-12 passe de proposition à implémentation minimale Preview ;
+aucune réalisation historique réattribuée. Les contacts détaillés et ressources
+Abduction restent des candidats, pas des outils annoncés comme livrés.
+Priorité : recevoir la Preview et la navigation avant tout GO production.
+Pas d’optimisation mesurée : aucun chemin coûteux reproduit ; coder reprend
+uniquement sur une mesure pertinente, sans gain de performance inventé.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-01 | DÉCISION (publication) | Décision du 19/12 : classification pièce par pièce suspendue ; inventaire existant vérifié sur fixtures synthétiques, aucune pièce relue/modifiée | Propriétaire : choix explicite par pièce avant reprise, `openspec/changes/prepare-private-access-gates/tasks.md:6` |
+
+BB-01, 23/12 : contrats `unit-tests/publicDocumentsInventory.test.mjs` PASS.
+Aucune reprise de classement, suppression ou publication de pièce autorisée.
+La part code d’inventaire est historique ; aucun succès nouveau attribué.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-06 | DÉCISION (publication) | Décision du 19/12 maintenue : reprise des faits NRE suspendue, aucune édition ni fait nouveau | Propriétaire : décision éditoriale explicite, `openspec/changes/prepare-private-access-gates/tasks.md:6` |
+
+BB-06, 23/12 : contrats existants `unit-tests/nreVisitLedger.test.mjs` PASS ;
+aucun fait NRE ou donnée familiale modifié, aucune recette éditoriale déduite.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-07 | DÉCISION (WAN) | Compte Cloudflare et exposition non autorisés ; passerelle JWT/ACL relève de nabla-compose, pas du site client | docs/recettes/bb07-acces-prive.md ; propriétaire et mainteneur nabla-compose |
+
+BB-07, 23/12 : 11 contrats existants du parcours documentaire public PASS.
+Aucune passerelle ni règle d'accès modifiée ; tests 401/403/JWT runtime NOT_RUN.
+La matrice de réception synthétique est écrite, pas présentée comme exécutée.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-08 | RUNTIME | Export Vercel actuel et réception des alertes non accessibles depuis la devbox, aucun jeton Vercel disponible | docs/recettes/bb08-finops.md |
+
+BB-08, 23/12 : contrats du parseur `unit-tests/vercelUsageBudget.test.mjs` PASS.
+Mesures historiques conservées, aucun gain ou budget actuel inféré des tests.
