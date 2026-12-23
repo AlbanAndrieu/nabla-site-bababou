@@ -13,7 +13,7 @@
 ## 3. Validation et clôture
 
 - [ ] 3.1 Valider `openspec validate add-webmcp-public-tools --strict` avec le CLI local épinglé, puis portes natives au SHA exact.
-- [ ] 3.2 Recette Preview exact-SHA sur un navigateur avec WebMCP activé (essai d'origine) et sans ; reçus privés hors Git ; GO distinct avant production ; archiver après revue.
+- [ ] 3.2 **Non requise (décision du propriétaire du 23/12), aucune relance sans nouvelle demande.** Recette Preview exact-SHA sur un navigateur avec WebMCP activé (essai d'origine) et sans ; reçus privés hors Git ; GO distinct avant production ; archiver après revue.
 
 ## Preuves locales du 23/12
 
