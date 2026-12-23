@@ -1,5 +1,17 @@
 # Changelog
 
+# [0.27.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.26.0...v0.27.0) (2026-12-23)
+
+
+### Bug Fixes
+
+* **agent:** pass_triage n'impose plus de PR vide sur une branche sans diff ([#352](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/352)) ([2c242ef](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/2c242ef7d3932bc5287dfbd44eca1a0d7c228e0f))
+
+
+### Features
+
+* **webmcp:** ajouter une lecture publique minimale en Preview ([#353](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/353)) ([6f11806](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/6f11806537d2b54f24c227d304bee5b72cb097dc))
+
 # [0.26.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.25.0...v0.26.0) (2026-12-20)
 
 
