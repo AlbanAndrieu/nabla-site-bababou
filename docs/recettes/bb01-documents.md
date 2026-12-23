@@ -65,6 +65,27 @@ L'export refuse une identité ou une donnée protégée restante, une trace de l
 
 Un nouvel appel à `draft` ouvre `v02`. `v0` et les versions exportées ne sont jamais écrasées.
 
+## 7. Contrôler un PDF avant publication
+
+```bash
+just documents check-pdf --file chemin/vers/copie.pdf
+```
+
+`PASS` exige zéro constat et un PDF/A-2u ou 2b validé par veraPDF. Sinon, `REFUSE` avec des codes, sans valeur ni nom ; `INCOMPLET` si Docker ou l'image veraPDF manque.
+
+| Constat | À corriger |
+| --- | --- |
+| `TEXTE_CACHE` | Du texte existe sous un cache ou hors de la vue : refaire le caviardage avec sortie en image |
+| `DONNEE_PROTEGEE`, `TRACE_PRIVEE` | Donnée lue dans le texte, l'image ou les métadonnées |
+| `A_RELIRE_…` | Relecture du propriétaire, puis `--review-accepted` |
+| `METADONNEE_PERSONNELLE`, `METADONNEES_IMAGE` | Auteur, sujet, mots-clés ou données d'une photo |
+| `ANCIENNE_VERSION` | Le fichier garde une version précédente : le réécrire avec `qpdf` |
+| `PIECE_JOINTE`, `ANNOTATION`, `CALQUES`, `FORMULAIRE`, `SCRIPT`, `DONNEES_APPLICATION`, `CHIFFREMENT` | Élément interdit dans une copie publique |
+
+Outils : `poppler-utils`, `qpdf`, `tesseract` avec les langues `fra`, `eng`, `deu` et `nor`, et Docker. Première fois : `docker pull` de l'image citée dans `scripts/documents/pdf-check.mjs` ; elle tourne ensuite sans réseau.
+
+**Limite :** un mot de moins de trois lettres, une écriture manuscrite ou un visage n'est pas reconnu. Le `PASS` ne remplace pas la relecture page par page.
+
 ## Réceptions en attente d'un accès SSH à TrueNAS
 
 État du 24/12 : tunnel SSH fermé. Ces étapes ne bloquent pas le reste du chantier. Le propriétaire ouvre la connexion avec `ssht` ; ne rien lancer de réel avant les trois premières lignes. Garder les sorties hors de Git, noter ici la date et le verdict seulement.
@@ -83,7 +104,7 @@ Ensuite seulement : étape 1 de ce guide, puis `just documents register --source
 
 ## Contrôle automatique des traces privées
 
-`npm run privacy:check` bloque, dans tout fichier suivi par Git, une vraie référence `SRC-…`, un champ du registre ou le chemin d'un fichier source. Dans le site et son build, tout chemin privé est refusé. Un fichier privé ajouté de force est signalé sans son nom. Le contenu des PDF et des images n'est pas lu : c'est la tâche 3.7.
+`npm run privacy:check` bloque, dans tout fichier suivi par Git, une vraie référence `SRC-…`, un champ du registre ou le chemin d'un fichier source. Dans le site et son build, tout chemin privé est refusé. Un fichier privé ajouté de force est signalé sans son nom. Le contenu des PDF n'est pas lu ici : utiliser l'étape 7. Celui des images seules n'est pas contrôlé.
 
 ## Règles de nommage
 

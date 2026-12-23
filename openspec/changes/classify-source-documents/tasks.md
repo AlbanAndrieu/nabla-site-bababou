@@ -25,7 +25,7 @@ Les groupes 1 et 2 passent avant tout document réel. Le groupe 3 peut avancer h
 
 - [x] 3.5 Écrire la chaîne `just documents` : registre, conversion Docling, propositions, décision, brouillon versionné et export contrôlé. Testée avec des données fictives et Docling Serve 1.43.0.
 - [ ] 3.6 Essayer Presidio en local sur des textes fictifs FR/EN/DE/NO ; mesurer les oublis avant tout usage.
-- [ ] 3.7 Écrire le contrôle d'un PDF public : texte, OCR du rendu, métadonnées, pièces jointes et veraPDF.
+- [x] 3.7 Écrire le contrôle d'un PDF public : texte, OCR du rendu, métadonnées, pièces jointes et veraPDF. Preuve : `unit-tests/documentPdfCheck.test.mjs` ; PDF/A-2b fictif accepté et PDF ordinaire refusé par veraPDF 1.30.4 le 24/12 ([mode d'emploi](../../../docs/recettes/bb01-documents.md#7-contrôler-un-pdf-avant-publication)).
 
 ## 4. Tri, qualification et validation (propriétaire)
 

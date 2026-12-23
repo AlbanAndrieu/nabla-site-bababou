@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { convertSources, smokeDocling } from "./docling.mjs";
 import { createDraft, exportDraft, proposeMotifs } from "./export.mjs";
+import { checkPublicPdf } from "./pdf-check.mjs";
 import {
   decide,
   parseSourceManifest,
@@ -41,6 +42,7 @@ async function main() {
       lang: string,
       date: string,
       ref: string,
+      file: string,
     },
   });
   if (positionals.length !== 1) throw new Error("COMMAND_REQUIRED");
@@ -106,6 +108,13 @@ async function main() {
           reviewAccepted: values["review-accepted"],
         }),
       });
+    case "check-pdf": {
+      const result = checkPublicPdf(root, values.file, {
+        reviewAccepted: values["review-accepted"],
+      });
+      if (result.resultat !== "PASS") process.exitCode = 1;
+      return print(result);
+    }
     default:
       throw new Error("COMMAND_UNKNOWN");
   }
