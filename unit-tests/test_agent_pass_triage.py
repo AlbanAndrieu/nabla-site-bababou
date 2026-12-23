@@ -99,6 +99,27 @@ class TriageTests(TriageCase):
         self.assertIn("ACCEPTED=NOT_RUN", r)
         self.assertIn("ICONE=⚠️", r)
 
+    def test_pr_created_after_a_failed_attempt_clears_the_failure(self):
+        # Avant le push, GitHub refuse la PR : cet échec ne vaut plus une fois la PR ouverte.
+        self.cli("check", "--wait", "1")
+        self.set_gh(prs=[])
+        state_path = next(self.root.glob(".git/agent-pass-triage/*/state.json"))
+        state = json.loads(state_path.read_text())
+        state["checks"]["PR_CREATE"] = "FAIL"
+        state_path.write_text(json.dumps(state))
+        self.assertIn("TESTED=FAIL", self.cli("report").stdout)
+        self.set_gh(
+            prs=[
+                {
+                    "number": 7,
+                    "headRefName": "feat/triage",
+                    "baseRefName": "master",
+                    "isDraft": True,
+                },
+            ],
+        )
+        self.assertIn("TESTED=TESTED", self.cli("report").stdout)
+
     def test_non_draft_pr_is_returned_to_draft(self):
         self.set_gh(
             prs=[

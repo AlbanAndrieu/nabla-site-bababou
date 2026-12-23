@@ -464,6 +464,9 @@ def report(ctx):
         tests[result["item"]] = "PASS" if result.get("returncode") == 0 else "FAIL"
     # Live CI status can change without a Git commit; never reuse stale CI evidence.
     facts = snapshot(ctx)
+    if facts.get("pr"):
+        # Refus de création avant le push : périmé dès que la PR existe.
+        tests.pop("PR_CREATE", None)
     master, current = facts.get("master", []), facts.get("current", [])
     # PR workflows from an older head are not evidence about this checkout.
     current_exact = [x for x in current[:1] if x.get("headSha") == ctx["sha"]]
