@@ -12,7 +12,9 @@ test("the legacy NRE destination remains available from the Next homepage review
   assert.match(legacy, /href="nre-en\.html"/);
   assert.match(legal, /canonicalPagePath\("nre", locale\)/);
   assert.match(redirects, /source: "\/nre-en\.html", destination: "\/en\/nre"/);
-  assert.ok(existsSync(new URL("../app/[locale]/nre/page.tsx", import.meta.url)));
+  assert.ok(
+    existsSync(new URL("../app/[locale]/nre/page.tsx", import.meta.url)),
+  );
   assert.ok(existsSync(new URL("../public/nre-en.html", import.meta.url)));
 });
 
@@ -28,15 +30,22 @@ test("public legal resources use the existing routes without copying case record
   assert.match(css, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
   assert.match(css, /@media \(max-width: 40rem\)/);
   assert.ok(existsSync(new URL("../public/for-fathers.html", import.meta.url)));
-  assert.ok(existsSync(new URL("../app/[locale]/central-authorities/page.tsx", import.meta.url)));
-  assert.doesNotMatch(legal, /passport|officialIdentifier|currentLocation|personalRecord|tortberg|14CV/i);
+  assert.ok(
+    existsSync(
+      new URL("../app/[locale]/central-authorities/page.tsx", import.meta.url),
+    ),
+  );
+  assert.doesNotMatch(
+    legal,
+    /passport|officialIdentifier|currentLocation|personalRecord|tortberg|14CV/i,
+  );
 });
 
 test("gallery images are direct local assets and retain a no-network fallback", () => {
   const media = read("components/home/GalleryCardMedia.tsx");
   const gallery = read("lib/homeGalleryCatalog.mjs");
   assert.match(media, /\bunoptimized\b/);
-  assert.match(media, /onError=\{\(\) => setFailed\(true\)\}/);
+  assert.match(media, /onError=\{\(\) => setFailedImage\(image\)\}/);
   assert.match(media, /data-gallery-media-fallback/);
   assert.doesNotMatch(media, /fetch\(|sendBeacon\(|https?:\/\//);
   assert.doesNotMatch(gallery, /image: null/);
@@ -49,7 +58,10 @@ test("legal resource links use the canonical locale-aware route registry", () =>
   const page = read("app/[locale]/abduction/page.tsx");
   const legal = read("components/home/AbductionResources.tsx");
   assert.match(routing, /locales: \["fr", "en", "de", "no"\]/);
-  assert.match(sitePages, /locale === routing\.defaultLocale \? "" : `\/\$\{locale\}`/);
+  assert.match(
+    sitePages,
+    /locale === routing\.defaultLocale \? "" : `\/\$\{locale\}`/,
+  );
   assert.match(sitePages, /return `\$\{prefix\}\/\$\{slug\}`/);
   assert.match(page, /<AbductionResources locale=\{locale\} \/>/);
   assert.match(legal, /canonicalPagePath\("nre", locale\)/);
