@@ -1,5 +1,12 @@
 # Changelog
 
+# [0.29.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.28.0...v0.29.0) (2026-12-23)
+
+
+### Features
+
+* **bb01:** préparer la chaîne privée d'ingestion, de tri et d'export des documents ([#358](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/358)) ([fde0941](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/fde0941ce14fcd788c479570fe9962c665a9f84d))
+
 # [0.28.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.27.2...v0.28.0) (2026-12-23)
 
 
