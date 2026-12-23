@@ -98,7 +98,7 @@ contradiction et la décision retenue.
 | `AGENTS.md:17` | Codex réel : capacités observées | DÉTERMINISTE | Même exécutable, aucun accès implicite |
 | `AGENTS.md:18` | API sans clone : ne pas inventer L3 | GARDE-FOU | Refus checkout ; `NOT_RUN` |
 | `AGENTS.md:19` | Poursuivre sans contournement | JUGEMENT | Réparer le lot réalisable |
-| `AGENTS.md:23–26` | PR compatible avant nouvelle PR | DÉTERMINISTE | `gh pr list`, `PR_CREATE` |
+| `AGENTS.md:23–26` | PR compatible avant nouvelle PR | DÉTERMINISTE | API REST `pulls`, `PR_CREATE` |
 | `AGENTS.md:27–30` | Base fraîche, pas de force push | GARDE-FOU | `BASE_STALE`, pas de rebase automatique |
 | `AGENTS.md:31–35` | Un lot cohérent, urgence documentée | JUGEMENT | Skill courte |
 | `AGENTS.md:36–38` | Gates sans bypass, statut distinct | GARDE-FOU | Hooks + états `report` |

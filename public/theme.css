@@ -772,8 +772,10 @@ img {
 /* Skip to main content link */
 .skip-to-main {
   position: absolute;
-  top: -40px;
+  top: 0;
   left: 0;
+  /* Relative to its own height: touch targets make it 44px tall on phones. */
+  transform: translateY(-150%);
   /*background: var(--button-bg);*/
   color: var(--button-text);
   padding: 8px;
@@ -782,7 +784,7 @@ img {
 }
 
 .skip-to-main:focus {
-  top: 0;
+  transform: translateY(0);
 }
 
 /* Focus visible for keyboard navigation */
@@ -1326,7 +1328,10 @@ html[data-theme="light"] .social-link:hover {
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
-  transition: background-color 120ms ease, color 120ms ease, transform 120ms ease;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    transform 120ms ease;
 }
 
 .footer .legacy-footer-action--primary {
@@ -1382,7 +1387,6 @@ html[data-theme="light"] .social-link:hover {
   }
 }
 
-
 /* Site-wide evidence request links are supplemental; never conceal public files. */
 a.document-access-request {
   display: inline-flex;
@@ -1402,7 +1406,9 @@ a.document-access-request {
   text-underline-offset: 0.18em;
   overflow-wrap: anywhere;
 }
-a.document-access-request:hover { text-decoration: underline; }
+a.document-access-request:hover {
+  text-decoration: underline;
+}
 a.document-access-request .document-source-lock-icon {
   display: inline-block;
   margin-inline-end: 0.4rem;
@@ -1416,8 +1422,12 @@ a.document-access-request:focus-visible {
   outline-offset: 3px;
 }
 @media print {
-  a.document-access-request { display: none !important; }
+  a.document-access-request {
+    display: none !important;
+  }
 }
 @media (forced-colors: active) {
-  a.document-access-request { border: 1px solid ButtonText; }
+  a.document-access-request {
+    border: 1px solid ButtonText;
+  }
 }

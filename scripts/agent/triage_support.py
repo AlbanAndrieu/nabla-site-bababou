@@ -14,6 +14,10 @@ MODEL_REASONING = {"gpt-5.3-codex": True, "claude": True, "gpt-4.1": False}
 FALLBACKS = ["gpt-5.3-codex", "claude", "gpt-4.1"]
 
 
+REST_PAGE = 100
+REST_MAX_PAGES = 30
+
+
 class Refused(Exception):
     pass
 
@@ -31,7 +35,8 @@ def run(argv, cwd, *, timeout=25):
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise Refused("COMMANDE_INDISPONIBLE") from exc
     if p.returncode:
-        raise Refused("COMMANDE_ECHOUEE")
+        # Programme et sous-commande seulement : ni arguments, ni sortie.
+        raise Refused("COMMANDE_ECHOUEE: " + " ".join(argv[:2]))
     return p.stdout.strip()
 
 
@@ -47,21 +52,56 @@ def gh(ctx, *args):
     return data
 
 
+def rest_list(ctx, path, query=""):
+    """Every page of a REST collection; an incomplete inventory is refused."""
+    rows = []
+    for page in range(1, REST_MAX_PAGES + 1):
+        batch = gh(ctx, "api", f"{path}?{query}per_page={REST_PAGE}&page={page}")
+        if not isinstance(batch, list) or not all(isinstance(x, dict) for x in batch):
+            raise Refused("GH_SCHEMA_INVALIDE")
+        rows += batch
+        if len(batch) < REST_PAGE:
+            return rows
+    raise Refused("GH_INVENTAIRE_INCOMPLET")
+
+
+def open_prs(ctx):
+    """REST rather than `gh pr list`: GraphQL is refused in cloud sessions."""
+    owner = ctx["repo"]["github"]
+    try:
+        return [
+            {
+                "number": pr["number"],
+                # A fork may reuse our branch name; it is never our own PR.
+                "headRefName": pr["head"]["ref"]
+                if (pr["head"]["repo"] or {}).get("full_name") == owner
+                else None,
+                "baseRefName": pr["base"]["ref"],
+                "isDraft": pr["draft"],
+            }
+            for pr in rest_list(ctx, f"repos/{owner}/pulls", "state=open&")
+        ]
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise Refused("GH_SCHEMA_INVALIDE") from exc
+
+
+def pr_paths(ctx, number):
+    owner = ctx["repo"]["github"]
+    rows = rest_list(ctx, f"repos/{owner}/pulls/{number}/files")
+    if not all(isinstance(row.get("filename"), str) for row in rows):
+        raise Refused("PR_FILES_NON_VERIFIES")
+    # A rename also touches the path it leaves.
+    return {
+        row[key]
+        for row in rows
+        for key in ("filename", "previous_filename")
+        if row.get(key)
+    }
+
+
 def snapshot(ctx):
     owner = ctx["repo"]["github"]
-    prs = gh(
-        ctx,
-        "pr",
-        "list",
-        "--repo",
-        owner,
-        "--state",
-        "open",
-        "--limit",
-        "50",
-        "--json",
-        "number,headRefName,baseRefName,isDraft,files",
-    )
+    prs = open_prs(ctx)
     master = gh(
         ctx,
         "run",
@@ -92,14 +132,12 @@ def snapshot(ctx):
         "--json",
         "databaseId,status,conclusion,headSha",
     )
-    if not all(isinstance(v, list) for v in (prs, master, current)):
+    if not all(isinstance(v, list) for v in (master, current)):
         raise Refused("GH_SCHEMA_INVALIDE")
     own = [
         p
         for p in prs
-        if isinstance(p, dict)
-        and p.get("headRefName") == ctx["branch"]
-        and p.get("baseRefName") == "master"
+        if p["headRefName"] == ctx["branch"] and p["baseRefName"] == "master"
     ]
     if len(own) > 1:
         raise Refused("PR_AMBIGUE")
@@ -127,17 +165,9 @@ def snapshot(ctx):
     if not own and changed:
         targets = set(changed)
         for candidate in prs:
-            if (
-                not isinstance(candidate, dict)
-                or candidate.get("baseRefName") != "master"
-            ):
+            if candidate["baseRefName"] != "master":
                 continue
-            files = candidate.get("files")
-            if not isinstance(files, list):
-                raise Refused("PR_FILES_NON_VERIFIES")
-            if any(
-                isinstance(file, dict) and file.get("path") in targets for file in files
-            ):
+            if targets & pr_paths(ctx, candidate["number"]):
                 overlapping.append(candidate)
     if len(overlapping) > 1:
         raise Refused("PR_COMPATIBLE_AMBIGUE")
