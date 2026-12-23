@@ -69,3 +69,10 @@ uniquement sur une mesure pertinente, sans gain de performance inventé.
 BB-01, 23/12 : contrats `unit-tests/publicDocumentsInventory.test.mjs` PASS.
 Aucune reprise de classement, suppression ou publication de pièce autorisée.
 La part code d’inventaire est historique ; aucun succès nouveau attribué.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-06 | DÉCISION (publication) | Décision du 19/12 maintenue : reprise des faits NRE suspendue, aucune édition ni fait nouveau | Propriétaire : décision éditoriale explicite, `openspec/changes/prepare-private-access-gates/tasks.md:6` |
+
+BB-06, 23/12 : contrats existants `unit-tests/nreVisitLedger.test.mjs` PASS ;
+aucun fait NRE ou donnée familiale modifié, aucune recette éditoriale déduite.
