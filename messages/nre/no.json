@@ -27,6 +27,11 @@
       "judgment": "Etter fransk strafferett, se",
       "document": "Anmeldelsesdokument fra Frankrike (PDF)"
     },
+    "germanDecision": {
+      "heading": "Tysk avgjørelse fra februar 2026: fortsatt ikke utlevert",
+      "refusal": "Til tross for mine mange henvendelser, min innsigelse og min anmodning om å anke, nekter tyske myndigheter fortsatt å gi meg avgjørelsen fra februar 2026.",
+      "lawyer": "Jeg betalte 4 000 euro til en advokat jeg hadde kontaktet i saken. Jeg har fortsatt ikke hørt noe fra advokaten."
+    },
     "note": {
       "heading": "Hvorfor jeg viser frem disse forsøkene",
       "p1": "Jeg publiserer denne oversikten for å synliggjøre mine gjentatte forsøk på å se datteren min. Ifølge min beretning skyldes ikke avstanden mellom oss manglende interesse eller at jeg har gitt opp ansvaret som far.",
@@ -82,7 +87,7 @@
       "scope": "I Frankrike regnes to opphold på sju dager og ett på 28 dager med 24 timer per oppholdsdag. Nøyaktige datoer er ikke knyttet til kalenderen ennå.",
       "source": "I Tyskland oppgis et møte på omtrent én time og en senere helg på omtrent 24 timer. I Norge er det rapportert om omtrent tre møter på én time hver; datoene er ukjente, så de tas med én gang i anslaget, men ikke knyttet til kalenderkort.",
       "refresh": "Klokken oppdateres hvert sekund. Terminoversikten følger gjeldende dato i Paris.",
-      "suspension": "En tysk avgjørelse om stans i samvær fra 26. februar 2026 til 25. februar 2027 er omtalt, men originalavgjørelsen er ikke kontrollert. Avslagene for 2026 gjengis som farens opplysninger, ikke som påvist brudd på et rettslig pålegg.",
+      "suspension": "En tysk avgjørelse om stans i samvær fra 26. februar 2026 til 25. februar 2027 er omtalt, men avgjørelsen er ikke utlevert til meg til tross for mine henvendelser, og teksten er ikke kontrollert her. Avslagene for 2026 gjengis som farens opplysninger, ikke som påvist brudd på et rettslig pålegg.",
       "beforeOrder": "Oppføringen for mars 2017 er før avgjørelsen 31. mars 2017 og må undersøkes.",
       "intro": "Ifølge min beskrivelse ble de planlagte ti timene per helg aldri overholdt; sjeldne møter varte omtrent én time.",
       "live": "Oppdateres fortløpende",

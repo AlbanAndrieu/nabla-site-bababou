@@ -50,3 +50,7 @@ Responsable : mainteneur Workstation, à la prochaine Preview autorisée.
 Consigner SHA, URL Preview, navigateur/version, date, API présente/absente,
 preuves réseau expurgées, résultat par critère ; reçu privé hors Git.
 GO production : propriétaire uniquement après revue de ces preuves.
+
+23/12/2026, session cloud : critères automatisés dans `tests/webmcp.spec.ts` avec un `window.toolManager` **synthétique** (Chromium bureau et Pixel 5). Build local `VERCEL_ENV=preview` : 12 PASS, 2 SKIP ; build de production : 6 PASS, 8 SKIP (endpoint 404, outil inactif). Couvert : outil unique, trois chemins, lecture sans cookie, 401/403/404 et réseau bloqué, retrait à la navigation, routes exclues, absence d’API. La suite CI la rejoue sur chaque Preview. **NOT_RUN** : navigateur WebMCP réel, Preview Vercel, absence de téléchargement du module sur les routes exclues.
+
+23/12/2026, propriétaire : « BB-12 pas besoin ». Recette sur navigateur WebMCP réel et GO production **non poursuivis** ; aucune acceptation déduite. Code Preview et tests conservés, production inactive.

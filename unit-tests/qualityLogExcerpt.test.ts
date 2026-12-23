@@ -10,42 +10,81 @@ const source = new URL(
 );
 const gate = new URL("../scripts/quality-gate.sh", import.meta.url);
 
-test("pre-commit failure excerpt keeps the last actionable lines at a fixed budget", () => {
-  const input = [
-    "unrelated pre-commit setup",
-    "Biome......................................Failed",
-    ...Array.from({ length: 10000 }, (_, i) => "diagnostic " + i),
-    "ERROR: real failure at the bottom",
-  ].join("\n");
-  const args = ["-v", "max=4", "-f", fileURLToPath(source)];
-  const result = spawnSync("awk", args, { input, encoding: "utf8" });
+function excerpt(max: number, lines: string[]) {
+  const args = ["-v", `max=${max}`, "-f", fileURLToPath(source)];
+  const result = spawnSync("awk", args, {
+    input: lines.join("\n"),
+    encoding: "utf8",
+  });
   assert.equal(result.status, 0, result.stderr);
-  const lines = result.stdout.trimEnd().split("\n");
-  assert.equal(lines.length, 4);
-  assert.equal(lines.at(-1), "ERROR: real failure at the bottom");
-  assert.doesNotMatch(
-    result.stdout,
-    /unrelated pre-commit setup|diagnostic 0\n/,
+  return result.stdout.trimEnd().split("\n");
+}
+
+test("failure excerpt keeps both ends of the failing hook at a fixed budget", () => {
+  assert.deepEqual(
+    excerpt(4, [
+      "unrelated pre-commit setup",
+      "Biome......................................Failed",
+      "- hook id: biome",
+      ...Array.from({ length: 10000 }, (_, i) => `diagnostic ${i}`),
+      "ERROR: real failure at the bottom",
+    ]),
+    [
+      "Biome......................................Failed",
+      "- hook id: biome",
+      "diagnostic 0",
+      "... 9998 lines omitted",
+      "diagnostic 9999",
+      "ERROR: real failure at the bottom",
+    ],
   );
 });
 
-test("failure excerpt redacts HTTP credentials and secrets", () => {
-  const input = [
-    "Hook......................................Failed",
-    "Authorization: Bearer abc",
-    "Set-Cookie: session=abc",
-    "url?token=abc",
-    "ERROR: kept",
-  ].join("\n");
-  const args = ["-v", "max=10", "-f", fileURLToPath(source)];
-  const result = spawnSync("awk", args, { input, encoding: "utf8" });
-  assert.equal(result.status, 0, result.stderr);
-  assert.doesNotMatch(result.stdout, /abc/);
-  assert.match(result.stdout, /ERROR: kept/);
-  assert.equal(
-    result.stdout.match(/\[redacted sensitive diagnostic\]/g)?.length,
-    3,
+test("later hooks never hide the first failure", () => {
+  const cause = [
+    "Lint shell scripts.........................Failed",
+    "- hook id: shell-lint",
+    "- exit code: 1",
+    "shellcheck command not found",
+  ];
+  const later = Array.from({ length: 40 }, (_, i) =>
+    i % 2 ? `hook ${i}....(no files to check)Skipped` : `hook ${i}....Passed`,
   );
+  for (const max of [3, 4, 12]) {
+    assert.deepEqual(
+      excerpt(max, ["first....Passed", ...cause, "", ...later]),
+      cause,
+    );
+  }
+  assert.deepEqual(excerpt(1, cause), [
+    cause[0],
+    cause[1],
+    "... 2 lines omitted",
+  ]);
+});
+
+test("failure excerpt redacts HTTP credentials and secrets in any case", () => {
+  const sensitive = [
+    "Authorization: Bearer abc",
+    "authorization: Basic abc",
+    "Set-Cookie: session=abc",
+    "set-cookie: session=abc",
+    "url?token=abc",
+    "GITHUB_TOKEN=abc",
+    '"api_key": "abc"',
+    "client-secret = abc",
+    "Password: abc",
+  ];
+  for (const max of [4, 40]) {
+    const text = excerpt(max, [
+      "Hook......................................Failed",
+      ...sensitive,
+      "ERROR: kept",
+    ]).join("\n");
+    assert.doesNotMatch(text, /abc/);
+    assert.match(text, /ERROR: kept/);
+    assert.match(text, /\[redacted sensitive diagnostic\]/);
+  }
 });
 
 test("missing failure marker requires caller fallback instead of false success", () => {
@@ -63,6 +102,11 @@ test("canonical quality gate validates the log budget and executes the helper", 
   assert.match(text, /QUALITY_ERROR_LINES must be a positive integer/);
   assert.match(text, /-f scripts\/lib\/quality-log-excerpt\.awk/);
   assert.doesNotMatch(text, /lines\[\+\+n\]/);
+  const fixGate = await readFile(
+    new URL("../scripts/agent-quality-gate.sh", import.meta.url),
+    "utf8",
+  );
+  assert.match(fixGate, /-f scripts\/lib\/quality-log-excerpt\.awk/);
 });
 
 test("log excerpt helper is maintenance-only in all three scope policies", async () => {

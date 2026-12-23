@@ -13,8 +13,8 @@
 ## 3. Validation et clôture
 
 - [ ] 3.1 Valider `openspec validate add-webmcp-public-tools --strict` avec le CLI local épinglé, puis portes natives au SHA exact.
-- [ ] 3.2 Recette Preview exact-SHA sur un navigateur avec WebMCP activé (essai d'origine) et sans ; reçus privés hors Git ; GO distinct avant production ; archiver après revue.
+- [ ] 3.2 **Non requise (décision du propriétaire du 23/12), aucune relance sans nouvelle demande.** Recette Preview exact-SHA sur un navigateur avec WebMCP activé (essai d'origine) et sans ; reçus privés hors Git ; GO distinct avant production ; archiver après revue.
 
 ## Preuves locales du 23/12
 
-Tests : `unit-tests/webMcpPublicTools.test.ts` (catalogue, projection négative, requête anonyme, 401/403/404/500, erreurs JSON/réseau, absence de lecture hors périmètre, absence de chargement, annulation, endpoint Preview). Avant implémentation : échec module absent ; après : tests ciblés PASS. ESLint et typecheck PASS. Aucun navigateur WebMCP réel ni déploiement exécuté. CLI OpenSpec local absent des dépendances verrouillées : validation stricte NOT_RUN, sans téléchargement implicite. [Recette Workstation](../../../docs/recettes/bb12-webmcp.md).
+Tests : `unit-tests/webMcpPublicTools.test.ts` (catalogue, projection négative, requête anonyme, 401/403/404/500, erreurs JSON/réseau, absence de lecture hors périmètre, absence de chargement, annulation, endpoint Preview). Avant implémentation : échec module absent ; après : tests ciblés PASS. ESLint et typecheck PASS. Aucun navigateur WebMCP réel ni déploiement exécuté. CLI épinglé installé depuis `openspec/tooling` en session cloud : `validate --all --strict` 5/5 PASS. Contrat navigateur `tests/webmcp.spec.ts` PASS avec une API synthétique, en build Preview local et en production. [Recette Workstation](../../../docs/recettes/bb12-webmcp.md).

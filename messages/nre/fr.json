@@ -27,6 +27,11 @@
       "judgment": "En droit pénal français, voir notamment",
       "document": "Document de plainte en France (PDF)"
     },
+    "germanDecision": {
+      "heading": "Décision allemande de février 2026 : toujours pas communiquée",
+      "refusal": "Malgré mes nombreuses demandes, ma contestation et ma demande d’appel, les autorités allemandes refusent toujours de me communiquer la décision de février 2026.",
+      "lawyer": "J’ai versé 4 000 € à une avocate contactée pour ce dossier. À ce jour, je n’ai toujours aucune nouvelle de sa part."
+    },
     "note": {
       "heading": "Pourquoi je raconte ces démarches",
       "p1": "Si je publie cet historique, c’est pour rendre visibles mes tentatives répétées de voir ma fille. Notre éloignement ne résulte pas, selon mon récit, d’un désintérêt ou d’un renoncement à exercer mes responsabilités de père.",
@@ -82,7 +87,7 @@
       "scope": "Pour la France, deux séjours de 7 jours et un séjour de 28 jours sont convertis à 24 h par jour de présence ; les dates exactes ne sont pas encore identifiées dans le calendrier.",
       "source": "En Allemagne, une rencontre d'environ 1 h et un week-end ultérieur d'environ 24 h sont signalés. En Norvège, environ trois rencontres d'une heure sont déclarées ; leur mois exact reste inconnu, elles sont incluses une seule fois dans le total et non attribuées aux cartes du calendrier.",
       "refresh": "Le compteur se met à jour chaque seconde ; le calendrier est recalculé automatiquement selon la date locale de Paris.",
-      "suspension": "Une suspension des visites en Allemagne est signalée du 26 février 2026 au 25 février 2027, sans dispositif original vérifié ici. Les refus de contact en 2026 sont consignés selon la déclaration du père, sans en déduire une violation d'une décision exécutoire.",
+      "suspension": "Une suspension des visites en Allemagne est signalée du 26 février 2026 au 25 février 2027, mais la décision ne m’a pas été communiquée malgré mes demandes et son texte n’est pas vérifié ici. Les refus de contact en 2026 sont consignés selon la déclaration du père, sans en déduire une violation d'une décision exécutoire.",
       "beforeOrder": "La ligne de mars 2017 précède la décision citée du 31 mars 2017 et est classée à vérifier.",
       "intro": "Les 10 heures de visite prévues par week-end n’ont jamais été respectées selon mon récit ; de rares rencontres ont duré environ une heure.",
       "live": "Actualisation en direct",

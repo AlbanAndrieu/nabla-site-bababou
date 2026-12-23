@@ -157,7 +157,8 @@ precommit_fix_until_stable() {
         fi
 
         echo "❌ QG_PRECOMMIT_FAILED: auto-fix made no further progress." >&2
-        tail -n "${LOG_TAIL}" "${log}" >&2 || true
+        awk -v max="${LOG_TAIL}" -f scripts/lib/quality-log-excerpt.awk "${log}" >&2 ||
+            tail -n "${LOG_TAIL}" "${log}" >&2 || true
         rm -f "${log}"
         return "${rc}"
     done
