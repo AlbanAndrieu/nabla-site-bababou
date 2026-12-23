@@ -4,7 +4,7 @@
 
 Demande du propriétaire du 23/12/2026 : ne pas retirer de document maintenant. Les documents doivent être triés, qualifiés et validés, mais **après** l'arrivée des sources dans Docling et/ou OpenRAG. Il faut aussi une étiquette sensible / non sensible, un format commun au RAG et au site, et un lien conservé vers chaque document source.
 
-Aujourd'hui, 34 fichiers du dossier déjà servis par `public/` restent à trancher (19 vus par l'inventaire, 15 qu'il ne détecte pas : `.md` et `.xcf`). Cinq autres, techniques ou officiels, restent publics par décision du 23/12.
+Aujourd'hui, `public/` sert 40 documents. Cinq, techniques ou officiels, restent publics par décision du 23/12. Il en reste 35 à qualifier : 34 du dossier et le `README.md` technique, découvert en étendant l'inventaire aux `.md` et `.xcf`.
 
 ## What Changes
 
@@ -30,4 +30,4 @@ Aucune. La tâche BB-01 quitte `prepare-private-access-gates`, qui garde BB-07 e
 - Ce dépôt : schémas, validateurs, inventaire et rendu, avec des données synthétiques.
 - nabla-compose : Docling, OpenRAG, stockage et passerelle ; suite de la ligne H12 et du [runbook d'ingestion](https://github.com/AlbanAndrieu/nabla-compose/blob/master/docs/runbooks/openrag-babou-ingestion-diagnostics.md).
 - Aucun retrait, caviardage, ingestion ou publication dans ce changement tant que les tâches correspondantes ne sont pas validées.
-- **Risque accepté pendant l'attente :** les 34 fichiers restent lisibles par tous. Une étiquette ne rend pas privée une URL publique.
+- **Risque accepté pendant l'attente :** les 35 fichiers restent lisibles par tous. Une étiquette ne rend pas privée une URL publique.

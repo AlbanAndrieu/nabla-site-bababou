@@ -152,6 +152,11 @@ public-documents-inventory:
 public-documents-review-manifest:
     node scripts/security/public-document-inventory.mjs --review-manifest
 
+# BB-01: private document pipeline; counters only. Guide: docs/recettes/bb01-documents.md
+[positional-arguments]
+documents *args:
+    @node scripts/documents/cli.mjs "$@"
+
 # Opt-in Dagger CI spike. The same wrapper is used locally and by dagger-spike.yml.
 dagger-p0:
     bash scripts/dagger-ci.sh p0

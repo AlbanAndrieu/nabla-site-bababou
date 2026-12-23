@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "decidedOn": "2026-12-23",
+  "paths": [
+    "public/assets/fontawesome-free-7.1.0-web/LICENSE.txt",
+    "public/ca/convention/hague-convention-on-international-child-abduction.pdf",
+    "public/policy/gnu_general_public_license.txt",
+    "public/robots.txt",
+    "public/security.txt"
+  ]
+}

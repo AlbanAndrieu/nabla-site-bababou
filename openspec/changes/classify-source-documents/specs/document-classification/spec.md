@@ -62,7 +62,23 @@ Un registre privé SHALL relier chaque passage et chaque copie publique à une v
 
 #### Scenario: Source introuvable
 - **WHEN** aucune source n'est reliée à un fichier déjà public
-- **THEN** il SHALL être noté `source-introuvable` et SHALL NOT être validé
+- **THEN** il SHALL être noté `introuvable` et SHALL NOT être validé
+
+### Requirement: Versions conservées
+
+La version de départ `v0` SHALL rester inchangée. Chaque copie destinée au site SHALL être une version numérotée qui n'écrase aucune autre.
+
+#### Scenario: Correction d'une copie exportée
+- **WHEN** une copie `v01` exportée doit être corrigée
+- **THEN** une version `v02` SHALL être créée et `v0` comme `v01` SHALL rester inchangées
+
+### Requirement: Nommage neutre
+
+Un fichier public SHALL suivre `<date>_<type>_<langue>_<référence>_<version>.<extension>`, avec un type choisi dans une liste fermée. Son nom SHALL NOT contenir de personne, de lieu, de numéro de dossier ni d'étiquette.
+
+#### Scenario: Nom libre
+- **WHEN** un nom contient un mot hors de la liste des types
+- **THEN** l'export SHALL être refusé
 
 ### Requirement: Recherche bornée par le registre
 

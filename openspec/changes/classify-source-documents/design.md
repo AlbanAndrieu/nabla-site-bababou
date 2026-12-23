@@ -36,6 +36,10 @@ Lecture du code publié d'OpenRAG 0.7.1 :
 
 Services reçus → ingestion privée → tri → qualification → validation → projection publique. Chaque étape refuse un document qui n'a pas passé la précédente. Tout document entre avec l'étiquette `a-qualifier`.
 
+### Versions
+
+Décision du propriétaire du 23/12 : `cpool/bababou`, déjà une copie des originaux, est la **version de départ `v0`**. Elle est conservée telle quelle et figée par un instantané ZFS. Les copies destinées au site sont des versions distinctes, `v01`, `v02`…, jamais écrasées. Une version publiée qui révèle une donnée protégée peut être retirée sur décision explicite ; le registre garde la trace du retrait.
+
 ### 2. Étiquette de classification
 
 | `classification` | Sens | RAG privé | Site |
@@ -44,7 +48,7 @@ Services reçus → ingestion privée → tri → qualification → validation �
 | `sensible` | Au moins un motif, ou doute | Propriétaire seul ; invité par BB-07 seulement | Copie caviardée validée seulement |
 | `non-sensible` | Aucun motif, validé | Oui | Possible après décision `publier` |
 
-Motifs fermés, repris de [protect-family-privacy](../../../.agents/skills/protect-family-privacy/SKILL.md) : `mineur`, `identite`, `coordonnees-privees`, `categorie-particuliere` (santé, religion, opinions… au sens de la [CNIL](https://www.cnil.fr/fr/definition/donnee-sensible)), `financier`, `procedure-risque`, `tiers`, `secret`, `droits-auteur`.
+Motifs fermés, repris de [protect-family-privacy](../../../.agents/skills/protect-family-privacy/SKILL.md) : `mineur`, `identite`, `coordonnees-privees`, `categorie-particuliere` (santé, religion, opinions… au sens de la [CNIL](https://www.cnil.fr/fr/definition/donnee-sensible)), `financier`, `procedure-risque`, `tiers`, `secret`, `droits-auteur`, `doute`.
 
 La **décision de diffusion** est un champ séparé : `en-attente`, `publier`, `caviarder`, `garder-prive`, `retirer`. Un document peut être sensible et publié sous forme caviardée. Remplacer un nom par un alias est une [pseudonymisation](https://www.cnil.fr/fr/technologies/lanonymisation-de-donnees-personnelles) : le document garde un caractère personnel et ne devient pas `non-sensible` pour cette seule raison.
 
@@ -65,17 +69,17 @@ Un outil local peut proposer des motifs, jamais la valeur finale.
 Docling est appelé directement, avec des options explicites, pour produire un seul paquet privé par version de source :
 
 ```text
-SRC-<uuid>/v<n>/
+SRC-<uuid>/v0-<empreinte courte>/
   document.docling.json   référence sans perte (texte, tableaux, pages si connues)
-  document.md             dérivé, indexé par OpenRAG sous le nom SRC-<uuid>.v<n>.md
-  manifest.json           métadonnées, étiquette et empreintes
+  document.md             dérivé, indexé par OpenRAG sous le nom SRC-<uuid>.v0.md
+  manifest.json           empreintes, version et options de conversion
 ```
 
 - Le JSON fait foi : le Markdown [perd les cellules fusionnées](https://docling-project.github.io/docling/concepts/serialization/).
-- Chaque section du Markdown commence par un repère visible, par exemple `[SRC-… v1 s12 p3]`, car l'en-tête YAML ne survit pas. Sans page connue, `p` est omis ; aucune page n'est inventée.
+- Chaque section du Markdown commence par un repère visible, par exemple `[SRC-… v0 s12]`, car l'en-tête YAML ne survit pas. Les pages, quand elles existent, restent dans le JSON ; aucune n'est inventée.
 - Le nom du fichier porte l'identifiant, seul champ filtrable utile dans OpenRAG. Il ne contient jamais le nom d'origine ni l'étiquette, qui peut changer.
 
-`manifest.json` : `schemaVersion`, `sourceId`, `version`, `sha256Source`, `sha256Docling`, `sha256Markdown`, `mimeType`, `langue`, `typeDocument`, `dateDocument` et `datePrecision`, `doclingVersion`, `optionsConversion`, `qualiteOcr`, `classification`, `motifs[]`, `decision`, `validePar` (rôle, pas de nom), `valideLe`. Clé inconnue ou absente : refus.
+L'étiquette, les motifs et la décision vivent dans le registre, pas dans le paquet : ils changent sans réécrire la conversion.
 
 ### 5. Projection pour le site
 
@@ -98,7 +102,7 @@ Le site reçoit un JSON public construit depuis le pivot d'une copie validée, j
 }
 ```
 
-`rendition` vaut `integrale` ou `caviardee`. Blocs admis : `paragraph`, `list`, `table`, `quote`, `redaction`. Le texte est rendu échappé, sans HTML brut. `SRC-*`, chemin, nom d'origine, empreinte de l'original, motif et note interne sont interdits par le schéma.
+`rendition` vaut `integrale` ou `caviardee`. La règle de nommage, avec date réduite, type fermé, langue, référence et version, est dans le [mode d'emploi](../../../docs/recettes/bb01-documents.md). Blocs admis : `paragraph`, `list`, `table`, `quote`, `redaction`. Le texte est rendu échappé, sans HTML brut. `SRC-*`, chemin, nom d'origine, empreinte de l'original, motif et note interne sont interdits par le schéma.
 
 ### 6. Registre de correspondance
 
@@ -108,7 +112,7 @@ Un registre privé, en ajout seul, tenu près des sources et hors de Git :
 source (SRC, SHA-256, emplacement privé)
   └─ version pivot (v<n>, empreintes, version Docling)
        ├─ passages (repère → élément JSON, page si connue)
-       ├─ copie publique (DOC, révision, SHA-256) ── alias SITE-DOC et URL publique actuelle
+       ├─ copie publique (DOC, version v01…, SHA-256) ── alias SITE-DOC et URL publique actuelle
        └─ décisions (étiquette, motifs, diffusion, rôle, date)
 ```
 
@@ -124,7 +128,16 @@ OpenRAG entier est considéré comme sensible. La passerelle privée calcule la 
 
 Conversion, embeddings et questions restent locaux. L'exception GPT-4.1 du 23/12 concerne seulement les pièces choisies pour un invité (BB-07) ; l'étiquette n'autorise aucun envoi.
 
+### 9. Appel de Docling
+
+- L'appel synchrone s'arrête à 120 s et a échoué sur les longs PDF : l'outil utilise l'appel asynchrone.
+- L'OCR est désactivé par défaut et demandé document par document. Les PDF actuels contiennent déjà du texte.
+- L'outil refuse toute adresse hors du réseau privé et toute version de Docling sans recette.
+
 ## Alternatives écartées
+
+- **Paperless-ngx comme registre :** utile pour classer les sources en privé, mais ses liens de partage sont publics et ses étiquettes communes à toutes les versions. Il reste facultatif.
+- **Paperless-AI :** titres et étiquettes générés, modèle externe possible ; à l'arrêt pour ce lot.
 
 - **Ingestion directe des originaux dans OpenRAG :** plus simple, mais le nom d'origine devient la clé et la conversion diffère de celle du site.
 - **Étiquette dans l'en-tête YAML ou le champ `metadata` :** perdue ou non filtrable en 0.7.1. À revoir lors d'une montée de version.
@@ -153,5 +166,5 @@ Aucune donnée réelle avant la recette synthétique. Retour arrière : supprime
 
 ## Open Questions
 
-- Emplacement des 34 sources : toutes sont-elles dans `cpool/bababou` ? Propriétaire.
-- Durée de conservation des pivots et des versions remplacées. Propriétaire.
+- Mémoire de Docling : 2 Gio déclarés, à vérifier avec le PDF de 819 pages. nabla-compose.
+- Publication d'actes de procédure et de documents concernant l'enfant : avis d'un avocat. Propriétaire.

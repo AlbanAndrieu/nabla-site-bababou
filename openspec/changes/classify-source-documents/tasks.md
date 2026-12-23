@@ -13,20 +13,24 @@ Les groupes 1 et 2 passent avant tout document réel. Le groupe 3 peut avancer h
 ## 2. Stockage et registre privés (nabla-compose)
 
 - [ ] 2.1 Créer l'emplacement privé des pivots et du registre : droits minimaux, chiffrement, sauvegarde et restauration testée.
-- [ ] 2.2 Écrire l'importeur : `check` par défaut, `apply` explicite, une source à la fois, reprise sans doublon, journaux sans nom ni contenu.
+- [ ] 2.2 Écrire l'importeur OpenRAG des Markdown produits par `just documents convert` : `check` par défaut, `apply` explicite, reprise sans doublon, journaux sans nom ni contenu.
 - [ ] 2.3 Mesurer sur le corpus synthétique la part de passages reliés à leur source ; corriger le découpage si elle est inférieure à 100 %.
 
 ## 3. Contrats du dépôt (hors ligne, données synthétiques)
 
-- [ ] 3.1 Écrire les schémas stricts du manifeste et de la projection publique, avec leurs validateurs et tests négatifs.
-- [ ] 3.2 Étendre `public-document-inventory.mjs` aux `.md` et `.xcf` ; attendu : 39 fichiers, sans imprimer de nom.
+- [x] 3.1 Écrire les contrats stricts : étiquette, décision, nommage et projection publique, avec tests négatifs.
+- [x] 3.2 Étendre `public-document-inventory.mjs` aux `.md` et `.xcf` : 40 fichiers, sans imprimer de nom.
 - [ ] 3.3 Bloquer dans la porte de confidentialité tout `SRC-*`, chemin privé ou champ privé dans Git et dans le site construit.
 - [ ] 3.4 Rendre une projection synthétique dans les quatre langues : texte échappé, tableaux et caviardage accessibles, impression.
 
+- [x] 3.5 Écrire la chaîne `just documents` : registre, conversion Docling, propositions, décision, brouillon versionné et export contrôlé. Testée avec des données fictives et Docling Serve 1.43.0.
+- [ ] 3.6 Essayer Presidio en local sur des textes fictifs FR/EN/DE/NO ; mesurer les oublis avant tout usage.
+- [ ] 3.7 Écrire le contrôle d'un PDF public : texte, OCR du rendu, métadonnées, pièces jointes et veraPDF.
+
 ## 4. Tri, qualification et validation (propriétaire)
 
-- [ ] 4.1 Localiser la source de chacun des 34 fichiers ; noter `source-introuvable` sinon.
-- [ ] 4.2 Ingérer les sources avec l'étiquette `a-qualifier`, une première seule, puis par petits lots.
+- [ ] 4.1 Figer `cpool/bababou` par un instantané, puis relier les 35 fichiers à leur version de départ avec `just documents register --sources`.
+- [ ] 4.2 Convertir les sources reliées, étiquette `a-qualifier`, une première seule, puis par petits lots.
 - [ ] 4.3 Trier : doublons, versions, traductions et type de document.
 - [ ] 4.4 Qualifier : proposition locale de motifs, relecture contre l'original, étiquette finale du propriétaire.
 - [ ] 4.5 Valider la diffusion de chaque document : publier, caviarder, garder privé ou retirer.
