@@ -55,7 +55,7 @@ jobs:
           actual="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${REF}" --jq '.object.sha')"
           test "$actual" = "$DEPLOYED_SHA" || { echo "::error::Preview checkpoint SHA mismatch"; exit 1; }
       - name: Checkout exact reviewed DAST policy
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ inputs.deployed_sha }}
           persist-credentials: false

@@ -28,7 +28,11 @@ test("on-demand Preview requires exact Quality evidence and uses checkpoint help
   );
   assert.match(workflow, /ref: \$\{\{ steps\.preview\.outputs\.sha \}\}/);
   assert.match(workflow, /base_sha/);
-  assert.match(workflow, /publish-vercel-preview-checkpoint\.sh/);
+  // Sans la barre oblique finale, le script partait sans argument et le Preview échouait.
+  assert.match(
+    workflow,
+    /publish-vercel-preview-checkpoint\.sh \\\n\s+"\$\{CHECKPOINT_BRANCH\}" "\$\{PR_BASE_SHA\}" "\$\{PR_HEAD_SHA\}"/,
+  );
   assert.doesNotMatch(workflow, /git push --force origin/);
   assert.doesNotMatch(workflow, /github\.rest\.git\.(createRef|updateRef)/);
 });

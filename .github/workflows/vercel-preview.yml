@@ -34,10 +34,11 @@ jobs:
       pull-requests: read
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Resolve requested PR checkpoint
         id: preview
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         env:
           PR_NUMBER: ${{ inputs.pr_number }}
         with:
@@ -168,7 +169,7 @@ jobs:
 
       - name: Checkout exact PR revision
         if: steps.preview.outputs.deploy_relevant == 'true'
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
           ref: ${{ steps.preview.outputs.sha }}
@@ -185,8 +186,8 @@ jobs:
         run: |
           set -euo pipefail
           gh auth setup-git
-          bash scripts/publish-vercel-preview-checkpoint.sh
-          "${CHECKPOINT_BRANCH}" "${PR_BASE_SHA}" "${PR_HEAD_SHA}"
+          bash scripts/publish-vercel-preview-checkpoint.sh \
+            "${CHECKPOINT_BRANCH}" "${PR_BASE_SHA}" "${PR_HEAD_SHA}"
 
   cleanup:
     permissions:
@@ -198,9 +199,10 @@ jobs:
       github.event.action == 'closed' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Delete dedicated Preview branch
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         with:
