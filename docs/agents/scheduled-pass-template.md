@@ -10,6 +10,9 @@ ne pas simuler une connexion Workstation ni un test CI.
    d'un appel **effectif** ; jamais un commentaire annonçant une commande.
 2. Appeler immédiatement l'outil de terminal avec `cwd=REPO_ROOT` pour
    `python3 scripts/agent/pass_triage.py start --root "$REPO_ROOT"`.
+   Si `gh` est inaccessible, suivre le repli par capacités d’`AGENTS.md` :
+   une lecture GitHub ciblée, les gates locales disponibles, aucune sollicitation
+   du propriétaire ni recette homelab inventée.
 3. Exécuter uniquement l'ITEM affiché, via
    `python3 scripts/agent/pass_triage.py check --root "$REPO_ROOT"`.
    Une sortie `EN_COURS` signifie réexécuter **la même commande check** ;
@@ -17,7 +20,8 @@ ne pas simuler une connexion Workstation ni un test CI.
    committer avant de recommencer sur un nouveau HEAD.
 4. Appeler `python3 scripts/agent/pass_triage.py report --root "$REPO_ROOT"`
    puis recopier les cinq états, l'icône et la décision de silence
-   du script. N'inventer aucun succès.
+   du script, ainsi que les états Node 24 séparés. N'inventer aucun succès
+   si le rapport est indisponible.
 
 **Règle pour les trois modèles :** jusqu'au rapport final, chaque message
 contient un appel d'outil. Ne jamais déposer une réponse d'intention

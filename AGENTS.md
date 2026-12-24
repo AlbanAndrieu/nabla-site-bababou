@@ -56,9 +56,16 @@ un prompt ni dans une skill.
    `python3 scripts/agent/pass_triage.py report --root "$PWD"` ;
    reprendre strictement son icône, son droit au silence et les états
    `CODED`, `TESTED`, `DEPLOYED`, `ACCEPTED`, `NOT_RUN`.
-5. **Sans runtime local :** utiliser uniquement les connecteurs GitHub
-   ciblés, signaler `NOT_RUN` pour tout test non exécuté et proposer la
-   commande de réception Workstation. Aucun succès implicite.
+5. **Autonomie sans homelab :** distinguer clone cloud complet et accès réseau
+   privé. Si `gh` est indisponible, basculer une seule fois vers le connecteur
+   GitHub pour l'inventaire et les faits CI ; ne pas inventer le rapport du
+   triage. Exécuter les gates du clone cloud (`just agent-plan`, puis
+   `just agent-verify p0` et les contrôles de publication requis) avec les
+   outils réellement disponibles. Sans clone, rester en lecture ciblée et
+   `NOT_RUN`. Dans une session sans accès homelab, ne jamais demander au propriétaire
+   d’exécuter une commande ni tenter SSH/LAN : parquer les recettes inaccessibles avec leur déclencheur
+   factuel dans la roadmap et poursuivre le prochain lot autonome éligible.
+   Ce repli ne permet ni fusion ni publication sans les preuves exigées.
 
 **Skills de jugement à charger uniquement selon le sujet :**
 `roadmap-local-first`, `quality-follow-up`, `protect-family-privacy`,

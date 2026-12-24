@@ -1,7 +1,8 @@
 """Instruction regressions; compare normalized whitespace, not typography."""
-from pathlib import Path
+
 import re
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENT_TEXTS = (
@@ -43,7 +44,8 @@ class InstructionContract(unittest.TestCase):
                 content = normalized(path)
                 self.assertNotIn("no_reply", content)
                 self.assertNotRegex(
-                    content, r"(?:dire|annoncer|répondre).{0,35}avant.{0,30}(?:appel|outil)"
+                    content,
+                    r"(?:dire|annoncer|répondre).{0,35}avant.{0,30}(?:appel|outil)",
                 )
 
     def test_agent_skills_under_20_kib(self):
@@ -54,15 +56,20 @@ class InstructionContract(unittest.TestCase):
     def test_canonical_privacy_and_workflow_guards_remain(self):
         policy = normalized("AGENTS.md")
         for marker in (
-            "pr draft", "master", "betterleaks", "playwright",
-            "protect-family-privacy", "public/404.html",
-            "public/index.html", "pass_triage.py",
+            "pr draft",
+            "master",
+            "betterleaks",
+            "playwright",
+            "protect-family-privacy",
+            "public/404.html",
+            "public/index.html",
+            "pass_triage.py",
         ):
             self.assertIn(marker, policy)
 
     def test_second_job_action_launches_start_not_a_status_message(self):
         message = (ROOT / "docs/agents/scheduled-pass-template.md").read_text(
-            encoding="utf-8"
+            encoding="utf-8",
         )
         numbered = [
             match.group(1).strip()
@@ -82,7 +89,10 @@ class InstructionContract(unittest.TestCase):
     # Incident 2026-12-05: a red master job was silently ignored.
     def test_red_master_is_checked_before_tests(self):
         code = normalized("scripts/agent/pass_triage.py")
-        self.assertLess(code.index('if is_red(master[0]):'), code.index('if facts["behind"]:'))
+        self.assertLess(
+            code.index("if red_master is not none:"),
+            code.index('if facts["behind"]:'),
+        )
         self.assertIn("silence=interdit", normalized("docs/agents/agent-rule-audit.md"))
 
     # Incident 2026-12-05: a failing test was reported as a proposal.
@@ -95,8 +105,8 @@ class InstructionContract(unittest.TestCase):
     # Incident 2026-12-05: green icon was printed on a red CI.
     def test_icon_depends_on_actual_ci_evidence(self):
         code = normalized("scripts/agent/pass_triage.py")
-        self.assertIn('icon = "❌" if red', code)
-        self.assertIn('ci_ok', code)
+        self.assertRegex(code, r'icon = (?:\( )?"❌" if red')
+        self.assertIn("ci_ok", code)
         self.assertIn("two_green", code)
 
 

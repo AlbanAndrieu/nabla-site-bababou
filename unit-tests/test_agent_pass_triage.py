@@ -55,6 +55,102 @@ class TriageTests(TriageCase):
         self.assertIn("SILENCE=INTERDIT", report.stdout)
         self.assertNotIn("ICONE=✅", report.stdout)
 
+    def test_node24_master_failure_is_prioritized_even_when_quality_is_green(self):
+        self.set_gh(
+            node_master=[
+                {
+                    "databaseId": 85,
+                    "status": "completed",
+                    "conclusion": "failure",
+                    "headSha": "d" * 40,
+                },
+            ],
+        )
+        self.assertIn("ITEM=MASTER_RED", self.cli("start").stdout)
+        self.assertIn("run view 85", self.cli("check").stdout)
+        report = self.cli("report").stdout
+        self.assertIn("CI=FAIL", report)
+        self.assertIn("NODE24_MASTER=FAIL", report)
+        self.assertIn("SILENCE=INTERDIT", report)
+
+    def test_node24_pr_failure_requires_exact_sha(self):
+        broken = {
+            "databaseId": 86,
+            "status": "completed",
+            "conclusion": "failure",
+            "headSha": "d" * 40,
+        }
+        self.set_gh(node_current=[broken])
+        self.assertIn("ITEM=P0", self.cli("start").stdout)
+        self.assertIn("NODE24_PR=NOT_RUN", self.cli("report").stdout)
+        self.set_gh(node_current=[{**broken, "headSha": self.sha}])
+        self.assertIn("ITEM=PR_RED", self.cli("start").stdout)
+        self.assertIn("NODE24_PR=FAIL", self.cli("report").stdout)
+
+    def test_same_item_new_run_id_does_not_reuse_old_diagnosis(self):
+        broken = {
+            "databaseId": 85,
+            "status": "completed",
+            "conclusion": "failure",
+            "headSha": "d" * 40,
+        }
+        self.set_gh(node_master=[broken])
+        self.assertIn("run view 85", self.cli("start").stdout)
+        self.set_gh(node_master=[{**broken, "databaseId": 87}])
+        self.assertIn("run view 87", self.cli("start").stdout)
+
+    def test_running_node24_prevents_green_ci_report(self):
+        self.cli("check", "--wait", "1")
+        self.set_gh(
+            current=[
+                {
+                    "databaseId": 10,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "headSha": self.sha,
+                },
+            ],
+            node_master=[
+                {
+                    "databaseId": 85,
+                    "status": "in_progress",
+                    "conclusion": None,
+                    "headSha": "d" * 40,
+                },
+            ],
+        )
+        report = self.cli("report").stdout
+        self.assertIn("NODE24_MASTER=IN_PROGRESS", report)
+        self.assertIn("CI=NOT_RUN", report)
+        self.assertNotIn("ICONE=✅", report)
+
+    def test_skipped_draft_node_job_is_not_success(self):
+        self.cli("check", "--wait", "1")
+        exact = {
+            "databaseId": 86,
+            "status": "completed",
+            "conclusion": "success",
+            "headSha": self.sha,
+        }
+        self.set_gh(
+            current=[exact],
+            node_current=[exact],
+            jobs={
+                "jobs": [
+                    {"name": "minimum-runtime", "conclusion": "skipped"},
+                ],
+            },
+        )
+        report = self.cli("report").stdout
+        self.assertIn("NODE24_PR=NOT_RUN", report)
+        self.assertIn("CI=NOT_RUN", report)
+        self.set_gh(
+            jobs={"jobs": [{"name": "minimum-runtime", "conclusion": "success"}]},
+        )
+        report = self.cli("report").stdout
+        self.assertIn("NODE24_PR=PASS", report)
+        self.assertIn("CI=PASS", report)
+
     def test_missing_ci_does_not_become_a_success(self):
         self.set_gh(master=[])
         self.assertIn("ITEM=MASTER_MISSING", self.cli("start").stdout)

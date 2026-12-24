@@ -17,6 +17,7 @@ from triage_support import (
     is_red,
     is_running,
     print_first_failed_job,
+    print_node_gates,
     run,
     snapshot,
 )
@@ -160,6 +161,30 @@ def choose(ctx, facts, checks):
     owner = ctx["repo"]["github"]
     candidates = {}
     master = facts["master"]
+    master_gates = master[:1] + facts.get("node_master", [])[:1]
+    red_master = next((row for row in master_gates if is_red(row)), None)
+    running_master = next((row for row in master_gates if is_running(row)), None)
+    if red_master is not None:
+        candidates["MASTER_RED"] = [
+            "gh",
+            "run",
+            "view",
+            str(red_master["databaseId"]),
+            "--repo",
+            owner,
+            "--json",
+            "jobs",
+        ]
+    elif running_master is not None:
+        candidates["MASTER_RUNNING"] = [
+            "gh",
+            "run",
+            "watch",
+            str(running_master["databaseId"]),
+            "--repo",
+            owner,
+            "--exit-status",
+        ]
     if not master:
         candidates["MASTER_MISSING"] = [
             "gh",
@@ -171,27 +196,6 @@ def choose(ctx, facts, checks):
             "ci.yml",
             "--branch",
             "master",
-        ]
-    elif is_red(master[0]):
-        candidates["MASTER_RED"] = [
-            "gh",
-            "run",
-            "view",
-            str(master[0]["databaseId"]),
-            "--repo",
-            owner,
-            "--json",
-            "jobs",
-        ]
-    elif is_running(master[0]):
-        candidates["MASTER_RUNNING"] = [
-            "gh",
-            "run",
-            "watch",
-            str(master[0]["databaseId"]),
-            "--repo",
-            owner,
-            "--exit-status",
         ]
     if facts["behind"]:
         candidates["BASE_STALE"] = ["git", "fetch", "origin", "master"]
@@ -230,29 +234,34 @@ def choose(ctx, facts, checks):
             "--repo",
             owner,
         ]
-    current = facts["current"]
-    if current and current[0].get("headSha") == ctx["sha"]:
-        if is_red(current[0]):
-            candidates["PR_RED"] = [
-                "gh",
-                "run",
-                "view",
-                str(current[0]["databaseId"]),
-                "--repo",
-                owner,
-                "--json",
-                "jobs",
-            ]
-        elif is_running(current[0]):
-            candidates["PR_RUNNING"] = [
-                "gh",
-                "run",
-                "watch",
-                str(current[0]["databaseId"]),
-                "--repo",
-                owner,
-                "--exit-status",
-            ]
+    current = [
+        row
+        for row in facts["current"][:1] + facts.get("node_current", [])[:1]
+        if row.get("headSha") == ctx["sha"]
+    ]
+    red_current = next((row for row in current if is_red(row)), None)
+    running_current = next((row for row in current if is_running(row)), None)
+    if red_current is not None:
+        candidates["PR_RED"] = [
+            "gh",
+            "run",
+            "view",
+            str(red_current["databaseId"]),
+            "--repo",
+            owner,
+            "--json",
+            "jobs",
+        ]
+    elif running_current is not None:
+        candidates["PR_RUNNING"] = [
+            "gh",
+            "run",
+            "watch",
+            str(running_current["databaseId"]),
+            "--repo",
+            owner,
+            "--exit-status",
+        ]
     if (
         any(
             p == prefix or p.startswith(prefix)
@@ -284,7 +293,10 @@ def refresh(ctx, *, advance=False):
             return state
         facts = snapshot(ctx)
         item, command = choose(ctx, facts, state.get("checks", {}))
-        if state.get("item") != item:
+        if state.get("item") != item or state.get("command") != command:
+            # A new run can have the same item (e.g. MASTER_RED) but a different ID.
+            if state.get("item") == item:
+                state.get("checks", {}).pop(item, None)
             if result_path.exists():
                 result_path.unlink()
             state = {
@@ -296,7 +308,16 @@ def refresh(ctx, *, advance=False):
             }
         state["facts"] = {
             key: facts[key]
-            for key in ("pr", "compatible", "count", "master", "current", "behind")
+            for key in (
+                "pr",
+                "compatible",
+                "count",
+                "master",
+                "current",
+                "node_master",
+                "node_current",
+                "behind",
+            )
         }
         save(state_path, state)
         return state
@@ -470,7 +491,19 @@ def report(ctx):
     master, current = facts.get("master", []), facts.get("current", [])
     # PR workflows from an older head are not evidence about this checkout.
     current_exact = [x for x in current[:1] if x.get("headSha") == ctx["sha"]]
-    red = any(is_red(x) for x in master[:1] + current_exact) or "FAIL" in tests.values()
+    node_master = facts.get("node_master", [])[:1]
+    node_exact = [
+        row
+        for row in facts.get("node_current", [])[:1]
+        if row.get("headSha") == ctx["sha"]
+    ]
+    gates = master[:1] + current_exact + node_master + node_exact
+    red = any(is_red(x) for x in gates) or "FAIL" in tests.values()
+    running = any(is_running(x) for x in gates)
+    node_unverified = any(
+        x.get("conclusion") != "success" for x in node_master + node_exact
+    )
+    ci_verified = not running and not node_unverified
     ci_ok = (
         bool(current_exact)
         and current_exact[0].get("conclusion") == "success"
@@ -484,7 +517,9 @@ def report(ctx):
         and master[0].get("status") == "completed"
         and master[0].get("conclusion") == "success"
     )
-    icon = "❌" if red else "✅" if tested and ci_ok and master_ok else "⚠️"
+    icon = (
+        "❌" if red else "✅" if tested and ci_ok and master_ok and ci_verified else "⚠️"
+    )
     two_green = len(master) >= 2 and all(
         x.get("conclusion") == "success" and x.get("status") == "completed"
         for x in master
@@ -494,7 +529,9 @@ def report(ctx):
         and two_green
         and facts.get("count") == 0
         and not red
+        and ci_verified
         and not current_exact
+        and not node_exact
         and tested
         and not facts.get("changed")
     )
@@ -507,8 +544,16 @@ def report(ctx):
     print("DEPLOYED=NOT_RUN")
     print("ACCEPTED=NOT_RUN")
     print(
-        "CI=" + ("FAIL" if red else "PASS" if ci_ok and master_ok else "NOT_RUN"),
+        "CI="
+        + (
+            "FAIL"
+            if red
+            else "PASS"
+            if ci_ok and master_ok and ci_verified
+            else "NOT_RUN"
+        ),
     )
+    print_node_gates(node_master, node_exact)
     print("ACTION=traiter l'ITEM imposé ; PR Draft ; jamais de merge")
     return 2 if red else 0
 

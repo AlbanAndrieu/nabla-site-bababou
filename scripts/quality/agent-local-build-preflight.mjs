@@ -28,8 +28,7 @@ export function assessLocalBuild({
   const miseNode = /^node\s*=\s*"(\d+)"\s*$/m.exec(miseConfig)?.[1];
   const miseNpm = /^npm\s*=\s*"(\d+\.\d+\.\d+)"\s*$/m.exec(miseConfig)?.[1];
   const supportedNode =
-    node !== null &&
-    ((node[0] === 24 && node[1] >= 11) || node[0] === 26);
+    node !== null && ((node[0] === 24 && node[1] >= 15) || node[0] === 26);
 
   if (
     !development ||
@@ -42,7 +41,7 @@ export function assessLocalBuild({
       "RUNTIME_POLICY_DRIFT: expected .nvmrc Node 26, .nvmrc-production Node 24, mise Node 24",
     );
   }
-  if (engineRange !== ">=24.11.0 <27") {
+  if (engineRange !== ">=24.15.0 <25 || >=26.0.0 <27") {
     blockers.push("ENGINES_POLICY_DRIFT: inspect package.json engines.node");
   }
   if (!supportedNode) {
@@ -121,7 +120,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (blockers.length) {
       for (const blocker of blockers) {
         console.error(
-          (testsOnly ? "LOCAL_TEST_BLOCKED " : "LOCAL_BUILD_BLOCKED ") + blocker,
+          (testsOnly ? "LOCAL_TEST_BLOCKED " : "LOCAL_BUILD_BLOCKED ") +
+            blocker,
         );
       }
       console.error(

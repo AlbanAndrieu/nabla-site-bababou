@@ -13,7 +13,7 @@ agent-isolated-plan:
 
 # Exécution seulement si checkout complet et outils réellement accessibles.
 agent-verify tier="p0":
-    node scripts/agent/capability-plan.mjs --mode workstation --tier "{{tier}}" --run
+    node scripts/agent/capability-plan.mjs --tier "{{tier}}" --run
 
 hooks:
     mise run hooks

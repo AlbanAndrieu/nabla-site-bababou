@@ -45,6 +45,20 @@ Ne jamais déduire ces reçus de la fusion d'une PR ni d'un test local du CLI na
 
 ## Reçu
 
+20/12/2026, historique préexistant (déplacé de la roadmap pour limiter le contexte) :
+`model_bench.py` a évalué 8 tâches à cas limites, 147 assertions cachées par modèle,
+3 passages avec nonce anti-cache. GPT-4.1 : 99,3 % (0,066 USD) ; GPT-6 Astra via
+`coder` : 94,6 % (0,46 USD) ; GPT-4.1-mini `coder-small` : 88,4 % (0,014 USD) ;
+Bonsai : 42,9 % (0 USD, 2 à 4 fois plus lent). Tâche discriminante : `pick_locale`.
+Clé LiteLLM dédiée sur TrueNAS : plafond total 20 USD, sans réinitialisation,
+30 rpm ; dépense cumulée alors relue 1,12 USD. Code d’après spécification :
+GPT-4.1 ; tests tueurs de mutants : Astra (fastapi-sample 5/6 contre 2/6).
+Aucun agent ne consommait la clé hors banc. Contrat factory SF-04/SF-05 :
+[nabla-openclaw#58](https://github.com/AlbanAndrieu/nabla-openclaw/pull/58), clones
+isolés sans documents privés ni secrets, aucune production Vercel ; preuves de
+parité PT-01 et de garde de publication requises avant bascule. Ces mesures ne
+constituent pas de nouveaux appels ni une activation.
+
 21/12/2026, devbox, base `48838e4d` + documentation : **38/38** tests Python,
 **4/4** contrats coordination et propriété CSS, **SELF_CHECK_OK** (8 tâches) en
 local. Aucun appel de modèle. PT-01 : révision installée et parité réelle

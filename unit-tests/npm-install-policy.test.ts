@@ -32,7 +32,7 @@ test("npm install scripts stay explicitly denied and strict", async () => {
     packages: Record<string, { version?: string }>;
   };
 
-  assert.equal(packageJson.engines?.node, ">=24.11.0 <27");
+  assert.equal(packageJson.engines?.node, ">=24.15.0 <25 || >=26.0.0 <27");
   assert.equal(packageJson.engines?.npm, ">=12.2.0 <13");
   assert.deepEqual(packageJson.allowScripts, {
     "@parcel/watcher": false,

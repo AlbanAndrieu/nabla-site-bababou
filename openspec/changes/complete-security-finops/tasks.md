@@ -2,7 +2,7 @@
 
 ## 1. Résidus à réceptionner
 
-- [ ] 1.1 [BB-02] Conserver les deux runs Quality master historiques, Nuclei complet du 16/12 et CSP fusionnée ; confirmer sur Preview exact-SHA les cinq MEDIUM ZAP, SARIF nettoyé, ACK/réimport DefectDojo et contrôles SAST/SCA/Trivy ; réutiliser le précontrôle et les 38 scénarios communs quand applicables.
+- [ ] 1.1 [BB-02] Conserver les deux runs Quality master du 24/12, corriger et recevoir Node 24 indépendamment (échec #51635453616), Nuclei complet du 16/12 et CSP fusionnée ; confirmer sur Preview exact-SHA les cinq MEDIUM ZAP, SARIF nettoyé, ACK/réimport DefectDojo et contrôles SAST/SCA/Trivy ; réutiliser le précontrôle et les 38 scénarios communs quand applicables.
 - [ ] 1.2 [BB-02] Conserver le débit 300 req/60 s par IP déployé le 19/12 et reçu `rate-only-hobby` ; recevoir refus 429 et compatibilité DAST sur périmètre autorisé, constater OWASP managé indisponible sur Hobby, préserver le plan et la règle des autres projets.
 - [ ] 1.3 [BB-08] Conserver mesures 30 j et lecture seule déjà rapportées ; obtenir export daté CPU, mémoire, invocations et coûts avec unités et périmètre équipe/projet, vérifier transitions 50/75/90 %, frais de livraison et tâche hebdomadaire existante, aucun nouveau scheduler.
 
