@@ -102,3 +102,12 @@ pas signalé, il l'est désormais. Mêmes versions de hooks sur les deux sites :
 modifient le même nombre de fichiers que les anciennes (Bababou : Biome 189, Ruff 7) :
 aucun écart de format n'est ajouté. Betterleaks reste en 1.9.0, la 2.0 changeant le
 format de la politique.
+
+24/12/2026, Workstation, tâche 1b.3, source unique : `policies/sites/common.json` de
+nabla-openclaw décrit 53 hooks, la liste Betterleaks et `quality-log-excerpt.awk`.
+Aucun écart sur les branches Alban et Bababou, contre 13 et 7 sur les `master` du jour.
+Réception après fusion, depuis nabla-openclaw, attendue à 0 écart et sortie 0 :
+
+```bash
+just site-parity ../nabla-site-alban ../nabla-site-bababou
+```
