@@ -33,6 +33,7 @@ ci:
   submodules: true
 default_install_hook_types:
 -   pre-commit
+-   commit-msg
 -   pre-push
 
 default_stages:
@@ -363,13 +364,13 @@ repos:
 
     ### Deployment Tools ###
 -   repo: https://github.com/hadolint/hadolint
-    rev: v2.15.0
+    rev: v2.17.0
     hooks:
     -   id: hadolint-docker
         name: "🐳 hadolint · Validate Dockerfile"
         # The upstream Docker hook otherwise pulls a mutable latest image.
         # Keep its runtime version aligned with the reviewed pre-commit revision.
-        entry: ghcr.io/hadolint/hadolint:v2.15.0 hadolint
+        entry: ghcr.io/hadolint/hadolint:v2.17.0 hadolint
 
     ### Security Tools ###
 -   repo: https://github.com/PyCQA/bandit
@@ -442,7 +443,13 @@ repos:
     # ---------------------------------------------------------------------------- #
     #                            📝 Commit Message Hooks                           #
     # ---------------------------------------------------------------------------- #
-    # Commit-message validation remains intentionally disabled in this repository.
+    # semantic-release ignore sans prévenir un message non conventionnel.
+-   repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.21.1
+    hooks:
+    -   id: commitizen
+        name: "🌳 git · Validate commit message"
+        stages: [commit-msg]
 
     # ---------------------------------------------------------------------------- #
     #                            👑 Mega linter                                    #
