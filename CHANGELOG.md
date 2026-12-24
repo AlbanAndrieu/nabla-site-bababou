@@ -1,5 +1,12 @@
 # Changelog
 
+# [0.31.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.30.0...v0.31.0) (2026-12-24)
+
+
+### Features
+
+* **agent:** secrets scannés dans la porte, boucle rapide et messages contrôlés (BB-10) ([#360](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/360)) ([e9a0dea](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/e9a0dea9dc4e56e9803766e7a132c6ca80428b15))
+
 # [0.30.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.29.0...v0.30.0) (2026-12-24)
 
 
