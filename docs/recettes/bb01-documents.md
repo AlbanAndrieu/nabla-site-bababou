@@ -125,7 +125,7 @@ Ces règles suivent les [conseils des archives américaines](https://www.archive
 | Besoin | Choix | Limite |
 | --- | --- | --- |
 | Conversion | Docling | Ne masque rien |
-| Repérage | Détecteurs du dépôt ; puis [Presidio](https://github.com/microsoft/presidio) en essai | Presidio demande un modèle par langue et n'est pas exhaustif |
+| Repérage | Détecteurs du dépôt et relecture | [Presidio](https://github.com/microsoft/presidio) essayé, non retenu : voir ci-dessous |
 | Caviardage d'un PDF | [Stirling-PDF](https://docs.stirlingpdf.com/Tools/Guides/Redact/), déjà dans le homelab, avec sortie en image | Contrôle du texte et des métadonnées obligatoire |
 | Alternative scriptée | [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/classes/page/redaction.html) | Licence AGPL |
 | Nettoyage | ExifTool puis `qpdf` | [ExifTool seul est réversible](https://exiftool.org/TagNames/PDF.html) |
@@ -133,6 +133,19 @@ Ces règles suivent les [conseils des archives américaines](https://www.archive
 | Classement privé | Paperless-ngx, facultatif | Voir ci-dessous |
 
 Un rectangle noir ne supprime pas le texte dessous ([guide NSA](https://www.ca7.uscourts.gov/assets/pdf/nsa-redact.pdf)).
+
+**Presidio n'est pas retenu (essai du 24/12).** Sur 64 valeurs fictives en quatre langues, la version 2.2.366 avec les grands modèles spaCy en oublie 15 :
+
+| Oublis / total | fr | en | de | no |
+| --- | --- | --- | --- | --- |
+| Adresse complète | 1/1 | 1/1 | 1/1 | 1/1 |
+| Numéro de dossier | 1/1 | 1/1 | 1/1 | 1/1 |
+| Date | 1/2 | 0/2 | 1/2 | 1/2 |
+| Prénom de l'enfant | 1/2 | 0/2 | 0/2 | 0/2 |
+| Nom complet | 0/4 | 0/4 | 0/4 | 1/4 |
+| École | 1/1 | 0/1 | 1/1 | 0/1 |
+
+Lieu, téléphone, courriel, IBAN et initiales : aucun oubli. L'échantillon est petit et les fausses alertes ne sont pas mesurées. Presidio essaie aussi de télécharger une liste publique de domaines pendant l'analyse : couper le réseau avant tout usage réel. Il pourrait aider une relecture, jamais la remplacer. Pour refaire la mesure (2,5 Go à télécharger) : `uv run --script scripts/documents/presidio-trial.py --details`.
 
 **Paperless-ngx** peut servir de classeur privé pour les sources, avec un propriétaire défini et sans lien de partage. Il ne remplace ni le registre ni le contrôle avant publication. **Paperless-AI** reste à l'arrêt pour ce lot : il peut écrire des titres contenant un nom et appeler un modèle externe selon sa configuration.
 

@@ -24,7 +24,7 @@ Les groupes 1 et 2 passent avant tout document réel. Le groupe 3 peut avancer h
 - [x] 3.4 Rendre une projection synthétique dans les quatre langues : texte échappé, tableaux et caviardage accessibles, impression. Preuve : `components/documents/PublicDocument.tsx` et `unit-tests/publicDocumentRender.test.ts` ; le 24/12, axe sans violation en 320 et 1 280 px, thèmes clair et sombre, et en-tête de tableau répété sur le PDF imprimé. Aucune page ne l'utilise encore.
 
 - [x] 3.5 Écrire la chaîne `just documents` : registre, conversion Docling, propositions, décision, brouillon versionné et export contrôlé. Testée avec des données fictives et Docling Serve 1.43.0.
-- [ ] 3.6 Essayer Presidio en local sur des textes fictifs FR/EN/DE/NO ; mesurer les oublis avant tout usage.
+- [x] 3.6 Essayer Presidio en local sur des textes fictifs FR/EN/DE/NO ; mesurer les oublis avant tout usage. Fait le 24/12 : 15 oublis sur 64, non retenu. Preuve : `scripts/documents/presidio-trial.py` et [résultats](../../../docs/recettes/bb01-documents.md#outils-retenus).
 - [x] 3.7 Écrire le contrôle d'un PDF public : texte, OCR du rendu, métadonnées, pièces jointes et veraPDF. Preuve : `unit-tests/documentPdfCheck.test.mjs` ; PDF/A-2b fictif accepté et PDF ordinaire refusé par veraPDF 1.30.4 le 24/12 ([mode d'emploi](../../../docs/recettes/bb01-documents.md#7-contrôler-un-pdf-avant-publication)).
 
 ## 4. Tri, qualification et validation (propriétaire)
