@@ -61,7 +61,7 @@ Modifier le brouillon créé dans `brouillons/` : supprimer la valeur, puis écr
 just documents export --ref DOC-…
 ```
 
-L'export refuse une identité ou une donnée protégée restante, une trace de la source ou une décision manquante. Une donnée médicale ou un identifiant officiel exige `--review-accepted`, après accord du propriétaire. Le fichier reste privé ; le copier dans le site passe par une PR relue.
+L'export refuse une identité ou une donnée protégée restante, une trace de la source ou une décision manquante. Une donnée médicale ou un identifiant officiel exige `--review-accepted`, après accord du propriétaire. Le fichier reste privé ; le copier dans le site passe par une PR relue. Le composant `components/documents/PublicDocument.tsx` l'affiche ; un fichier non conforme fait échouer la construction du site.
 
 Un nouvel appel à `draft` ouvre `v02`. `v0` et les versions exportées ne sont jamais écrasées.
 

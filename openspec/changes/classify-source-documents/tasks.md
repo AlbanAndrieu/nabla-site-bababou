@@ -21,7 +21,7 @@ Les groupes 1 et 2 passent avant tout document réel. Le groupe 3 peut avancer h
 - [x] 3.1 Écrire les contrats stricts : étiquette, décision, nommage et projection publique, avec tests négatifs.
 - [x] 3.2 Étendre `public-document-inventory.mjs` aux `.md` et `.xcf` : 40 fichiers, sans imprimer de nom.
 - [x] 3.3 Bloquer dans la porte de confidentialité tout `SRC-*`, chemin privé ou champ privé dans Git et dans le site construit. Preuve : `unit-tests/privateDocumentTrace.test.ts`, `npm run privacy:check` et `privacy:check:build`.
-- [ ] 3.4 Rendre une projection synthétique dans les quatre langues : texte échappé, tableaux et caviardage accessibles, impression.
+- [x] 3.4 Rendre une projection synthétique dans les quatre langues : texte échappé, tableaux et caviardage accessibles, impression. Preuve : `components/documents/PublicDocument.tsx` et `unit-tests/publicDocumentRender.test.ts` ; le 24/12, axe sans violation en 320 et 1 280 px, thèmes clair et sombre, et en-tête de tableau répété sur le PDF imprimé. Aucune page ne l'utilise encore.
 
 - [x] 3.5 Écrire la chaîne `just documents` : registre, conversion Docling, propositions, décision, brouillon versionné et export contrôlé. Testée avec des données fictives et Docling Serve 1.43.0.
 - [ ] 3.6 Essayer Presidio en local sur des textes fictifs FR/EN/DE/NO ; mesurer les oublis avant tout usage.
