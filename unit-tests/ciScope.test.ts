@@ -231,7 +231,8 @@ test("production baseline and live smoke run before dependency installation", as
   assertMatches(live, /PROD_LIVE_CHECKPOINT/);
   assertMatches(live, /x-vercel-mitigated/);
   assert.ok(
-    live.indexOf("PROD_LIVE_PLATFORM_BLOCKED") < live.indexOf("PROD_LIVE_AUTH:"),
+    live.indexOf("PROD_LIVE_PLATFORM_BLOCKED") <
+      live.indexOf("PROD_LIVE_AUTH:"),
     "Vercel quota/mitigation must be classified before application auth",
   );
   assert.ok(
@@ -354,7 +355,8 @@ test("pre-commit keeps one authority per Ruff, CSS and shell formatting concern"
   assertMatches(preCommit, /id: bashate[\s\S]*?args: \[-i, "E002,E003,E006"\]/);
   assert.equal(pkg.devDependencies?.stylelint, "^17.14.1");
   assertMatches(pkg.scripts?.["lint:css"] ?? "", /^stylelint /);
-  assertNotMatches(mise, /--hook-type commit-msg/);
+  assertMatches(mise, /--hook-type pre-commit --hook-type commit-msg/);
+  assertMatches(preCommit, /id: commitizen\n[\s\S]*?stages: \[commit-msg\]/);
   assertMatches(mise, /\[tasks\.hooks-update\]/);
   assertMatches(mise, /pre-commit autoupdate/);
 });

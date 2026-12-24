@@ -97,6 +97,10 @@ preflight:
 p0:
     bash scripts/agent-p0-check.sh
 
+# Hooks sur les seuls fichiers modifiés ; ne remplace ni quality ni publish.
+agent-loop:
+    bash scripts/agent-local-loop.sh
+
 quality-fix:
     npm run quality:agent:fix
 

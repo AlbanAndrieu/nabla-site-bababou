@@ -74,3 +74,23 @@ premières seules (Alban) coupaient l’erreur finale. `--fix` utilise le même
 extrait. Masquage désormais insensible à la casse : `authorization:`,
 `set-cookie:`, `GITHUB_TOKEN=` et `Password:` sortaient en clair. Le fichier
 d’Alban garde ce défaut jusqu’au report : 1b.2 reste ouverte.
+
+24/12/2026, Workstation, tâche 1b.2 **close** : `quality-log-excerpt.awk` est
+identique sur les deux `master` (SHA-256 `a4d9d07d…` ; Bababou `6f9f9ae6`, Alban
+`685b8ece`, après nabla-site-alban#442).
+
+24/12/2026, Workstation, tâche 1b.3, Betterleaks : le hook scannait l'index Git.
+Dans la porte, lancée sur un arbre commité, il lisait **0 octet** et passait
+toujours ; seul le scan du diff en CI couvrait les commits. Il scanne maintenant les
+fichiers reçus. Avec 1.9.0 et 1.10.1 : politique valide, deux secrets fictifs
+refusés, clés publiques de `site-analytics.js` acceptées. L'arbre entier garde six
+alertes anciennes : une dans `.cursor/mcp.json`, à vérifier par le propriétaire, et
+cinq exemples dans `.cursor/rules/129_pydantic_settings.mdc` et `.gitlab-ci.yml`.
+Elles ne bloquent que si ces fichiers sont modifiés.
+
+24/12/2026, Workstation, tâche 1b.3, suite : `just agent-loop` lance les hooks sur
+les seuls fichiers modifiés, noms avec espaces compris ; un hook en échec ou une base
+absente ne donne jamais PASS (tests sur un dépôt temporaire). Commitizen 4.21.1
+accepte `fix(ci): …` et les fusions, et refuse un message libre. Hadolint 2.17.0
+accepte le `Dockerfile`. Le contrôle des messages ne s'active sur un poste qu'après
+`mise run hooks`, **NOT_RUN** ; attendu ensuite : `test -x .git/hooks/commit-msg` rend 0.

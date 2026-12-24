@@ -16,9 +16,9 @@ _.file = [".env.secrets", ".env.local"]
 ENV = "dev"
 
 [tasks.hooks]
-description = "Install canonical pre-commit and pre-push Git hooks"
+description = "Install canonical pre-commit, commit-msg and pre-push Git hooks"
 run = '''
-pre-commit install --install-hooks --hook-type pre-commit
+pre-commit install --install-hooks --hook-type pre-commit --hook-type commit-msg
 pre-commit install --config .pre-commit-pre-push.yaml --install-hooks --hook-type pre-push
 '''
 
@@ -37,6 +37,10 @@ run = "bash scripts/agent-quality-gate.sh --fix"
 [tasks.agent-quality]
 description = "Run the strict agent-first local quality gate"
 run = "bash scripts/agent-quality-gate.sh"
+
+[tasks.agent-loop]
+description = "Run changed-file pre-commit checks locally; no build or publication proof"
+run = "bash scripts/agent-local-loop.sh"
 
 [tasks.agent-publish]
 description = "Run or reuse the exact strict publication proof for the current HEAD/base/toolchain"
