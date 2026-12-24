@@ -94,3 +94,11 @@ absente ne donne jamais PASS (tests sur un dépôt temporaire). Commitizen 4.21.
 accepte `fix(ci): …` et les fusions, et refuse un message libre. Hadolint 2.17.0
 accepte le `Dockerfile`. Le contrôle des messages ne s'active sur un poste qu'après
 `mise run hooks`, **NOT_RUN** ; attendu ensuite : `test -x .git/hooks/commit-msg` rend 0.
+
+24/12/2026, Workstation, tâche 1b.3, report dans Alban : sa politique Betterleaks
+avait des points non échappés ; un secret fictif dans `infra-terraform/` n'y était
+pas signalé, il l'est désormais. Mêmes versions de hooks sur les deux sites : ruff
+0.17.8, biome 2.6.12, shfmt 3.15.0, check-jsonschema 0.40.0. Sur l'arbre entier, elles
+modifient le même nombre de fichiers que les anciennes (Bababou : Biome 189, Ruff 7) :
+aucun écart de format n'est ajouté. Betterleaks reste en 1.9.0, la 2.0 changeant le
+format de la politique.
