@@ -124,3 +124,11 @@ gh workflow run vercel-preview.yml -f pr_number=<PR>
 
 Attendu : étape « Publish exact-SHA Vercel Preview checkpoint » verte et branche
 `vercel-preview-pr-<PR>` sur le SHA de la PR. Preuve : lien du run.
+
+24/12/2026, Workstation, tâches 1b.3 à 1b.5 et 1b.7 : après fusion d'Alban #451, de
+Bababou #361 et d'openclaw #145, `just site-parity` rend 0 écart sur les deux
+`master`. Lot suivant : 13 fichiers communs contrôlés par empreinte (scripts, scans et
+skills), contre 1 avant. Le hook ZAP refuse maintenant le domaine de l'autre site et un
+dépôt inconnu ; des tests hors ligne le vérifient. Scan ZAP réel avec la 2.17.1 :
+`NOT_RUN`. Réception après fusion : `gh workflow run master-dast.yml`, attendu
+`ZAP_SCAN_EXIT_CODE` à 0 et un reçu `nabla-site-bababou/zap/<run>`.

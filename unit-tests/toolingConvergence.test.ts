@@ -18,12 +18,12 @@ test("shared agent tooling follows the Node 26 LTS development contract", async 
   assert.match(setup, /- name: Restore npm downloads/);
   assert.ok(
     setup.includes(
-      "actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25",
+      "actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
     ),
   );
   assert.ok(
     setup.includes(
-      "actions/cache/save@caa296126883cff596d87d8935842f9db880ef25",
+      "actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
     ),
   );
   assert.match(setup, /pre-commit install-hooks/);

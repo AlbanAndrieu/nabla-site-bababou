@@ -23,7 +23,7 @@ test("on-demand Preview requires exact Quality evidence and uses checkpoint help
   assert.match(workflow, /actions: read/);
   assert.ok(
     workflow.includes(
-      "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+      "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
     ),
   );
   assert.match(workflow, /ref: \$\{\{ steps\.preview\.outputs\.sha \}\}/);

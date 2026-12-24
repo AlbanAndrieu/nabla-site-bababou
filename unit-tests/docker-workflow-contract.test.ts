@@ -32,12 +32,12 @@ test("Docker fallback builds and scans the Bababou image without Node or pgclien
   assert.match(workflow, /DOCKERHUB_IMAGE: nabla\/nabla-site-bababou/);
   assert.ok(
     workflow.includes(
-      "docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e",
+      "docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069",
     ),
   );
   assert.ok(
     workflow.includes(
-      "docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a",
+      "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
     ),
   );
   assert.match(workflow, /context: \./);
@@ -62,7 +62,7 @@ test("Docker fallback builds and scans the Bababou image without Node or pgclien
   assert.match(workflow, /Preserve failed Trivy SARIF report/);
   assert.ok(
     workflow.includes(
-      "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+      "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
     ),
   );
   assert.match(workflow, /trivy-sarif-\$\{\{ github\.sha \}\}/);
@@ -80,7 +80,7 @@ test("Docker fallback builds and scans the Bababou image without Node or pgclien
   );
   assert.ok(
     workflow.includes(
-      "github/codeql-action/upload-sarif@cdf488f595d80d6e07e03d4674febd5ab45fa938",
+      "github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
     ),
   );
   assert.match(workflow, /Enforce Trivy vulnerability scan/);
@@ -163,7 +163,7 @@ test("Docker fallback publishing is safe by default", async () => {
   );
   assert.ok(
     workflow.includes(
-      "docker/login-action@dbcb813823bdd20940b903addbd779551569679f",
+      "docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550",
     ),
   );
 });

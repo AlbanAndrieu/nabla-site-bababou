@@ -65,7 +65,7 @@ permissions: write-all
 
 ```yaml
 # Best: Pin to commit SHA (immutable)
-- uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v4.1.1
 
 # Good: Pin to major version (gets security updates)
 - uses: actions/checkout@v4

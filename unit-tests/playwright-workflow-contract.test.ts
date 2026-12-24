@@ -45,7 +45,7 @@ test("Playwright Preview runs reuse the Chromium browser cache", async () => {
 
   assert.match(workflow, /id: playwright-version/);
   assert.ok(
-    workflow.includes("actions/cache@caa296126883cff596d87d8935842f9db880ef25"),
+    workflow.includes("actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9"),
   );
   assert.match(
     cache,
@@ -78,7 +78,7 @@ test("Playwright npm cache avoids bundled npm project config before pinning", as
   );
 
   assert.ok(
-    npmCache.includes("actions/cache@caa296126883cff596d87d8935842f9db880ef25"),
+    npmCache.includes("actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9"),
   );
   assert.match(npmCache, /path: ~\/\.npm/);
   assert.match(
@@ -122,7 +122,7 @@ test("Playwright Preview helper actions run on the Node 24 generation", async ()
 
   assert.ok(
     workflow.includes(
-      "actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd",
+      "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
     ),
   );
   assert.doesNotMatch(workflow, /actions\/github-script@v[0-9]+/);

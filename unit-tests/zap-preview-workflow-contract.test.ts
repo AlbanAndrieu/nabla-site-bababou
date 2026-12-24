@@ -47,7 +47,7 @@ test("ZAP checks out the exact deployed policy before scanning", async () => {
   assert.ok(scan > checkout);
   assert.match(
     workflow,
-    /actions\/checkout@d23441a48e516b6c34aea4fa41551a30e30af803/,
+    /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/,
   );
   assert.match(workflow, /ref: \$\{\{ env\.DEPLOYED_SHA \}\}/);
   assert.match(workflow, /persist-credentials: false/);
@@ -77,7 +77,7 @@ test("ZAP baseline is isolated and never uploads raw scan evidence", async () =>
   assert.doesNotMatch(workflow, /zaproxy\/action-baseline/);
   assert.doesNotMatch(workflow, /actions\/upload-artifact/);
   assert.doesNotMatch(workflow, /artifact_name:/);
-  assert.match(workflow, /ghcr\.io\/zaproxy\/zaproxy:2\.17\.0/);
+  assert.match(workflow, /ghcr\.io\/zaproxy\/zaproxy:2\.17\.1/);
   assert.match(workflow, /docker run --rm/);
   assert.doesNotMatch(workflow, /--user "\$\(id -u\):\$\(id -g\)"/);
   assert.doesNotMatch(workflow, /--env HOME=\/tmp/);
@@ -148,7 +148,7 @@ test("production and Preview ZAP use the pinned image non-root identity without 
       new URL("../.github/workflows/" + workflowPath, import.meta.url),
       "utf8",
     );
-    assert.match(workflow, /ghcr\.io\/zaproxy\/zaproxy:2\.17\.0/);
+    assert.match(workflow, /ghcr\.io\/zaproxy\/zaproxy:2\.17\.1/);
     assert.match(workflow, /sudo chgrp 1000 "\$scan_dir"/);
     assert.match(workflow, /chmod 0770 "\$scan_dir"/);
     assert.match(workflow, /chmod 0644 "\$scan_dir\/rules\.tsv"/);
@@ -173,7 +173,7 @@ test("ZAP has a fail-closed one-request-per-second throttle on approved hosts", 
   );
   assert.match(hook, /def zap_started\(zap, target\):/);
   assert.match(hook, /MAX_RPS = "1"/);
-  assert.match(hook, /host != "www\.bababou\.com"/);
+  assert.match(hook, /"AlbanAndrieu\/nabla-site-bababou": "bababou\.com"/);
   assert.match(hook, /host\.endswith\("\.vercel\.app"\)/);
   assert.match(hook, /zap\.network\.add_rate_limit_rule/);
   assert.match(hook, /groupby="rule"/);
@@ -207,7 +207,11 @@ test("Both ZAP scans tag HTTP requests with the GitHub run via the bounded hook"
       new URL("../.github/workflows/" + name, import.meta.url),
       "utf8",
     );
-    assert.ok(workflow.includes('--env ZAP_SCAN_RUN_ID="${GITHUB_RUN_ID}"'));
+    assert.ok(
+      workflow.includes(
+        '--env GITHUB_REPOSITORY --env ZAP_SCAN_RUN_ID="${GITHUB_RUN_ID}"',
+      ),
+    );
     assert.match(workflow, /--hook=\/zap\/wrk\/rate-limit-hook\.py/);
   }
 });
