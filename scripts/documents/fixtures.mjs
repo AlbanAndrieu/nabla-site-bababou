@@ -62,14 +62,22 @@ function docx() {
   ]);
 }
 
-function pdf() {
-  const stream = `BT /F1 14 Tf 60 740 Td (${SENTINEL}) Tj ET`;
+/** PDF d'une page ; les options ajoutent les défauts que le contrôle doit refuser. */
+export function syntheticPdf({
+  content = `BT /F1 14 Tf 60 740 Td (${SENTINEL}) Tj ET`,
+  catalog = "",
+  page = "",
+  resources = "",
+  trailer = "",
+  extra = [],
+} = {}) {
   const objects = [
-    "<< /Type /Catalog /Pages 2 0 R >>",
+    `<< /Type /Catalog /Pages 2 0 R ${catalog} >>`,
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
-    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> ${resources} >> ${page} >>`,
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ...extra,
   ];
   let body = "%PDF-1.4\n";
   const offsets = objects.map((object, index) => {
@@ -78,15 +86,16 @@ function pdf() {
     return `${String(position).padStart(10, "0")} 00000 n \n`;
   });
   const start = body.length;
+  const size = objects.length + 1;
   return Buffer.from(
-    `${body}xref\n0 6\n0000000000 65535 f \n${offsets.join("")}trailer << /Size 6 /Root 1 0 R >>\nstartxref\n${start}\n%%EOF`,
+    `${body}xref\n0 ${size}\n0000000000 65535 f \n${offsets.join("")}trailer << /Size ${size} /Root 1 0 R ${trailer} >>\nstartxref\n${start}\n%%EOF`,
     "latin1",
   );
 }
 
 export const syntheticDocuments = () => [
   [".docx", docx()],
-  [".pdf", pdf()],
+  [".pdf", syntheticPdf()],
   [".md", Buffer.from(`# Document fictif\n\n${SENTINEL}\n`)],
   [".txt", Buffer.from(`${SENTINEL}\n`)],
 ];
