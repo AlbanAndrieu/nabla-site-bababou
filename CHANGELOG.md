@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.31.0...v0.31.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ci:** réparer le Preview à la demande et aligner les hooks (BB-10) ([#361](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/361)) ([2ecc46f](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/2ecc46f0fd5c598ef32fad5d4dcdc3da33703fd3))
+
 # [0.31.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.30.0...v0.31.0) (2026-12-24)
 
 
