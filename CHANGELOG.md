@@ -1,5 +1,12 @@
 # Changelog
 
+# [0.32.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.31.1...v0.32.0) (2026-12-24)
+
+
+### Features
+
+* **ci:** partager scans, scripts et skills avec nabla-site-alban (BB-10) ([#362](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/362)) ([dab5d1a](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/dab5d1acf45da1b354efb12f6cd0b9e55ec1e2f8))
+
 ## [0.31.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.31.0...v0.31.1) (2026-12-24)
 
 
