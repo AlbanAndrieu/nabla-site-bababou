@@ -111,3 +111,16 @@ Réception après fusion, depuis nabla-openclaw, attendue à 0 écart et sortie 
 ```bash
 just site-parity ../nabla-site-alban ../nabla-site-bababou
 ```
+
+24/12/2026, Workstation, tâche 1b.4, premier lot : dans `vercel-preview.yml`, une
+continuation de ligne manquante lançait la publication sans branche ni SHA, donc le
+Preview à la demande échouait. Corrigé, avec un test qui échouait avant. Chaque job des
+deux sites a maintenant un délai, vérifié par un test. Exécution réelle `NOT_RUN` :
+le workflow exige une PR prête, avec Quality verte sur son SHA. Réception après fusion :
+
+```bash
+gh workflow run vercel-preview.yml -f pr_number=<PR>
+```
+
+Attendu : étape « Publish exact-SHA Vercel Preview checkpoint » verte et branche
+`vercel-preview-pr-<PR>` sur le SHA de la PR. Preuve : lien du run.
