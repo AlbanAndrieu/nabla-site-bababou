@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
+import { register } from "node:module";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -10,17 +10,8 @@ import {
   newSourceId,
 } from "../scripts/documents/contracts.mjs";
 
-// Node ne lit pas les modules CSS : chaque classe garde ici son propre nom.
-registerHooks({
-  load: (url, context, next) =>
-    url.endsWith(".module.css")
-      ? {
-          format: "module",
-          shortCircuit: true,
-          source: "export default new Proxy({}, { get: (_, name) => name });",
-        }
-      : next(url, context),
-});
+// Le hook asynchrone laisse Node charger les dépendances CommonJS normalement.
+register("./helpers/css-module-loader.mjs", import.meta.url);
 const { default: PublicDocument } = await import(
   "../components/documents/PublicDocument.tsx"
 );
