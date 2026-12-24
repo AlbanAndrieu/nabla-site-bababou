@@ -1,5 +1,12 @@
 # Changelog
 
+# [0.30.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.29.0...v0.30.0) (2026-12-24)
+
+
+### Features
+
+* **bb01:** traces privées bloquées, contrôle des PDF, affichage et essai Presidio ([#359](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/359)) ([ee74d79](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/ee74d79ed6c04f0ea5b806b747ffcb69a2d54c43))
+
 # [0.29.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.28.0...v0.29.0) (2026-12-23)
 
 
