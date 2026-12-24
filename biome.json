@@ -24,6 +24,16 @@
   },
   "overrides": [
     {
+      "includes": [
+        "**/scripts/eslint-github-formatter.mjs",
+        "**/scripts/run-opencommit.mjs",
+        "**/scripts/finops/vercel-public-smoke.mjs",
+        "**/scripts/security/scan-run-receipt.mjs",
+        "**/scripts/security/vercel-waf-snapshot-audit.mjs"
+      ],
+      "formatter": { "indentStyle": "tab" }
+    },
+    {
       "includes": ["**/*.tsx"],
       "linter": {
         "rules": {

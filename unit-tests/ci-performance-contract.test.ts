@@ -42,12 +42,12 @@ test("quality CI records performance around the single canonical Next build", as
   assert.match(workflow, /id: npm-cache/);
   assert.ok(
     workflow.includes(
-      "actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25",
+      "actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
     ),
   );
   assert.ok(
     workflow.includes(
-      "actions/cache/save@caa296126883cff596d87d8935842f9db880ef25",
+      "actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
     ),
   );
   assert.match(workflow, /continue-on-error: true/);

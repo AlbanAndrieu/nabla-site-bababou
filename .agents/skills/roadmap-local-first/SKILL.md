@@ -1,12 +1,17 @@
 ---
 name: roadmap-local-first
-description: Reprendre un seul chantier Bababou BB-xx sur une PR Draft avec preuves exact-SHA.
+description: >-
+  Reprendre un seul chantier Bababou BB-xx sur une PR Draft avec preuves
+  exact-SHA.
 ---
 # Roadmap Bababou — jugement limité au lot actif
 
 L'autorité de sécurité est `AGENTS.md`. Depuis **la racine du clone**,
 l'action suivante appelle `python3 scripts/agent/pass_triage.py start --root "$PWD"`.
 Puis `check` exécute/attend l'ITEM imposé ; le dernier appel est `report`.
+Comportement commun des passes : skill canonique
+`workspaces/coder/skills/nabla-roadmap-pass/SKILL.md` de nabla-openclaw, comme
+pour nabla-site-alban ; ce fichier ne garde que ce qui est propre à Bababou.
 La cadence, l'état GitHub, les priorités, le délai de 110 secondes, les
 icônes et les preuves ne se décident pas dans la skill.
 

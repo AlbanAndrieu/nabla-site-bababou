@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Retour rapide sur les fichiers modifiés, comme nabla-site-alban.
+# Retour rapide sur les fichiers modifiés, identique dans les deux sites.
 # Ne remplace JAMAIS la porte de publication.
 ROOT="$(git rev-parse --show-toplevel)"
 cd "${ROOT}"
