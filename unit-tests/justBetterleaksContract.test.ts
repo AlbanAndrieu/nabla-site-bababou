@@ -57,9 +57,11 @@ test("Betterleaks stable v1 is the only executed secret scanner", async () => {
   );
   assert.match(precommit, /id: betterleaks(?:\s|$)/);
   assert.doesNotMatch(precommit, /id: betterleaks-docker/);
+  // La porte lance les hooks sur un arbre déjà commité : un scan de l'index y
+  // lirait zéro octet. Le hook doit donc scanner les fichiers reçus.
   assert.match(
     precommit,
-    /betterleaks git --pre-commit --staged --redact --config \.betterleaks\.toml/,
+    /entry: betterleaks dir --redact --config \.betterleaks\.toml\s+types: \[text\]\s+pass_filenames: true/,
   );
   assert.doesNotMatch(precommit, /ghcr\.io\/betterleaks\/betterleaks/);
   assert.doesNotMatch(precommit, /zricethezav\/gitleaks|id: gitleaks-docker/);
@@ -69,7 +71,8 @@ test("Betterleaks stable v1 is the only executed secret scanner", async () => {
     /REPOSITORY_GITLEAKS_ARGUMENTS|REPOSITORY_GITLEAKS_DISABLE_ERRORS/,
   );
   assert.match(policy, /betterleaksMinVersion\s*=\s*"v1\.9\.0"/);
-  assert.match(policy, /minVersion\s*=\s*"v8\.25\.0"/);
+  assert.doesNotMatch(policy, /^\[allowlist\]/m);
+  assert.match(policy, /^\[\[allowlists\]\]/m);
   assert.match(policy, /useDefault\s*=\s*true/);
   assert.match(policy, /betterleaks:allow/);
   assert.doesNotMatch(policy, /allow:gitleaks/);

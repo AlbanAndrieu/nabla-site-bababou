@@ -407,8 +407,10 @@ repos:
     hooks:
     -   id: betterleaks
         name: "🔒 security · Detect hardcoded secrets with Betterleaks"
-        entry: >-
-          betterleaks git --pre-commit --staged --redact --config .betterleaks.toml
+        # Scanne les fichiers reçus : la porte tourne sur un arbre commité, où l'index est vide.
+        entry: betterleaks dir --redact --config .betterleaks.toml
+        types: [text]
+        pass_filenames: true
 
     ### Ansible ###
     # Disable because too slow

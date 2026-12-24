@@ -2,13 +2,11 @@
 # Keep reviewed allowlists stable and use this file explicitly in local/CI scans.
 title = "Betterleaks policy"
 betterleaksMinVersion = "v1.9.0"
-# Compatibility floor for the inherited Gitleaks config schema consumed by Betterleaks.
-minVersion = "v8.25.0"
 
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "global allow lists"
 regexes = [
     '''219-09-9999''',
@@ -41,3 +39,26 @@ paths = [
     '''environment.yml''',
     '''\.terraform''',
 ]
+
+# Clés publiques, envoyées à chaque navigateur : l'exception exige la règle, le
+# fichier et le format public, donc un vrai secret du même fichier reste signalé.
+[[allowlists]]
+description = "Clé de projet PostHog (phc_), publique et limitée à l'ingestion"
+targetRules = ["posthog-project-api-key"]
+condition = "AND"
+paths = ['''^public/site-analytics\.js$''']
+regexes = ['''^phc_[A-Za-z0-9]{20,}$''']
+
+[[allowlists]]
+description = "clientToken Datadog RUM (pub...), jeton public de navigateur"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^public/site-analytics\.js$''']
+regexes = ['''^pub[0-9a-f]{32}$''']
+
+[[allowlists]]
+description = "URL avec identifiants fictifs, dans les tests qui vérifient leur masquage ou leur refus"
+targetRules = ["generic-credential-uri"]
+condition = "AND"
+paths = ['''^unit-tests/(nucleiSafeReport\.test\.mjs|sitemap\.test\.ts|zapSafeReportProducer\.test\.mjs)$''']
+regexes = ['''.+''']
