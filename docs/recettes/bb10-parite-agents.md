@@ -132,3 +132,8 @@ skills), contre 1 avant. Le hook ZAP refuse maintenant le domaine de l'autre sit
 dépôt inconnu ; des tests hors ligne le vérifient. Scan ZAP réel avec la 2.17.1 :
 `NOT_RUN`. Réception après fusion : `gh workflow run master-dast.yml`, attendu
 `ZAP_SCAN_EXIT_CODE` à 0 et un reçu `nabla-site-bababou/zap/<run>`.
+
+24/12/2026, Workstation, tâche 1b.4, troisième lot, dans Alban #455 : quatre tests en
+échec avant, réussis après, sur le classement du Markdown public et sur le jeton du
+Preview. Publication réelle d'un Preview Alban : `NOT_RUN`. Réception : passer #455 en
+prête ; attendu, étape « Push automatic Vercel Preview checkpoint » verte.
