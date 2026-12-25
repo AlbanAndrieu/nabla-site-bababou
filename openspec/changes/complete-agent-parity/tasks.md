@@ -5,6 +5,11 @@
 - [ ] 1.1 [BB-10/PT-01] Réutiliser l'extension Bababou contrôlée et épinglée d'OpenClaw #93 ; vérifier octets et empreinte, exécution locale réelle avec just p0/Quality et refus privacy, cache SHA et reçus identiques. Ne retirer le CLI natif qu'après preuve de parité.
 - [ ] 1.2 [BB-10] Conserver le plafond LiteLLM total autorisé et scoped ; recevoir comparaison de trois modèles seulement avec autorisation et plafonds réels, coûts/jetons, fiabilité et durées. Refactor uniquement sur hotspot mesuré ; pas d'archives ou de documents privés dans les clones.
 
+## PT-01/R2 — delta de conformité (25/12/2026)
+
+- [ ] 1.3 [CODE] Ajouter les fixtures synthétiques de conformité PT-01/R2 au triage/guard privacy existants : doc publique, doc non classée/privée, format idempotent, CODE, Ready et quota ; aucun accès/montage de dossier privé, zéro appel modèle dans les refus. Vérifier `just p0`/gates et comparer les entrées/sorties Site, sans recopier la politique commune.
+- [ ] 1.4 Après disponibilité du contrat commun, recevoir extension épinglée et routes avec gates Bababou au SHA exact, contrôle de parité Site et limites LiteLLM ; trois passes réelles uniquement avec contenu synthétique/public autorisé. Complète 1.1/1.2, pas de retrait ni nouvelle autorisation. Runtime NOT_RUN.
+
 ## 1bis. Convergence technique avec nabla-site-alban (inventaire du 22/12)
 
 Cible propriétaire : seul le contenu diffère ; UI/UX, pipeline, scans, normes, hooks, skills et comportement devbox identiques, centralisés dans nabla-openclaw. Inventaire sur `origin/master` des deux dépôts : 43 fichiers techniques communs divergents, une trentaine propres à chaque côté.
