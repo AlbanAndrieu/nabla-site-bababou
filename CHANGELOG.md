@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.32.0...v0.32.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **ci:** réparer le chargeur CSS des tests Node 24 ([#363](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/363)) ([6b6d21a](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/6b6d21aabb15d00d87dd76fee41797db08183468))
+
 # [0.32.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.31.1...v0.32.0) (2026-12-24)
 
 
