@@ -13,7 +13,7 @@ test("shared runtime and test toolchain versions remain internally aligned", asy
   };
   const mise = await readFile(miseUrl, "utf8");
 
-  assert.equal(pkg.engines.node, ">=24.11.0 <27");
+  assert.equal(pkg.engines.node, ">=24.15.0 <25 || >=26.0.0 <27");
   assert.equal(pkg.engines.npm, ">=12.2.0 <13");
 
   for (const [name, version] of Object.entries({

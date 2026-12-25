@@ -20,6 +20,9 @@ on:
       - "lib/**"
       - "messages/**"
       - "unit-tests/nodeRuntimeCompatibility.test.ts"
+      - "unit-tests/publicDocumentRender.test.ts"
+      - "unit-tests/helpers/css-module-loader.mjs"
+      - "scripts/documents/contracts.mjs"
       - ".github/workflows/node24-compat.yml"
   push:
     branches:
@@ -41,6 +44,9 @@ on:
       - "lib/**"
       - "messages/**"
       - "unit-tests/nodeRuntimeCompatibility.test.ts"
+      - "unit-tests/publicDocumentRender.test.ts"
+      - "unit-tests/helpers/css-module-loader.mjs"
+      - "scripts/documents/contracts.mjs"
       - ".github/workflows/node24-compat.yml"
   workflow_dispatch:
 

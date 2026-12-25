@@ -33,8 +33,8 @@ Le jugement du modèle se limite à :
 - une suppression `biome-ignore` ne couvre pas ESLint (et inversement) :
   corriger le code (par exemple un balayage de codes au lieu d'une regex de
   contrôle) plutôt que supprimer une règle ;
-- sans runtime Node/npm, aucun succès implicite : `NOT_RUN` et commande de
-  réception Workstation ;
+- sans runtime Node/npm, aucun succès implicite : `NOT_RUN` ; appliquer le
+  repli par capacités d’`AGENTS.md`, sans solliciter le propriétaire ;
 - distinguer incident applicatif, régression de déploiement et absence
   d'observateur. Une PR fusionnée ne prouve pas une CI passée ; ne pas
   modifier une issue où une personne est intervenue ;
@@ -48,5 +48,5 @@ Quality réussis sur `master` avant toute proposition de clôture d'issue.
 interchangeables. Le script calcule l'icône et le droit au silence.
 
 PR existante d'abord, branche dédiée, PR **Draft**, jamais de merge.
-Sans clone et sans preuve distante, déclarer `NOT_RUN` et fournir la
-commande exacte de réception Workstation.
+Sans clone et sans preuve distante, déclarer `NOT_RUN` et conserver
+le déclencheur de réception dans la roadmap, sans intervention demandée.

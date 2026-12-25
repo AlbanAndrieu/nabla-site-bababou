@@ -120,8 +120,8 @@ require_supported_js_toolchain() {
     npm_major="${BASH_REMATCH[1]}"
     npm_minor="${BASH_REMATCH[2]}"
 
-    if ((node_major < 24 || node_major >= 27 || (node_major == 24 && node_minor < 11))); then
-        printf '❌ %s_NODE_VERSION: Node %s is outside repository engines >=24.11.0 <27\n' \
+    if (((node_major != 24 && node_major != 26) || (node_major == 24 && node_minor < 15))); then
+        printf '❌ %s_NODE_VERSION: Node %s is outside repository engines >=24.15.0 <25 || >=26.0.0 <27\n' \
             "${error_prefix}" "${node_version}" >&2
         return 1
     fi

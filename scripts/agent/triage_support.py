@@ -99,41 +99,72 @@ def pr_paths(ctx, number):
     }
 
 
-def snapshot(ctx):
+def workflow_runs(ctx, workflow, branch, limit):
     owner = ctx["repo"]["github"]
-    prs = open_prs(ctx)
-    master = gh(
+    rows = gh(
         ctx,
         "run",
         "list",
         "--repo",
         owner,
         "--workflow",
-        "ci.yml",
+        workflow,
         "--branch",
-        "master",
+        branch,
         "--limit",
-        "2",
+        str(limit),
         "--json",
         "databaseId,status,conclusion,headSha",
     )
-    current = gh(
-        ctx,
-        "run",
-        "list",
-        "--repo",
-        owner,
-        "--workflow",
-        "ci.yml",
-        "--branch",
-        ctx["branch"],
-        "--limit",
-        "1",
-        "--json",
-        "databaseId,status,conclusion,headSha",
-    )
-    if not all(isinstance(v, list) for v in (master, current)):
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
         raise Refused("GH_SCHEMA_INVALIDE")
+    return rows[:limit]
+
+
+def verify_node_pr_job(ctx, rows):
+    """A Draft workflow may conclude success even though its only job skipped."""
+    if not rows or rows[0].get("headSha") != ctx["sha"]:
+        return rows
+    row = rows[0]
+    if row.get("status") != "completed" or row.get("conclusion") != "success":
+        return rows
+    data = gh(
+        ctx,
+        "run",
+        "view",
+        str(row["databaseId"]),
+        "--repo",
+        ctx["repo"]["github"],
+        "--json",
+        "jobs",
+    )
+    jobs = data.get("jobs") if isinstance(data, dict) else None
+    if not isinstance(jobs, list):
+        raise Refused("GH_JOBS_INVALIDE")
+    gate = next(
+        (
+            job
+            for job in jobs
+            if isinstance(job, dict) and job.get("name") == "minimum-runtime"
+        ),
+        None,
+    )
+    if gate is None or gate.get("conclusion") != "success":
+        return [{**row, "conclusion": "skipped"}]
+    return rows
+
+
+def snapshot(ctx):
+    prs = open_prs(ctx)
+    master = workflow_runs(ctx, "ci.yml", "master", 2)
+    current = workflow_runs(ctx, "ci.yml", ctx["branch"], 1)
+    # This gate has its own path filters; the latest relevant master run is
+    # independent of Quality, and an older PR run is not evidence for HEAD.
+    node_master = workflow_runs(ctx, "node24-compat.yml", "master", 1)
+    node_current = verify_node_pr_job(
+        ctx,
+        workflow_runs(ctx, "node24-compat.yml", ctx["branch"], 1),
+    )
     own = [
         p
         for p in prs
@@ -177,6 +208,8 @@ def snapshot(ctx):
         "count": len(prs),
         "master": master[:2],
         "current": current[:1],
+        "node_master": node_master,
+        "node_current": node_current,
         "behind": int(behind),
         "changed": changed,
     }
@@ -198,6 +231,22 @@ def is_running(item):
         "requested",
         "waiting",
     )
+
+
+def print_node_gates(node_master, node_exact):
+    for label, rows in (("NODE24_MASTER", node_master), ("NODE24_PR", node_exact)):
+        status = "NOT_RUN"
+        if rows:
+            if is_red(rows[0]):
+                status = "FAIL"
+            elif is_running(rows[0]):
+                status = "IN_PROGRESS"
+            elif (
+                rows[0].get("status") == "completed"
+                and rows[0].get("conclusion") == "success"
+            ):
+                status = "PASS"
+        print(label + "=" + status)
 
 
 def print_first_failed_job(ctx, state):

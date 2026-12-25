@@ -77,8 +77,8 @@ async function createFixture() {
     [
       "#!/usr/bin/env bash",
       "set -euo pipefail",
-      'if [[ "${1:-}" == "-p" ]]; then echo 24.11.0; exit 0; fi',
-      'if [[ "${1:-}" == "--version" ]]; then echo v24.11.0; exit 0; fi',
+      'if [[ "${1:-}" == "-p" ]]; then echo 24.15.0; exit 0; fi',
+      'if [[ "${1:-}" == "--version" ]]; then echo v24.15.0; exit 0; fi',
       'echo "unexpected node invocation: $*" >&2',
       "exit 2",
       "",
@@ -192,7 +192,7 @@ test("publication rejects an unsupported Node toolchain before running the gate"
   const node = join(fixture.directory, "bin", "node");
   await writeFile(
     node,
-    '#!/usr/bin/env bash\nset -euo pipefail\nif [[ "${1:-}" == "-p" ]]; then echo 24.10.9; exit 0; fi\nif [[ "${1:-}" == "--version" ]]; then echo v24.10.9; exit 0; fi\nexit 2\n',
+    '#!/usr/bin/env bash\nset -euo pipefail\nif [[ "${1:-}" == "-p" ]]; then echo 24.14.9; exit 0; fi\nif [[ "${1:-}" == "--version" ]]; then echo v24.14.9; exit 0; fi\nexit 2\n',
   );
   await chmod(node, 0o755);
 

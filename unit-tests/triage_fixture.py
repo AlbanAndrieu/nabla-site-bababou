@@ -35,6 +35,8 @@ class TriageCase(unittest.TestCase):
                 "GH_MASTER": str(self.base / "master.json"),
                 "GH_CURRENT": str(self.base / "current.json"),
                 "GH_JOBS": str(self.base / "jobs.json"),
+                "GH_NODE_MASTER": str(self.base / "node_master.json"),
+                "GH_NODE_CURRENT": str(self.base / "node_current.json"),
                 "FAKE_CALLS": str(self.base / "calls.log"),
             },
         )
@@ -83,6 +85,8 @@ class TriageCase(unittest.TestCase):
                 },
             ],
             current=[],
+            node_master=[],
+            node_current=[],
             jobs={
                 "jobs": [
                     {
@@ -121,8 +125,8 @@ elif args[0] == "api" and args[1].startswith(PULLS + "/"):
     page([{"filename": f["path"], **({"previous_filename": f["from"]} if "from" in f else {})}
           for f in pr["files"]] if "files" in pr else [{}], args[1])
 elif args[:2] == ["run", "list"]:
-    print(json.dumps(read("GH_MASTER") if args[args.index("--branch")+1] == "master"
-                     else read("GH_CURRENT")))
+    prefix = "GH_NODE_" if args[args.index("--workflow")+1] == "node24-compat.yml" else "GH_"
+    print(json.dumps(read(prefix + ("MASTER" if args[args.index("--branch")+1] == "master" else "CURRENT"))))
 elif args[:2] == ["run", "view"]: print(json.dumps(read("GH_JOBS")))
 elif args[:4] == ["api", "-X", "POST", PULLS]:
     fields = dict(x.split("=", 1) for x in args[5::2])

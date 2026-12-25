@@ -90,7 +90,10 @@ test("roadmap skill contains judgment and delegates executable decisions", async
   assert.match(skill, /docs\/roadmap\.md/);
   assert.match(skill, /docs\/engineering-roadmap\.md/);
   assert.match(skill, /PR Draft/);
-  assert.doesNotMatch(skill, /QG_AUTOFIX_REQUIRED|QG_BASE_STALE|QG_PUBLISH_PROOF_STALE/);
+  assert.doesNotMatch(
+    skill,
+    /QG_AUTOFIX_REQUIRED|QG_BASE_STALE|QG_PUBLISH_PROOF_STALE/,
+  );
 });
 
 test("dependency-free P0 checkpoint stays canonical and maintenance-only", async () => {
@@ -121,7 +124,7 @@ test("dependency-free P0 checkpoint stays canonical and maintenance-only", async
   assert.match(p0, /agent-quality-gate\.sh --preflight/);
   assert.match(p0, /require_supported_js_toolchain QG_P0/);
   assert.match(support, /%s_NODE_VERSION/);
-  assert.match(support, />=24\.11\.0 <27/);
+  assert.match(support, />=24\.15\.0 <25 \|\| >=26\.0\.0 <27/);
   assert.match(support, />=12\.2\.0 <13/);
   assert.match(p0, /node --experimental-strip-types --test/);
   for (const testFile of [

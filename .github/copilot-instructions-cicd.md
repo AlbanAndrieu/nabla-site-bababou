@@ -19,7 +19,7 @@ MegaLinter is intentionally not a GitHub workflow: `.mega-linter.yml` remains on
 
 - GitHub CI uses **Node 26 LTS** (`26.13.1`) from `.nvmrc`; Mise deliberately defaults to **Node 24 LTS** for local Claude compatibility (preserved from master).
 - Vercel production currently uses its supported **Node 24.x** runtime; Node 24 is an explicit production-compatibility target, not the development source of truth. Node 25 is EOL and must not be reintroduced.
-- Package compatibility is `>=24.11.0 <27`; npm is **>=12.2.0 <13** and install scripts are governed by the repository `allowScripts` policy.
+- Package compatibility is `>=24.15.0 <25 || >=26.0.0 <27`; npm is **>=12.2.0 <13** and install scripts are governed by the repository `allowScripts` policy.
 - Run Node/npm commands from the repository root.
 - `package.json` and `package-lock.json` at the root are the only application npm manifests.
 - Vercel deployments come from Git Integration. Only `master` and `vercel-preview-*` refs deploy; deploy-relevant PRs get an automatic exact-SHA checkpoint from `ci.yml` after successful Quality, while `vercel-preview.yml` remains an operator fallback. Do not add a local Vercel CLI deployment workflow unless the project deliberately changes that architecture.

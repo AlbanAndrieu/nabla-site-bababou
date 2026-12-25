@@ -1,6 +1,6 @@
 # Roadmap d’ingénierie — Site Bababou
 
-**Gates techniques réconciliées le 13 décembre 2026 (`master@07bcbdf9`).** Ce document complète l'unique [roadmap des priorités](roadmap.md) : **critères de réception, commandes et preuves**, sans deuxième backlog. Les tâches exécutables des lots migrés sont dans [OpenSpec](../openspec/README.md#correspondance-des-chantiers-restants). Les décisions et preuves anciennes sont dans l'[archive](archive/roadmap-loop-through-2026-12-02.md).
+**Gates techniques réconciliées le 24 décembre 2026 (`master@001f2355`).** Ce document complète l'unique [roadmap des priorités](roadmap.md) : **critères de réception, commandes et preuves**, sans deuxième backlog. Les tâches exécutables des lots migrés sont dans [OpenSpec](../openspec/README.md#correspondance-des-chantiers-restants). Les décisions et preuves anciennes sont dans l'[archive](archive/roadmap-loop-through-2026-12-02.md).
 
 ## Chaîne de preuves (ne pas confondre les états)
 
@@ -32,11 +32,15 @@ correctif. Cette réparation du 07/12 reste historique.
 
 **Régression effective le 13/12** : [Quality #49124694297](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124694297), `master@a7977abb`, **FAIL** après #314 (`QG_AUTOFIX_REQUIRED` sur `unit-tests/workflowDraftBudget.test.mjs`). Réparé par #316 : [Quality #49130485953](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49130485953) **SUCCESS** sur `d4b976ff`, puis [Quality #49142269683](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49142269683) **SUCCESS** sur `7dd20ee5`. Les **deux derniers runs Quality `master` réussis sur SHA distincts** clôturent le P0 selon `AGENTS.md`. Le [Post-merge follow-up #49124736258](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124736258) ne prouve pas Quality ; la Preview ZAP `skipped` ne vaut pas PASS.
 
+## Incident P0 actuel — compatibilité Node 24 (24/12)
+
+Quality est verte sur `dab5d1ac` (#51635453373) et `2ecc46f0` (#51617968452), mais [Node 24 #51635453616](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/51635453616) échoue : le hook de chargement CSS de `publicDocumentRender.test.ts` reçoit une source `null` sous 24.11.0, et npm 12.2.1 ne supporte plus ce plancher. Le nouveau contrat est `>=24.15.0 <25 || >=26.0.0 <27`, aligné avec npm (Node 25 exclu) et les portes locales. La PR #363 isole le chargeur CSS asynchrone ; la correction complète conserve le test réel, sans le désactiver. Le triage observe séparément le workflow à filtres de chemins ; son absence sur une PR de maintenance ne vaut pas PASS. Réception à obtenir sur le workflow exact, sans forcer une exécution distante ni masquer Quality. Aucune action SSH ou demande manuelle au propriétaire.
+
 ## Critères par BB-xx — ordre propriétaire A → B → E → D → C
 
 | ID | Critère de sortie factuel |
 | --- | --- |
-| BB-02 | Quality `master` restaurée sur nouveau SHA + deux derniers runs réussis ; qualification des cinq MEDIUM ZAP, Nuclei complet après restriction, SAST/SCA/Trivy maintenus, WAF mesuré ou blocage forfait explicitement signalé. |
+| BB-02 | Quality `master` restaurée sur nouveau SHA + deux derniers runs réussis ; dernier run Node 24 pertinent réussi ; qualification des cinq MEDIUM ZAP, Nuclei complet après restriction, SAST/SCA/Trivy maintenus, WAF mesuré ou blocage forfait explicitement signalé. |
 | BB-03 | Recette sur Preview exact-SHA des 7 cartes Home et 7 Abduction, contenu approuvé, liens, images, footer, 4 langues et styles sans réintroduction du CSS legacy. |
 | BB-09 | WCAG 2.2 AA, 320 px/200 %, axe, trois moteurs, 4 locales, clavier/focus, impression/PDF et métadonnées SEO sur déploiement nommé. |
 | BB-05 | Parité contacts, `public/arf.json`, navigation clavier, liens historiques et approbation indépendante des redirections. |
@@ -60,10 +64,8 @@ SARIF bruts doivent rester privés ; comparer seulement les fichiers
 a **TIMEOUT** ; un scan *complet sous restriction* (`-rl 2 -c 1`) est prouvé par
 [#47851370657](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47851370657)
 (07/12, `c4519238`, 30 min, antérieur à #307) ; un scan complet **avec le
-préflight** reste **NOT_RUN** (prochain cron : lundi 14/12). Conserver les limites de trafic. [WAF](security-zap-waf-remediation.md)
-: dernière lecture `active` du 05/12, bots `challenge`, groupes SQLi/XSS/RCE
-`log`, aucune règle de débit ; `payment_required` empêche de prétendre
-que le rate limit Terraform de nabla-compose est déployé.
+préflight** est attesté le 16/12 ([#49901074846](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49901074846), `b81eb583`) ; réception du lot ZAP 2.17.1 NOT_RUN. Conserver les limites de trafic. [WAF](security-zap-waf-remediation.md)
+: lecture du 19/12 : bots `challenge`, règle de débit 300 req/60 s/IP déployée ; `payment_required` concerne OWASP managé sur Hobby. Réception 429 et compatibilité DAST toujours ouverte.
 
 ```bash
 # Exécuter depuis la racine d'un vrai clone — aucune donnée ZAP brute en CI :
@@ -91,8 +93,7 @@ budget, forfait ou `apply`. La réponse `404 costs_not_found` du 04/12 n'est
 **pas** un montant nul. **Mesure du 13/12** (`vercel usage`, plan Hobby,
 30 jours glissants) : Active CPU 3,33 h / 4 h (83,3 %), dont bababou 1,30 h ;
 `node scripts/finops/vercel-usage-budget.mjs` lit désormais ce schéma
-(`allowances`) et rend `INVESTIGATE`. Reste : remesure à J+3, alertes 50/75/90 %,
-décision WAF/forfait.
+(`allowances`) et rend `INVESTIGATE`. Remesure du 17/12 : 74,4 % ; restent export actuel et preuves des alertes 50/75/90 %. Conserver Hobby, aucun achat.
 
 **BB-01/06/07 — documents :** utiliser uniquement l'inventaire local,
 sans lire/publier les pièces brutes. Vérifier les sources, dates et
@@ -109,9 +110,7 @@ node --test unit-tests/reactLegacyStyleOwnership.test.mjs
 
 **BB-10 — agents :** [PR Draft #300](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/300)
 contrôlée par [38 tests Python stdlib PASS sur `44712254`](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47550813963).
-La Quality générale de cette PR était `skipped`. Les benchmarks 3 modèles,
-`just p0` sur Workstation, coût réel LiteLLM et la réception des outils
-sont **NOT_RUN**.
+La Quality générale de cette PR était `skipped`. Benchmarks historiques du 20/12 et plafond 20 USD appliqué : voir BB-10 dans la roadmap canonique. Les hooks communs sont reçus (24/12, #361/#362), mais PT-01 et la recette de l’extension déployée restent **NOT_RUN**.
 
 ```bash
 # Workstation ; root explicite, HEAD propre, PR Draft existante :
@@ -162,7 +161,7 @@ Cible « Renovate du code source » : [OASIS SARIF 2.1.0 Errata 01](https://docs
 
 ## BB-02 — précontrôle Nuclei (08/12, PR #307)
 
-**CODED et MERGED via [#307](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/307) (11/12) ; scan Nuclei complet avec préflight = NOT_RUN (le complet sous restriction du 07/12 précède #307).** Avant le scan hebdomadaire
+**CODED et MERGED via [#307](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/307) (11/12) ; scan Nuclei complet avec préflight = TESTED le 16/12 (#49901074846).** Avant le scan hebdomadaire
 Nuclei, le workflow `nuclei-public.yml` (ex-`security-deep.yml`, 20/12/2026) effectue une requête HTTPS sur
 l'unique origine publique autorisée, sans suivre les redirections et sans
 écrire les en-têtes dans les logs. Le module

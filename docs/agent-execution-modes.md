@@ -11,13 +11,13 @@
 | Codex/API sans checkout, dépendances ou navigateur | GitHub connector, sources ciblées, CI et diff | L0, éventuellement L1 sur fixture isolée ; pas de build, secrets, E2E ou L3 inventés |
 | Runner GitHub | Tests selon workflow/commit | Validation distante distincte ; aucun déclenchement juste pour obtenir un log de formatter |
 
-Un refus DNS, un montage absent ou une commande indisponible n'autorise pas des tentatives infinies. `BLOCKED_NETWORK` et `MISSING_TOOL` restent des états valides, jamais PASS.
+Un refus DNS, un montage absent ou une commande indisponible n'autorise pas des tentatives infinies. Sans session `gh` exploitable, lire les PR/CI avec le connecteur GitHub puis effectuer les gates locales disponibles sans recréer de preuve distante. Les réceptions dépendantes du LAN/SSH sont parquées jusqu’à une nouvelle preuve, sans action demandée au propriétaire. `BLOCKED_NETWORK` et `MISSING_TOOL` restent des états valides, jamais PASS.
 
 ## Tranche agent multi-modèles — 5 décembre 2026
 
 La commande `python3 scripts/agent/pass_triage.py` est une surcouche
 **déterministe**, pas une deuxième quality gate : elle lit l'état Git/GitHub,
-refuse les arbres non commités, choisit un seul item et réutilise la preuve
+refuse les arbres non commités, observe Quality et Node 24 séparément, choisit un seul item et réutilise la preuve
 du même SHA. Depuis un **clone réel**, fournir toujours
 `--root /chemin/absolu/du/clone`; une exécution par connecteur sans clone
 ne permet aucun succès local. Le script appelle les portes existantes
@@ -34,7 +34,7 @@ n'est pas attestée.
 
 `just agent-plan` affiche un plan JSON et la capacité CPU/mémoire sans modifier le worktree. `just agent-isolated-plan` simule le profil isolé. `just agent-verify offline` effectue syntaxe/Git et audit docs ; `just agent-verify p0` lance le checkpoint P0 ; `just agent-verify publish` lance l'unique publication L3 après convergence et commit ; `just agent-verify browser` lance la recette homepage.
 
-Les commandes `agent-verify` **ne téléchargent rien**, exigent un checkout complet et `just` ; publish/browser exigent en plus les dépendances verrouillées installées. Profil isolé : toute exécution est refusée. Le `--run` est explicite, sinon le module ne produit qu'un plan. Aucune installation `mise`/`npm`, aucun push et aucune modification de secrets ne sont automatiques.
+Les commandes `agent-verify` **ne téléchargent rien**, exigent un checkout complet et `just` ; publish/browser exigent en plus les dépendances verrouillées installées. Le mode `auto` identifie un clone complet comme `local` sans présumer du poste ; `AGENT_EXECUTION_MODE=cloud` ou `workstation` précise le contexte. Profil `isolated` : toute exécution est refusée. Les modes `local` et `cloud` ne font aucun accès SSH/LAN ni aucune activation distante. Le `--run` est explicite, sinon le module ne produit qu'un plan. Aucune installation `mise`/`npm`, aucun push et aucune modification de secrets ne sont automatiques.
 
 ## Budget des ressources workstation
 

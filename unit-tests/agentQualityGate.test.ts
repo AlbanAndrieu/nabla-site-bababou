@@ -119,14 +119,14 @@ test("P0, strict gate and publisher enforce the repository Node/npm engines", as
     engines?: { node?: string; npm?: string };
   };
 
-  assert.equal(pkg.engines?.node, ">=24.11.0 <27");
+  assert.equal(pkg.engines?.node, ">=24.15.0 <25 || >=26.0.0 <27");
   assert.equal(pkg.engines?.npm, ">=12.2.0 <13");
   assert.match(p0, /require_supported_js_toolchain QG_P0/);
   assert.match(gate, /require_supported_js_toolchain QG_AGENT/);
   assert.match(publish, /require_supported_js_toolchain QG_PUBLISH/);
   assert.match(
     support,
-    /Node %s is outside repository engines >=24\.11\.0 <27/,
+    /Node %s is outside repository engines >=24\.15\.0 <25 \|\| >=26\.0\.0 <27/,
   );
   assert.match(support, /npm %s is outside repository engines >=12\.2\.0 <13/);
 });

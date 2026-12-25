@@ -34,7 +34,7 @@ test("Node runtime policy separates development Current from production compatib
 
   assert.equal(nvmrc.trim(), "v26.13.1");
   assert.equal(productionNvmrc.trim(), "v24.23.0");
-  assert.equal(packageJson.engines?.node, ">=24.11.0 <27");
+  assert.equal(packageJson.engines?.node, ">=24.15.0 <25 || >=26.0.0 <27");
   assert.equal(packageJson.engines?.npm, ">=12.2.0 <13");
   assert.deepEqual(
     lock.packages?.[""]?.engines,
@@ -50,7 +50,10 @@ test("Node runtime policy separates development Current from production compatib
   );
 
   assert.match(workflow, /Resolve minimum Node\.js from package\.json engines/);
-  assert.match(workflow, /node-version: \$\{\{ steps\.node-floor\.outputs\.version \}\}/);
+  assert.match(
+    workflow,
+    /node-version: \$\{\{ steps\.node-floor\.outputs\.version \}\}/,
+  );
   assert.doesNotMatch(workflow, /node-version-file:\s*"\.nvmrc-production"/);
   assert.match(workflow, /github\.event\.pull_request\.draft == false/);
   assert.match(workflow, /npm ci --no-audit --no-fund/);
@@ -77,6 +80,9 @@ test("Node 24 CI follows production runtime inputs instead of generic maintenanc
     "i18n/**",
     "lib/**",
     "messages/**",
+    "unit-tests/publicDocumentRender.test.ts",
+    "unit-tests/helpers/css-module-loader.mjs",
+    "scripts/documents/contracts.mjs",
   ]) {
     assert.match(
       workflow,

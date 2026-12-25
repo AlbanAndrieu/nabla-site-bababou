@@ -23,6 +23,6 @@ pages 404, les contenus juridiques et les quatre langues. Pour ces derniers,
 charger `protect-family-privacy` avant toute édition.
 
 Aucun rebase destructif, merge, bypass CI ni activation de production.
-Une PR Draft regroupe un lot cohérent. Sans clone, les commandes locales
-restent `NOT_RUN` et le compte rendu indique la commande Workstation.
+Une PR Draft regroupe un lot cohérent. Le repli par capacités et le parcage
+des recettes hors accès suivent `AGENTS.md`, sans solliciter le propriétaire.
 Jusqu'au rapport final, **chaque message contient un appel d'outil**.
