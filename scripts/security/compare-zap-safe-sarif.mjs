@@ -6,19 +6,17 @@
 import { lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { renderSafeZapSarif } from "./render-zap-safe-report.mjs";
+import { parseSafeZapSarif } from "./zap-safe-evidence.mjs";
 
 const MAX_BYTES = 1_000_000;
 
 function countRules(report) {
   // Strict schema validation blocks any unminimized SARIF or injected fields.
-  const validated = renderSafeZapSarif(report);
-  const counts = new Map();
-  for (const result of report.runs[0].results) {
-    const key = `${result.level}:${result.ruleId}`;
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return { counts, high: validated.high, medium: validated.medium };
+  const { groups, high, medium } = parseSafeZapSarif(report);
+  const counts = new Map(
+    groups.map(({ level, ruleId, count }) => [`${level}:${ruleId}`, count]),
+  );
+  return { counts, high, medium };
 }
 
 export function compareSafeZapReports(before, after) {

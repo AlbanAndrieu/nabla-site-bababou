@@ -32,7 +32,7 @@ issue de cette initialisation. Appliquer les gates locales et les PR Draft.
 
 ## Correspondance des chantiers restants
 
-[Roadmap des priorités](../docs/roadmap.md) : A → B → E → D → C, puis BB-04 NO-GO ; aucune activation ou décision de contenu implicite.
+[Roadmap des priorités](../docs/roadmap.md) : A → B → E → D → C, puis BB-04 NO-GO ; BB-13 très basse, hors préconditions BB-04 ; aucune activation ou décision de contenu implicite.
 
 | IDs | Changement |
 | --- | --- |
@@ -42,5 +42,6 @@ issue de cette initialisation. Appliquer les gates locales et les PR Draft.
 | BB-01 | [classify-source-documents](changes/classify-source-documents/tasks.md) |
 | BB-07 ; BB-06 et BB-04 conditionnels | [prepare-private-access-gates](changes/prepare-private-access-gates/tasks.md) |
 | BB-12 | [add-webmcp-public-tools](changes/add-webmcp-public-tools/tasks.md) |
+| BB-13 (très basse) | [protect-legal-document-deliveries](changes/protect-legal-document-deliveries/tasks.md) |
 
 BB-01 est spécifié, sans ingestion ni retrait ; BB-06 partiel ; BB-07 préparation seulement ; BB-04 NO-GO. Les reçus Quality, Nuclei, WAF débit et mesures déjà intégrés restent historiques, sans nouvelle exécution automatique.

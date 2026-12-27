@@ -32,9 +32,9 @@ correctif. Cette réparation du 07/12 reste historique.
 
 **Régression effective le 13/12** : [Quality #49124694297](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124694297), `master@a7977abb`, **FAIL** après #314 (`QG_AUTOFIX_REQUIRED` sur `unit-tests/workflowDraftBudget.test.mjs`). Réparé par #316 : [Quality #49130485953](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49130485953) **SUCCESS** sur `d4b976ff`, puis [Quality #49142269683](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49142269683) **SUCCESS** sur `7dd20ee5`. Les **deux derniers runs Quality `master` réussis sur SHA distincts** clôturent le P0 selon `AGENTS.md`. Le [Post-merge follow-up #49124736258](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/49124736258) ne prouve pas Quality ; la Preview ZAP `skipped` ne vaut pas PASS.
 
-## Incident P0 actuel — compatibilité Node 24 (24/12)
+## Incident P0 — compatibilité Node 24 (clos le 25/12)
 
-Quality est verte sur `dab5d1ac` (#51635453373) et `2ecc46f0` (#51617968452), mais [Node 24 #51635453616](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/51635453616) échoue : le hook de chargement CSS de `publicDocumentRender.test.ts` reçoit une source `null` sous 24.11.0, et npm 12.2.1 ne supporte plus ce plancher. Le nouveau contrat est `>=24.15.0 <25 || >=26.0.0 <27`, aligné avec npm (Node 25 exclu) et les portes locales. La PR #363 isole le chargeur CSS asynchrone ; la correction complète conserve le test réel, sans le désactiver. Le triage observe séparément le workflow à filtres de chemins ; son absence sur une PR de maintenance ne vaut pas PASS. Réception à obtenir sur le workflow exact, sans forcer une exécution distante ni masquer Quality. Aucune action SSH ou demande manuelle au propriétaire.
+Quality est verte sur `dab5d1ac` (#51635453373) et `2ecc46f0` (#51617968452), mais [Node 24 #51635453616](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/51635453616) échoue : le hook de chargement CSS de `publicDocumentRender.test.ts` reçoit une source `null` sous 24.11.0, et npm 12.2.1 ne supporte plus ce plancher. Le nouveau contrat est `>=24.15.0 <25 || >=26.0.0 <27`, aligné avec npm (Node 25 exclu) et les portes locales. La PR #363 isole le chargeur CSS asynchrone ; la correction complète conserve le test réel, sans le désactiver. Le triage observe séparément le workflow à filtres de chemins ; son absence sur une PR de maintenance ne vaut pas PASS. Réception exacte : #363 fusionnée sur `6b6d21aa` ; [minimum-runtime #51780658607](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/51780658607) SUCCESS, [Quality #51780658674](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/51780658674) SUCCESS et Quality précédente #51635453373 SUCCESS sur `dab5d1ac`. Les jobs Preview sont SKIPPED ; aucun PASS extrapolé aux trois commits suivants. Aucune action SSH ou demande manuelle au propriétaire.
 
 ## Critères par BB-xx — ordre propriétaire A → B → E → D → C
 
@@ -52,8 +52,11 @@ Quality est verte sur `dab5d1ac` (#51635453373) et `2ecc46f0` (#51617968452), ma
 | BB-07 | Cloudflare Access/MFA et ACL, validation `iss/aud/exp`, tests 401/403 et révocation, interdiction de cache public, GO d'ouverture. |
 | BB-08 | Export Vercel Usage 30 jours daté, périmètre d'équipe, unités réelles CPU/mémoire/invocations/coûts, seuils 50/75/90 %, budget et droits WAF documentés. |
 | BB-04 | BB-01/02/03/08/09 reçus, conformité des URLs/canonical/hreflang, rollback testé et **GO distinct** avant bascule de `/`. |
+| BB-13 | Priorité très basse, spécification seule : original inchangé, filigrane lisible et confidentialité, signature OpenPGP du propriétaire vérifiée, chiffrement pour destinataires autorisés, récupération et refus synthétiques ; preuves privées au SHA exact, GO distinct, hors préconditions BB-04. [OpenSpec](../openspec/changes/protect-legal-document-deliveries/tasks.md). |
 
 ## Procédures ciblées de réception — sans relancer les scans inutiles
+
+**27/12 :** [Security deep #52093447009](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/52093447009) et #51931234834 sur `aada99f4` : Semgrep, CodeQL et Trivy réellement SUCCESS. Aucun job Nuclei dans ces runs ; détails de findings et import NOT_RUN.
 
 **BB-02 — sécurité :** [DAST du 05/12](https://github.com/AlbanAndrieu/nabla-site-bababou/actions/runs/47548153408)
 **PASS H0 M5 L4 I6** sur `master@b960e769`. Les MEDIUM restent

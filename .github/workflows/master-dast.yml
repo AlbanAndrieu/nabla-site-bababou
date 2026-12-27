@@ -67,6 +67,7 @@ jobs:
             scripts/security/defectdojo-report-sanitizers.mjs
             scripts/security/zap-safe-report.mjs
             scripts/security/render-zap-safe-report.mjs
+            scripts/security/zap-safe-evidence.mjs
             scripts/security/zap-rule-triage.mjs
           sparse-checkout-cone-mode: false
 

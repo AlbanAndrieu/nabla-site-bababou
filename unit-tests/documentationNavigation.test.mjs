@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { approvedPriorityOrder } from "../scripts/quality/roadmap-id-contract.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const documents = [
@@ -10,6 +11,7 @@ const documents = [
   "CLAUDE.md",
   "CONTRIBUTING.md",
   "docs/roadmap.md",
+  "openspec/README.md",
   "docs/operations.md",
   "docs/homepage-migration-parity.md",
   "docs/homepage-react-cutover.md",
@@ -50,11 +52,7 @@ test("roadmap and engineering reference the same active BB items and canonical r
   const engineeringIds = [...engineering.matchAll(/^\| (BB-\d{2}) \|/gm)].map(
     (match) => match[1],
   );
-  assert.equal(
-    roadmapIds.length,
-    12,
-    "Canonical backlog must contain twelve decisions",
-  );
+  assert.deepEqual(roadmapIds, [...approvedPriorityOrder]);
   assert.equal(new Set(roadmapIds).size, roadmapIds.length);
   assert.deepEqual(engineeringIds, roadmapIds);
   assert.match(roadmap, /NO-GO/);
