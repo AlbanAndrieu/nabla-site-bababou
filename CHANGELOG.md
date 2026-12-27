@@ -1,5 +1,12 @@
 # Changelog
 
+# [0.33.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.32.1...v0.33.0) (2026-12-27)
+
+
+### Features
+
+* **security:** reconciler BB-02 et specifier BB-13 ([#366](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/366)) ([43d257e](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/43d257e5440095d3c801b3b36879a7862b2ec74a))
+
 ## [0.32.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.32.0...v0.32.1) (2026-12-25)
 
 
