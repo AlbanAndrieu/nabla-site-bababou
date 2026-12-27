@@ -134,3 +134,13 @@ test("CLI prints only numeric IDs and counts, never private input paths", () => 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("the comparator rejects non-string IDs through the same safe evidence contract", () => {
+  const corrupted = report([{ id: "10055", severity: "MEDIUM" }]);
+  corrupted.runs[0].tool.driver.rules[0].id = 10055;
+  corrupted.runs[0].results[0].ruleId = 10055;
+  assert.throws(
+    () => compareSafeZapReports(report([]), corrupted),
+    /ZAP_MINIMIZED_RULE_INVALID/,
+  );
+});

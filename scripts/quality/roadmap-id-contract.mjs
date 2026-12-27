@@ -1,6 +1,6 @@
 // Contract for approved BB-xx priorities; no network or private data.
 // Owner decision 2026-12-05: A -> B -> E -> D -> C; BB-04 remains a final GO gate.
-// BB-12 (WebMCP, implémentation Preview en pause depuis le 23/12) suit BB-10 ; aucun changement d’ordre implicite.
+// BB-12 (WebMCP, en pause) suit BB-10 ; BB-13 (décision du 27/12) est en priorité très basse, après BB-04.
 export const approvedPriorityOrder = Object.freeze([
   "BB-02",
   "BB-03",
@@ -14,6 +14,7 @@ export const approvedPriorityOrder = Object.freeze([
   "BB-07",
   "BB-08",
   "BB-04",
+  "BB-13",
 ]);
 
 export function auditRoadmapIds(roadmap, engineering) {
