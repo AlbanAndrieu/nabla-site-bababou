@@ -89,9 +89,12 @@ export type IconName = keyof typeof PATHS;
 export default function Icon({
 	name,
 	className,
+	label,
 }: {
 	name: IconName;
 	className?: string;
+	/** Nom lu par les lecteurs d'écran ; sans lui, l'icône est décorative. */
+	label?: string;
 }) {
 	return (
 		<svg
@@ -109,7 +112,9 @@ export default function Icon({
 				verticalAlign: "-0.125em",
 				flexShrink: 0,
 			}}
-			aria-hidden="true"
+			role={label ? "img" : undefined}
+			aria-label={label}
+			aria-hidden={label ? undefined : "true"}
 			focusable="false"
 		>
 			{PATHS[name].map((d) => (

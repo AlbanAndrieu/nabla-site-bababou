@@ -1,158 +1,153 @@
 import { type AppLocale, routing } from "@/i18n/routing";
+import { splitInlineTokens } from "@/lib/inlineTokens";
 import {
-  getLegalPolicyCopy,
-  LEGAL_POLICY_EMAIL,
-  type LegalPolicyLinkLabels,
-  type LegalPolicySlug,
+	getLegalPolicyCopy,
+	LEGAL_POLICY_EMAIL,
+	type LegalPolicyLinkLabels,
+	type LegalPolicySlug,
 } from "@/lib/legalPolicies";
 import styles from "./LegalPolicyContent.module.css";
 
 const INLINE_TOKEN_PATTERN =
-  /(\{email\}|\{vercel\}|\{cnil\}|\{privacy\}|\{terms\}|\{home\}|\{ddg\})/g;
+	/(\{email\}|\{vercel\}|\{cnil\}|\{privacy\}|\{terms\}|\{home\}|\{ddg\})/g;
 
 function localizedPath(locale: AppLocale, path: string) {
-  return locale === routing.defaultLocale ? path : `/${locale}${path}`;
+	return locale === routing.defaultLocale ? path : `/${locale}${path}`;
 }
 
 function InlineLegalText({
-  text,
-  locale,
-  links,
+	text,
+	locale,
+	links,
 }: {
-  text: string;
-  locale: AppLocale;
-  links: LegalPolicyLinkLabels;
+	text: string;
+	locale: AppLocale;
+	links: LegalPolicyLinkLabels;
 }) {
-  return (
-    <>
-      {text.split(INLINE_TOKEN_PATTERN).map((part, index) => {
-        if (part === "{email}") {
-          return (
-            <a key={`email-${index}`} href={`mailto:${LEGAL_POLICY_EMAIL}`}>
-              {LEGAL_POLICY_EMAIL}
-            </a>
-          );
-        }
-        if (part === "{vercel}") {
-          return (
-            <a
-              key={`vercel-${index}`}
-              href="https://vercel.com/legal"
-              rel="noopener noreferrer"
-            >
-              vercel.com/legal
-            </a>
-          );
-        }
-        if (part === "{cnil}") {
-          return (
-            <a
-              key={`cnil-${index}`}
-              href="https://www.cnil.fr/"
-              rel="noopener noreferrer"
-            >
-              CNIL
-            </a>
-          );
-        }
-        if (part === "{privacy}") {
-          return (
-            <a
-              key={`privacy-${index}`}
-              href={localizedPath(locale, "/policy/privacy_policy")}
-            >
-              {links.privacy}
-            </a>
-          );
-        }
-        if (part === "{terms}") {
-          return (
-            <a
-              key={`terms-${index}`}
-              href={localizedPath(locale, "/policy/service_terms")}
-            >
-              {links.terms}
-            </a>
-          );
-        }
-        if (part === "{home}") {
-          return (
-            <a key={`home-${index}`} href={localizedPath(locale, "/")}>
-              {links.home}
-            </a>
-          );
-        }
-        if (part === "{ddg}") {
-          return (
-            <a
-              key={`ddg-${index}`}
-              href="https://www.gesetze-im-internet.de/ddg/__5.html"
-              rel="noopener noreferrer"
-            >
-              § 5 Digitale-Dienste-Gesetz (DDG)
-            </a>
-          );
-        }
-        return part;
-      })}
-    </>
-  );
+	return (
+		<>
+			{splitInlineTokens(text, INLINE_TOKEN_PATTERN).map(({ key, part }) => {
+				if (part === "{email}") {
+					return (
+						<a key={key} href={`mailto:${LEGAL_POLICY_EMAIL}`}>
+							{LEGAL_POLICY_EMAIL}
+						</a>
+					);
+				}
+				if (part === "{vercel}") {
+					return (
+						<a
+							key={key}
+							href="https://vercel.com/legal"
+							rel="noopener noreferrer"
+						>
+							vercel.com/legal
+						</a>
+					);
+				}
+				if (part === "{cnil}") {
+					return (
+						<a key={key} href="https://www.cnil.fr/" rel="noopener noreferrer">
+							CNIL
+						</a>
+					);
+				}
+				if (part === "{privacy}") {
+					return (
+						<a key={key} href={localizedPath(locale, "/policy/privacy_policy")}>
+							{links.privacy}
+						</a>
+					);
+				}
+				if (part === "{terms}") {
+					return (
+						<a key={key} href={localizedPath(locale, "/policy/service_terms")}>
+							{links.terms}
+						</a>
+					);
+				}
+				if (part === "{home}") {
+					return (
+						<a key={key} href={localizedPath(locale, "/")}>
+							{links.home}
+						</a>
+					);
+				}
+				if (part === "{ddg}") {
+					return (
+						<a
+							key={key}
+							href="https://www.gesetze-im-internet.de/ddg/__5.html"
+							rel="noopener noreferrer"
+						>
+							§ 5 Digitale-Dienste-Gesetz (DDG)
+						</a>
+					);
+				}
+				return part;
+			})}
+		</>
+	);
 }
 
 export default function LegalPolicyContent({
-  locale,
-  policy,
+	locale,
+	policy,
 }: {
-  locale: AppLocale;
-  policy: LegalPolicySlug;
+	locale: AppLocale;
+	policy: LegalPolicySlug;
 }) {
-  const copy = getLegalPolicyCopy(policy, locale);
+	const copy = getLegalPolicyCopy(policy, locale);
 
-  return (
-    <>
-      <h1>{copy.title}</h1>
-      <p>
-        <strong>{copy.lastUpdatedLabel}:</strong> {copy.lastUpdated}
-      </p>
+	return (
+		<>
+			<h1>{copy.title}</h1>
+			<p>
+				<strong>{copy.lastUpdatedLabel}:</strong> {copy.lastUpdated}
+			</p>
 
-      {copy.intro.map((paragraph) => (
-        <p key={paragraph}>
-          <InlineLegalText text={paragraph} locale={locale} links={copy.links} />
-        </p>
-      ))}
+			{copy.intro.map((paragraph) => (
+				<p key={paragraph}>
+					<InlineLegalText
+						text={paragraph}
+						locale={locale}
+						links={copy.links}
+					/>
+				</p>
+			))}
 
-      {copy.sections.map((section) => (
-        <section key={section.heading}>
-          <h2>{section.heading}</h2>
-          {section.disclosure ? (
-            <details className={styles.disclosure}>
-              <summary className={styles.summary}>
-                {section.disclosure.summary}
-              </summary>
-              <div className={styles.body}>
-                {section.disclosure.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>
-                    <InlineLegalText
-                      text={paragraph}
-                      locale={locale}
-                      links={copy.links}
-                    />
-                  </p>
-                ))}
-              </div>
-            </details>
-          ) : null}
-          {section.paragraphs?.map((paragraph) => (
-            <p key={paragraph}>
-              <InlineLegalText
-                text={paragraph}
-                locale={locale}
-                links={copy.links}
-              />
-            </p>
-          ))}
-        </section>
-      ))}
-    </>
-  );
+			{copy.sections.map((section) => (
+				<section key={section.heading}>
+					<h2>{section.heading}</h2>
+					{section.disclosure ? (
+						<details className={styles.disclosure}>
+							<summary className={styles.summary}>
+								{section.disclosure.summary}
+							</summary>
+							<div className={styles.body}>
+								{section.disclosure.paragraphs.map((paragraph) => (
+									<p key={paragraph}>
+										<InlineLegalText
+											text={paragraph}
+											locale={locale}
+											links={copy.links}
+										/>
+									</p>
+								))}
+							</div>
+						</details>
+					) : null}
+					{section.paragraphs?.map((paragraph) => (
+						<p key={paragraph}>
+							<InlineLegalText
+								text={paragraph}
+								locale={locale}
+								links={copy.links}
+							/>
+						</p>
+					))}
+				</section>
+			))}
+		</>
+	);
 }
