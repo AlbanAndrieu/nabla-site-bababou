@@ -355,7 +355,8 @@ test("React pictograms never require Font Awesome assets or accessible duplicate
 	assert.match(script, /hasAttribute\("data-no-font-awesome"\)/);
 	assert.match(native, /#coffee-fab \.fa-mug-hot::before/);
 	assert.match(native, /\.back-to-top \.fa-arrow-up::before/);
-	assert.match(icon, /aria-hidden="true"/);
+	// Décorative par défaut ; nommée seulement si un label explicite est fourni.
+	assert.match(icon, /aria-hidden=\{label \? undefined : "true"\}/);
 	assert.match(icon, /focusable="false"/);
 	assert.match(archive, /\/assets\/fontawesome\/css\/solid\.css/);
 

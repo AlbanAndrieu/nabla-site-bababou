@@ -1,63 +1,68 @@
 import type { AppLocale } from "@/i18n/routing";
+import { splitInlineTokens } from "@/lib/inlineTokens";
 import {
-  getPrivacyPolicyCopy,
-  PRIVACY_POLICY_EMAIL,
-  PRIVACY_POLICY_LAST_UPDATED,
+	getPrivacyPolicyCopy,
+	PRIVACY_POLICY_EMAIL,
+	PRIVACY_POLICY_LAST_UPDATED,
 } from "@/lib/privacyPolicy";
 
 const CNIL_URL = "https://www.cnil.fr/";
 
 function InlinePrivacyText({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/(\{email\}|\{cnil\})/g).map((part, index) => {
-        if (part === "{email}") {
-          return (
-            <a key={`email-${index}`} href={`mailto:${PRIVACY_POLICY_EMAIL}`}>
-              {PRIVACY_POLICY_EMAIL}
-            </a>
-          );
-        }
-        if (part === "{cnil}") {
-          return (
-            <a key={`cnil-${index}`} href={CNIL_URL} rel="noopener noreferrer">
-              CNIL
-            </a>
-          );
-        }
-        return part;
-      })}
-    </>
-  );
+	return (
+		<>
+			{splitInlineTokens(text, /(\{email\}|\{cnil\})/g).map(({ key, part }) => {
+				if (part === "{email}") {
+					return (
+						<a key={key} href={`mailto:${PRIVACY_POLICY_EMAIL}`}>
+							{PRIVACY_POLICY_EMAIL}
+						</a>
+					);
+				}
+				if (part === "{cnil}") {
+					return (
+						<a key={key} href={CNIL_URL} rel="noopener noreferrer">
+							CNIL
+						</a>
+					);
+				}
+				return part;
+			})}
+		</>
+	);
 }
 
-export default function PrivacyPolicyContent({ locale }: { locale: AppLocale }) {
-  const copy = getPrivacyPolicyCopy(locale);
+export default function PrivacyPolicyContent({
+	locale,
+}: {
+	locale: AppLocale;
+}) {
+	const copy = getPrivacyPolicyCopy(locale);
 
-  return (
-    <>
-      <h1>{copy.title}</h1>
-      <p>
-        <strong>{copy.lastUpdatedLabel}:</strong> {PRIVACY_POLICY_LAST_UPDATED}
-      </p>
+	return (
+		<>
+			<h1>{copy.title}</h1>
+			<p>
+				<strong>{copy.lastUpdatedLabel}:</strong> {PRIVACY_POLICY_LAST_UPDATED}
+			</p>
 
-      {copy.sections.map((section) => (
-        <section key={section.heading}>
-          <h2>{section.heading}</h2>
-          {section.paragraphs?.map((paragraph) => (
-            <p key={paragraph}>
-              <InlinePrivacyText text={paragraph} />
-            </p>
-          ))}
-          {section.bullets ? (
-            <ul>
-              {section.bullets.map((bullet) => (
-                <li key={bullet}>{bullet}</li>
-              ))}
-            </ul>
-          ) : null}
-        </section>
-      ))}
-    </>
-  );
+			{copy.sections.map((section) => (
+				<section key={section.heading}>
+					<h2>{section.heading}</h2>
+					{section.paragraphs?.map((paragraph) => (
+						<p key={paragraph}>
+							<InlinePrivacyText text={paragraph} />
+						</p>
+					))}
+					{section.bullets ? (
+						<ul>
+							{section.bullets.map((bullet) => (
+								<li key={bullet}>{bullet}</li>
+							))}
+						</ul>
+					) : null}
+				</section>
+			))}
+		</>
+	);
 }

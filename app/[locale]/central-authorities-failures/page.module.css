@@ -27,7 +27,9 @@
 }
 
 .badges {
-	margin-bottom: var(--ui-space-lg);
+	margin: 0 0 var(--ui-space-lg);
+	padding: 0;
+	list-style: none;
 }
 
 .lead {

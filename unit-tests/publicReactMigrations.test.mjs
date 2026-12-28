@@ -67,6 +67,13 @@ test("people directory is native static React, using the existing public ARF dat
 		tree.children.slice(0, 4).map((x) => x.name),
 		["Norway", "France", "Germany", "International"],
 	);
+	// Les noms servent de clés React : uniques entre frères et sœurs de l'arbre.
+	const checkSiblings = (node) => {
+		const names = (node.children ?? []).map((child) => child.name);
+		assert.equal(new Set(names).size, names.length, node.name);
+		for (const child of node.children ?? []) checkSiblings(child);
+	};
+	checkSiblings(tree);
 	assert.match(source, /export const dynamic = "force-static"/);
 	assert.match(source, /listPublicContacts\(\)/);
 	assert.match(source, /<details open=\{depth === 0\} className=/);

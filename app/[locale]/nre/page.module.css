@@ -730,6 +730,7 @@
 /* Month overview: a complete, Monday-first calendar for every archived date. */
 .calendarFilters {
 	display: flex;
+	min-width: 0;
 	flex-wrap: wrap;
 	align-items: end;
 	gap: 0.8rem 1.4rem;
