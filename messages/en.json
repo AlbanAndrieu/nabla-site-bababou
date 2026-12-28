@@ -1,24 +1,24 @@
 {
-  "404": {
-    "title": "404",
-    "heading": "We can't find that page",
-    "message": "We're fairly sure that page used to be here, but seems to have gone missing. We do apologise on its behalf.",
-    "backHome": "Back to home"
-  },
-  "site": {
-    "skipToMainContent": "Skip to main content",
-    "legalNotices": "Legal notices",
-    "backHome": "Back to home",
-    "backToTop": "Back to top",
-    "backToTopAria": "Back to top of page",
-    "localeSwitcherLabel": "Language",
-    "languageName": {
-      "en": "English",
-      "fr": "French"
-    },
-    "switchLanguage": "Switch language",
-    "rssFeedAria": "RSS feed for this site",
-    "copyright": "© {year} Bababou.",
-    "footerNavigationAria": "Footer navigation"
-  }
+	"404": {
+		"title": "404",
+		"heading": "We can't find that page",
+		"message": "We're fairly sure that page used to be here, but seems to have gone missing. We do apologise on its behalf.",
+		"backHome": "Back to home"
+	},
+	"site": {
+		"skipToMainContent": "Skip to main content",
+		"legalNotices": "Legal notices",
+		"backHome": "Back to home",
+		"backToTop": "Back to top",
+		"backToTopAria": "Back to top of page",
+		"localeSwitcherLabel": "Language",
+		"languageName": {
+			"en": "English",
+			"fr": "French"
+		},
+		"switchLanguage": "Switch language",
+		"rssFeedAria": "RSS feed for this site",
+		"copyright": "© {year} Bababou.",
+		"footerNavigationAria": "Footer navigation"
+	}
 }

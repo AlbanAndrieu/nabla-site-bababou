@@ -1,49 +1,49 @@
 {
-  "contactPage": {
-    "meta": {
-      "title": "Contact Alban Andrieu — DevSecOps Cloud Architect",
-      "description": "Contact Alban Andrieu for cloud architecture, DevSecOps, AI infrastructure and security consulting."
-    },
-    "role": "DevSecOps Cloud Architect | Independent Consultant",
-    "intro": "Open to challenges around AI integration, MLOps, cloud platforms and security.",
-    "hero": {
-      "profileAlt": "Portrait of Alban Andrieu, DevSecOps engineer and cloud architect",
-      "current": "Currently architecting secure cloud solutions at",
-      "experience": "With more than 20 years of experience in enterprise environments, I transform businesses through DevOps automation, cloud security and infrastructure as code.",
-      "contactCta": "Get in touch"
-    },
-    "information": {
-      "title": "Contact information",
-      "subtitle": "Ready to improve your DevOps practices? Choose the most convenient way to reach me."
-    },
-    "methods": {
-      "email": {
-        "title": "Email",
-        "value": "aa@bababou.com"
-      },
-      "phone": {
-        "title": "Phone",
-        "value": "+33 6 95 43 53 53"
-      },
-      "calendar": {
-        "title": "Schedule a meeting",
-        "value": "Book a 30-minute call"
-      }
-    },
-    "cv": {
-      "title": "Curriculum Vitae",
-      "description": "Download or view my CV in several formats and languages.",
-      "full": "Full CV",
-      "medium": "Medium CV",
-      "small": "Short CV"
-    },
-    "location": {
-      "title": "Location",
-      "district": "La Défense",
-      "description": "La Défense business district in Greater Paris. Available for remote and on-site consulting across the region.",
-      "mapTitle": "Map of La Défense and western Paris",
-      "caption": "Overview of western Paris centred on the La Défense business district. Map data ©",
-      "contributors": "contributors."
-    }
-  }
+	"contactPage": {
+		"meta": {
+			"title": "Contact Alban Andrieu — DevSecOps Cloud Architect",
+			"description": "Contact Alban Andrieu for cloud architecture, DevSecOps, AI infrastructure and security consulting."
+		},
+		"role": "DevSecOps Cloud Architect | Independent Consultant",
+		"intro": "Open to challenges around AI integration, MLOps, cloud platforms and security.",
+		"hero": {
+			"profileAlt": "Portrait of Alban Andrieu, DevSecOps engineer and cloud architect",
+			"current": "Currently architecting secure cloud solutions at",
+			"experience": "With more than 20 years of experience in enterprise environments, I transform businesses through DevOps automation, cloud security and infrastructure as code.",
+			"contactCta": "Get in touch"
+		},
+		"information": {
+			"title": "Contact information",
+			"subtitle": "Ready to improve your DevOps practices? Choose the most convenient way to reach me."
+		},
+		"methods": {
+			"email": {
+				"title": "Email",
+				"value": "aa@bababou.com"
+			},
+			"phone": {
+				"title": "Phone",
+				"value": "+33 6 95 43 53 53"
+			},
+			"calendar": {
+				"title": "Schedule a meeting",
+				"value": "Book a 30-minute call"
+			}
+		},
+		"cv": {
+			"title": "Curriculum Vitae",
+			"description": "Download or view my CV in several formats and languages.",
+			"full": "Full CV",
+			"medium": "Medium CV",
+			"small": "Short CV"
+		},
+		"location": {
+			"title": "Location",
+			"district": "La Défense",
+			"description": "La Défense business district in Greater Paris. Available for remote and on-site consulting across the region.",
+			"mapTitle": "Map of La Défense and western Paris",
+			"caption": "Overview of western Paris centred on the La Défense business district. Map data ©",
+			"contributors": "contributors."
+		}
+	}
 }

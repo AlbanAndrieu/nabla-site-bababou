@@ -8,18 +8,18 @@ import { startPublicTools, type ToolManager } from "@/lib/webmcp/lifecycle";
 
 /** Aucun module d'outils chargé hors Preview, sans API ou sur une route de revue. */
 export default function WebMcpTools({ enabled }: { enabled: boolean }) {
-  const pathname = usePathname();
-  const locale = useLocale() as AppLocale;
-  useEffect(
-    () =>
-      startPublicTools({
-        enabled,
-        pathname,
-        locale,
-        manager: (window as Window & { toolManager?: ToolManager }).toolManager,
-        load: () => import("@/lib/webmcp/publicTools"),
-      }),
-    [enabled, pathname, locale],
-  );
-  return null;
+	const pathname = usePathname();
+	const locale = useLocale() as AppLocale;
+	useEffect(
+		() =>
+			startPublicTools({
+				enabled,
+				pathname,
+				locale,
+				manager: (window as Window & { toolManager?: ToolManager }).toolManager,
+				load: () => import("@/lib/webmcp/publicTools"),
+			}),
+		[enabled, pathname, locale],
+	);
+	return null;
 }

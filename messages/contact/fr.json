@@ -1,49 +1,49 @@
 {
-  "contactPage": {
-    "meta": {
-      "title": "Contacter Alban Andrieu — Architecte Cloud DevSecOps",
-      "description": "Contacter Alban Andrieu pour des missions d’architecture cloud, DevSecOps, infrastructure IA et sécurité."
-    },
-    "role": "Architecte Cloud DevSecOps | Consultant indépendant",
-    "intro": "Disponible pour des problématiques d’intégration IA, de MLOps, de plateformes cloud et de sécurité.",
-    "hero": {
-      "profileAlt": "Portrait d’Alban Andrieu, ingénieur DevSecOps et architecte cloud",
-      "current": "Je conçois actuellement des solutions cloud sécurisées chez",
-      "experience": "Avec plus de 20 ans d’expérience dans des environnements d’entreprise, j’accompagne leur transformation par l’automatisation DevOps, la sécurité cloud et l’infrastructure as code.",
-      "contactCta": "Me contacter"
-    },
-    "information": {
-      "title": "Coordonnées",
-      "subtitle": "Prêt à améliorer vos pratiques DevOps ? Choisissez le moyen de contact qui vous convient."
-    },
-    "methods": {
-      "email": {
-        "title": "E-mail",
-        "value": "aa@bababou.com"
-      },
-      "phone": {
-        "title": "Téléphone",
-        "value": "+33 6 95 43 53 53"
-      },
-      "calendar": {
-        "title": "Planifier une réunion",
-        "value": "Réserver un appel de 30 minutes"
-      }
-    },
-    "cv": {
-      "title": "Curriculum Vitae",
-      "description": "Téléchargez ou consultez mon CV dans plusieurs formats et langues.",
-      "full": "CV complet",
-      "medium": "CV intermédiaire",
-      "small": "CV court"
-    },
-    "location": {
-      "title": "Localisation",
-      "district": "La Défense",
-      "description": "Quartier d’affaires de La Défense, dans le Grand Paris. Disponible pour des missions à distance et sur site dans toute la région.",
-      "mapTitle": "Carte de La Défense et de l’ouest parisien",
-      "caption": "Vue de l’ouest parisien centrée sur le quartier d’affaires de La Défense. Données cartographiques ©",
-      "contributors": "et ses contributeurs."
-    }
-  }
+	"contactPage": {
+		"meta": {
+			"title": "Contacter Alban Andrieu — Architecte Cloud DevSecOps",
+			"description": "Contacter Alban Andrieu pour des missions d’architecture cloud, DevSecOps, infrastructure IA et sécurité."
+		},
+		"role": "Architecte Cloud DevSecOps | Consultant indépendant",
+		"intro": "Disponible pour des problématiques d’intégration IA, de MLOps, de plateformes cloud et de sécurité.",
+		"hero": {
+			"profileAlt": "Portrait d’Alban Andrieu, ingénieur DevSecOps et architecte cloud",
+			"current": "Je conçois actuellement des solutions cloud sécurisées chez",
+			"experience": "Avec plus de 20 ans d’expérience dans des environnements d’entreprise, j’accompagne leur transformation par l’automatisation DevOps, la sécurité cloud et l’infrastructure as code.",
+			"contactCta": "Me contacter"
+		},
+		"information": {
+			"title": "Coordonnées",
+			"subtitle": "Prêt à améliorer vos pratiques DevOps ? Choisissez le moyen de contact qui vous convient."
+		},
+		"methods": {
+			"email": {
+				"title": "E-mail",
+				"value": "aa@bababou.com"
+			},
+			"phone": {
+				"title": "Téléphone",
+				"value": "+33 6 95 43 53 53"
+			},
+			"calendar": {
+				"title": "Planifier une réunion",
+				"value": "Réserver un appel de 30 minutes"
+			}
+		},
+		"cv": {
+			"title": "Curriculum Vitae",
+			"description": "Téléchargez ou consultez mon CV dans plusieurs formats et langues.",
+			"full": "CV complet",
+			"medium": "CV intermédiaire",
+			"small": "CV court"
+		},
+		"location": {
+			"title": "Localisation",
+			"district": "La Défense",
+			"description": "Quartier d’affaires de La Défense, dans le Grand Paris. Disponible pour des missions à distance et sur site dans toute la région.",
+			"mapTitle": "Carte de La Défense et de l’ouest parisien",
+			"caption": "Vue de l’ouest parisien centrée sur le quartier d’affaires de La Défense. Données cartographiques ©",
+			"contributors": "et ses contributeurs."
+		}
+	}
 }

@@ -1,31 +1,31 @@
 {
-  "email": {
-    "title": "E-postadresser",
-    "metadataTitle": "Kontaktadresser på e-post — Alban Andrieu",
-    "metadataDescription": "Gjeldende e-postadresser for å kontakte Alban Andrieu via bababou.com.",
-    "useTheseAddresses": "Vennligst bruk disse adressene",
-    "cards": [
-      {
-        "title": "Jobb / arbeid (selvstendig)",
-        "email": "aa@bababou.com",
-        "descriptionBefore": "",
-        "descriptionAfter": ""
-      },
-      {
-        "title": "Jobb / arbeid",
-        "email": "aa@bababou.com",
-        "descriptionBefore": "",
-        "descriptionAfter": ""
-      },
-      {
-        "title": "Bababou",
-        "email": "aa@bababou.com",
-        "descriptionBefore": "",
-        "descriptionAfter": ""
-      }
-    ],
-    "automatedHeading": "Automatiserte avsendere",
-    "automatedDesc": "Automatiserte meldinger fra nettstedet kan komme fra følgende adresse:",
-    "automatedList": ["no-reply@bababou.com"]
-  }
+	"email": {
+		"title": "E-postadresser",
+		"metadataTitle": "Kontaktadresser på e-post — Alban Andrieu",
+		"metadataDescription": "Gjeldende e-postadresser for å kontakte Alban Andrieu via bababou.com.",
+		"useTheseAddresses": "Vennligst bruk disse adressene",
+		"cards": [
+			{
+				"title": "Jobb / arbeid (selvstendig)",
+				"email": "aa@bababou.com",
+				"descriptionBefore": "",
+				"descriptionAfter": ""
+			},
+			{
+				"title": "Jobb / arbeid",
+				"email": "aa@bababou.com",
+				"descriptionBefore": "",
+				"descriptionAfter": ""
+			},
+			{
+				"title": "Bababou",
+				"email": "aa@bababou.com",
+				"descriptionBefore": "",
+				"descriptionAfter": ""
+			}
+		],
+		"automatedHeading": "Automatiserte avsendere",
+		"automatedDesc": "Automatiserte meldinger fra nettstedet kan komme fra følgende adresse:",
+		"automatedList": ["no-reply@bababou.com"]
+	}
 }

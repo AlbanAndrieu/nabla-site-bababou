@@ -53,7 +53,6 @@ async function gotoAnalyticsHost(page: Page) {
 }
 
 test.describe("Site analytics loader regression tests", () => {
-
 	test("should load default vercel analytics scripts and expose API", async ({
 		page,
 	}) => {
@@ -173,13 +172,17 @@ test.describe("Site analytics loader regression tests", () => {
 			page.locator('script[src*="googletagmanager.com/gtag/js?id="]'),
 		).toHaveCount(1);
 		await expect(
-			page.locator('link[rel="preconnect"][href="https://dev.visualwebsiteoptimizer.com"]'),
+			page.locator(
+				'link[rel="preconnect"][href="https://dev.visualwebsiteoptimizer.com"]',
+			),
 		).toHaveCount(1);
 		await expect(
 			page.locator('script[src*="-assets.i.posthog.com/static/array.js"]'),
 		).toHaveCount(1);
 		await expect(
-			page.locator('script[src="https://cdn.us.heap-api.com/config/724068705/heap_config.js"]'),
+			page.locator(
+				'script[src="https://cdn.us.heap-api.com/config/724068705/heap_config.js"]',
+			),
 		).toHaveCount(1);
 		await expect(
 			page.locator(
@@ -220,7 +223,9 @@ test.describe("Site analytics loader regression tests", () => {
 		).toHaveCount(1);
 	});
 
-	test("should honor marketing mode ids and not load Datadog", async ({ page }) => {
+	test("should honor marketing mode ids and not load Datadog", async ({
+		page,
+	}) => {
 		await gotoAnalyticsHost(page);
 		await injectSiteAnalytics(page, {
 			"data-analytics-mode": "marketing",
@@ -231,14 +236,18 @@ test.describe("Site analytics loader regression tests", () => {
 		await expect
 			.poll(async () => {
 				return page
-					.locator('script[src*="googletagmanager.com/gtm.js?id=GTM-MARKETING123"]')
+					.locator(
+						'script[src*="googletagmanager.com/gtm.js?id=GTM-MARKETING123"]',
+					)
 					.count();
 			})
 			.toBe(1);
 		await expect
 			.poll(async () => {
 				return page
-					.locator('script[src*="googletagmanager.com/gtag/js?id=G-MARKETING123"]')
+					.locator(
+						'script[src*="googletagmanager.com/gtag/js?id=G-MARKETING123"]',
+					)
 					.count();
 			})
 			.toBe(1);
@@ -256,7 +265,9 @@ test.describe("Site analytics loader regression tests", () => {
 		await expect
 			.poll(async () => {
 				return page
-					.locator('script[src*="datadoghq-browser-agent.com/eu1/v6/datadog-rum.js"]')
+					.locator(
+						'script[src*="datadoghq-browser-agent.com/eu1/v6/datadog-rum.js"]',
+					)
 					.count();
 			})
 			.toBe(1);
@@ -269,7 +280,9 @@ test.describe("Site analytics loader regression tests", () => {
 			page.locator('script[src*="posthog.com/static/array.js"]'),
 		).toHaveCount(1);
 		await expect(
-			page.locator('script[src*="cdn.us.heap-api.com/config/724068705/heap_config.js"]'),
+			page.locator(
+				'script[src*="cdn.us.heap-api.com/config/724068705/heap_config.js"]',
+			),
 		).toHaveCount(1);
 	});
 
@@ -285,16 +298,15 @@ test.describe("Site analytics loader regression tests", () => {
 			})
 			.toBe(1);
 		await expect(
-			page.locator('script[src*="datadoghq-browser-agent.com/eu1/v6/datadog-rum.js"]'),
+			page.locator(
+				'script[src*="datadoghq-browser-agent.com/eu1/v6/datadog-rum.js"]',
+			),
 		).toHaveCount(1);
 
 		await expect
 			.poll(async () => {
-				return page.evaluate(
-					() => typeof (window as any).mixpanel?.init,
-				);
+				return page.evaluate(() => typeof (window as any).mixpanel?.init);
 			})
 			.toBe("function");
 	});
-
 });

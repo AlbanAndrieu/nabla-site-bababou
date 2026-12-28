@@ -1,123 +1,123 @@
 .action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ui-space-xs);
-  /* WCAG 1.4.10: never wider than the container at 200% text / 320px. */
-  min-width: min(var(--ui-action-min-width), 100%);
-  max-width: 100%;
-  min-height: var(--ui-control-min-height);
-  padding: 0.625rem var(--ui-space-md);
-  border: 1px solid transparent;
-  border-radius: var(--ui-radius-control);
-  font-weight: var(--ui-font-weight-action);
-  line-height: 1.2;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease,
-    transform 120ms ease;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--ui-space-xs);
+	/* WCAG 1.4.10: never wider than the container at 200% text / 320px. */
+	min-width: min(var(--ui-action-min-width), 100%);
+	max-width: 100%;
+	min-height: var(--ui-control-min-height);
+	padding: 0.625rem var(--ui-space-md);
+	border: 1px solid transparent;
+	border-radius: var(--ui-radius-control);
+	font-weight: var(--ui-font-weight-action);
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		background-color 120ms ease,
+		border-color 120ms ease,
+		color 120ms ease,
+		transform 120ms ease;
 }
 
 .action:hover {
-  text-decoration: none;
-  transform: translateY(-1px);
+	text-decoration: none;
+	transform: translateY(-1px);
 }
 
 .action:focus-visible {
-  outline: 3px solid var(--ui-focus-ring);
-  outline-offset: 3px;
+	outline: 3px solid var(--ui-focus-ring);
+	outline-offset: 3px;
 }
 
 .compact {
-  min-width: auto;
-  padding-inline: var(--ui-space-sm);
+	min-width: auto;
+	padding-inline: var(--ui-space-sm);
 }
 
 .primary {
-  background: var(--ui-primary-bg);
-  color: var(--ui-primary-text);
+	background: var(--ui-primary-bg);
+	color: var(--ui-primary-text);
 }
 
 .primary:hover {
-  background: var(--ui-primary-bg-hover);
-  color: var(--ui-primary-text);
+	background: var(--ui-primary-bg-hover);
+	color: var(--ui-primary-text);
 }
 
 .secondary {
-  background: var(--ui-secondary-bg);
-  color: var(--ui-secondary-text);
+	background: var(--ui-secondary-bg);
+	color: var(--ui-secondary-text);
 }
 
 .secondary:hover {
-  background: var(--ui-secondary-bg-hover);
-  color: var(--ui-secondary-text);
+	background: var(--ui-secondary-bg-hover);
+	color: var(--ui-secondary-text);
 }
 
 .outline {
-  border-color: var(--ui-primary-bg);
-  background: transparent;
-  color: var(--ui-link);
+	border-color: var(--ui-primary-bg);
+	background: transparent;
+	color: var(--ui-link);
 }
 
 .outline:hover {
-  border-color: var(--ui-primary-bg-hover);
-  background: var(--ui-primary-bg);
-  color: var(--ui-primary-text);
+	border-color: var(--ui-primary-bg-hover);
+	background: var(--ui-primary-bg);
+	color: var(--ui-primary-text);
 }
 
 .outlineSecondary {
-  border-color: var(--ui-secondary-bg);
-  background: transparent;
-  color: var(--ui-secondary-bg);
+	border-color: var(--ui-secondary-bg);
+	background: transparent;
+	color: var(--ui-secondary-bg);
 }
 
 .outlineSecondary:hover {
-  border-color: var(--ui-secondary-bg-hover);
-  background: var(--ui-secondary-bg);
-  color: var(--ui-secondary-text);
+	border-color: var(--ui-secondary-bg-hover);
+	background: var(--ui-secondary-bg);
+	color: var(--ui-secondary-text);
 }
 
 .outlineInfo {
-  border-color: var(--ui-info-text);
-  background: transparent;
-  color: var(--ui-info-text);
+	border-color: var(--ui-info-text);
+	background: transparent;
+	color: var(--ui-info-text);
 }
 
 .outlineInfo:hover {
-  border-color: var(--ui-info-border);
-  background: var(--ui-info-surface);
-  color: var(--ui-info-text);
+	border-color: var(--ui-info-border);
+	background: var(--ui-info-surface);
+	color: var(--ui-info-text);
 }
 
 .inverted {
-  border-color: var(--ui-inverted-text);
-  background: transparent;
-  color: var(--ui-inverted-text);
+	border-color: var(--ui-inverted-text);
+	background: transparent;
+	color: var(--ui-inverted-text);
 }
 
 .inverted:hover {
-  border-color: var(--ui-inverted-bg-hover);
-  background: var(--ui-inverted-bg-hover);
-  color: var(--ui-inverted-text-hover);
+	border-color: var(--ui-inverted-bg-hover);
+	background: var(--ui-inverted-bg-hover);
+	color: var(--ui-inverted-text-hover);
 }
 
 .action:disabled,
 .action:disabled:hover {
-  cursor: not-allowed;
-  opacity: 0.65;
-  transform: none;
+	cursor: not-allowed;
+	opacity: 0.65;
+	transform: none;
 }
 
 @media (max-width: 575.98px) {
-  .action {
-    width: min(100%, 22rem);
-  }
+	.action {
+		width: min(100%, 22rem);
+	}
 
-  .action.compact {
-    width: auto;
-  }
+	.action.compact {
+		width: auto;
+	}
 }

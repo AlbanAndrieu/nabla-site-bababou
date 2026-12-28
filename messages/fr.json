@@ -1,24 +1,24 @@
 {
-  "404": {
-    "title": "404",
-    "heading": "Page introuvable",
-    "message": "Nous sommes presque certains que cette page existait, mais elle semble avoir disparu. Veuillez nous excuser pour ce désagrément.",
-    "backHome": "Retour à l'accueil"
-  },
-  "site": {
-    "skipToMainContent": "Aller au contenu principal",
-    "legalNotices": "Mentions légales",
-    "backHome": "Retour à l’accueil",
-    "backToTop": "Retour en haut",
-    "backToTopAria": "Retour en haut de la page",
-    "localeSwitcherLabel": "Langue",
-    "languageName": {
-      "en": "Anglais",
-      "fr": "Français"
-    },
-    "switchLanguage": "Changer de langue",
-    "rssFeedAria": "Flux RSS de ce site",
-    "copyright": "© {year} Bababou.",
-    "footerNavigationAria": "Navigation du pied de page"
-  }
+	"404": {
+		"title": "404",
+		"heading": "Page introuvable",
+		"message": "Nous sommes presque certains que cette page existait, mais elle semble avoir disparu. Veuillez nous excuser pour ce désagrément.",
+		"backHome": "Retour à l'accueil"
+	},
+	"site": {
+		"skipToMainContent": "Aller au contenu principal",
+		"legalNotices": "Mentions légales",
+		"backHome": "Retour à l’accueil",
+		"backToTop": "Retour en haut",
+		"backToTopAria": "Retour en haut de la page",
+		"localeSwitcherLabel": "Langue",
+		"languageName": {
+			"en": "Anglais",
+			"fr": "Français"
+		},
+		"switchLanguage": "Changer de langue",
+		"rssFeedAria": "Flux RSS de ce site",
+		"copyright": "© {year} Bababou.",
+		"footerNavigationAria": "Navigation du pied de page"
+	}
 }

@@ -8,13 +8,13 @@ import type { ReactNode } from "react";
  * proxy.ts continues rewriting / to the reviewed public/index.html.
  */
 export default function LegacyHomeRootLayout({
-  children,
+	children,
 }: {
-  children: ReactNode;
+	children: ReactNode;
 }) {
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
+	return (
+		<html lang="en">
+			<body>{children}</body>
+		</html>
+	);
 }

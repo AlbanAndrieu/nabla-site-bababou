@@ -3,8 +3,8 @@
 import { useSearchParams } from "next/navigation";
 
 type Props = {
-  label: string;
-  className: string;
+	label: string;
+	className: string;
 };
 
 /**
@@ -12,14 +12,14 @@ type Props = {
  * Read the URL in the browser so /success can be prerendered for all locales.
  */
 export default function CheckoutSessionReference({ label, className }: Props) {
-  const searchParams = useSearchParams();
-  const sessionId = searchParams?.get("session_id")?.trim().slice(0, 200);
+	const searchParams = useSearchParams();
+	const sessionId = searchParams?.get("session_id")?.trim().slice(0, 200);
 
-  if (!sessionId) return <p id="checkout-session-ref" hidden />;
+	if (!sessionId) return <p id="checkout-session-ref" hidden />;
 
-  return (
-    <p id="checkout-session-ref" className={className}>
-      <strong>{label}</strong> {sessionId}
-    </p>
-  );
+	return (
+		<p id="checkout-session-ref" className={className}>
+			<strong>{label}</strong> {sessionId}
+		</p>
+	);
 }

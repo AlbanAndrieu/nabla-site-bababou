@@ -7,81 +7,81 @@
 /* Native React foundations; remaining legacy styles are transitional. */
 
 .google-translate-widget {
-  position: fixed;
-  top: 0.75rem;
-  right: 0.75rem;
-  z-index: 9999;
+	position: fixed;
+	top: 0.75rem;
+	right: 0.75rem;
+	z-index: 9999;
 }
 
 .cv-page-identity {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: clamp(var(--ui-space-lg), 4vw, var(--ui-space-xl));
-  text-align: left;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: clamp(var(--ui-space-lg), 4vw, var(--ui-space-xl));
+	text-align: left;
 }
 .cv-page-section {
-  padding-block: clamp(var(--ui-space-xl), 5vw, 2.5rem);
+	padding-block: clamp(var(--ui-space-xl), 5vw, 2.5rem);
 }
 .cv-page-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-block: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.65rem;
+	margin-block: 1rem;
 }
 .cv-page-qr-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 1.5rem;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: 1.5rem;
 }
 .cv-page-qr {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  padding: 0.75rem;
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+	min-width: 0;
+	padding: 0.75rem;
 }
 .cv-page-qr img {
-  max-width: 100%;
-  height: auto;
-  background: #fff;
-  border-radius: 0.5rem;
+	max-width: 100%;
+	height: auto;
+	background: #fff;
+	border-radius: 0.5rem;
 }
 .page-cv .cv-contact-qr {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
-  text-align: center;
+	display: flex;
+	width: fit-content;
+	max-width: 100%;
+	margin-inline: auto;
+	text-align: center;
 }
 .cv-page-format-row {
-  margin-top: 1.25rem;
+	margin-top: 1.25rem;
 }
 @media (max-width: 575.98px) {
-  .cv-page-identity {
-    flex-direction: column;
-    text-align: center;
-  }
+	.cv-page-identity {
+		flex-direction: column;
+		text-align: center;
+	}
 
-  .cv-page-links {
-    justify-content: center;
-  }
+	.cv-page-links {
+		justify-content: center;
+	}
 }
 
 /* P2: the historic 404 markup stays untouched; only its Next rendering gets
  * a high-visibility keyboard focus ring and reduced-motion accommodation. */
 html[data-nabla-app="next-global-not-found"] a:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
-  box-shadow: 0 0 0 6px #111;
+	outline: 3px solid #fff;
+	outline-offset: 4px;
+	box-shadow: 0 0 0 6px #111;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-nabla-app="next-global-not-found"] h1,
-  html[data-nabla-app="next-global-not-found"] h1::after,
-  html[data-nabla-app="next-global-not-found"] .cloak {
-    animation: none;
-  }
+	html[data-nabla-app="next-global-not-found"] h1,
+	html[data-nabla-app="next-global-not-found"] h1::after,
+	html[data-nabla-app="next-global-not-found"] .cloak {
+		animation: none;
+	}
 }

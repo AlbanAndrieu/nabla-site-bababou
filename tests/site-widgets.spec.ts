@@ -37,16 +37,20 @@ test.describe("Site widgets integration", () => {
 	}) => {
 		await page.goto("/");
 
+		await expect(page.locator('a[href="mailto:aa@bababou.com"]')).toHaveCount(
+			5,
+		);
 		await expect(
-			page.locator('a[href="mailto:aa@bababou.com"]'),
-		).toHaveCount(5);
-		await expect(page.getByRole("link", { name: "Cookies", exact: true })).toHaveCount(0);
+			page.getByRole("link", { name: "Cookies", exact: true }),
+		).toHaveCount(0);
 		await expect(
 			page.locator('a[href^="javascript:openAxeptioCookies"]'),
 		).toHaveCount(0);
 	});
 
-	test("removes inactive legacy cookie settings links on static pages", async ({ page }) => {
+	test("removes inactive legacy cookie settings links on static pages", async ({
+		page,
+	}) => {
 		await page.goto("/cancel.html");
 
 		await expect(
@@ -131,7 +135,9 @@ test.describe("Site widgets integration", () => {
 		await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 	});
 
-	test("should keep the global 404 in minimal chrome mode", async ({ page }) => {
+	test("should keep the global 404 in minimal chrome mode", async ({
+		page,
+	}) => {
 		const response = await page.goto("/404.html");
 
 		expect(response?.status()).toBe(404);

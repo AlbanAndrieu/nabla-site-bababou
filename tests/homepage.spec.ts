@@ -8,17 +8,26 @@ test.describe("Homepage Tests", () => {
 	}) => {
 		await page.goto("/");
 
-    if (isHomeCutoverEnabled()) {
-      // Only an exact-SHA, technically approved deployment uses the native
-      // React homepage. The legacy assertions below remain for rollback mode.
-      await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-      await expect(page.locator('html[data-nabla-app="next-intl"]')).toHaveCount(1);
-      await expect(page.locator("main#main-content h1")).toHaveText(homeAudienceCopy("fr").child.title);
-      await expect(page.locator("#preview-story-gallery li")).toHaveCount(5);
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://bababou.com/");
-      await expect(page.locator('a.skip-to-main[href="#main-content"]')).toHaveCount(1);
-      return;
-    }
+		if (isHomeCutoverEnabled()) {
+			// Only an exact-SHA, technically approved deployment uses the native
+			// React homepage. The legacy assertions below remain for rollback mode.
+			await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+			await expect(
+				page.locator('html[data-nabla-app="next-intl"]'),
+			).toHaveCount(1);
+			await expect(page.locator("main#main-content h1")).toHaveText(
+				homeAudienceCopy("fr").child.title,
+			);
+			await expect(page.locator("#preview-story-gallery li")).toHaveCount(5);
+			await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+				"href",
+				"https://bababou.com/",
+			);
+			await expect(
+				page.locator('a.skip-to-main[href="#main-content"]'),
+			).toHaveCount(1);
+			return;
+		}
 
 		await test.step("loads the owner-approved identity and primary content", async () => {
 			// The homepage/index is an owner-controlled exception. Lock the currently
@@ -30,7 +39,9 @@ test.describe("Homepage Tests", () => {
 
 			const heading = page.locator("h1");
 			await expect(heading).toBeVisible();
-			await expect(heading).toContainText(/Bababou.*Éléonore|Éléonore.*Bababou/i);
+			await expect(heading).toContainText(
+				/Bababou.*Éléonore|Éléonore.*Bababou/i,
+			);
 			await expect(heading).toContainText(/your Papa is looking for you/i);
 		});
 
@@ -38,7 +49,9 @@ test.describe("Homepage Tests", () => {
 			await expect(page.locator("header").first()).toBeVisible();
 			await expect(page.locator("main").first()).toBeVisible();
 			await expect(page.locator("footer")).toBeVisible();
-			await expect(page.locator("section[aria-labelledby]").first()).toBeVisible();
+			await expect(
+				page.locator("section[aria-labelledby]").first(),
+			).toBeVisible();
 		});
 
 		await test.step("keeps essential SEO and social metadata", async () => {

@@ -108,72 +108,90 @@ test.describe("People Contacted Cards", () => {
 			{ timeout: 30_000 },
 		);
 	});
-  test("legacy footer matches primary and secondary actions from native Next pages", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/en/central-authorities");
-    const native = await page.locator('footer[role="contentinfo"] nav').first().locator("a, button").evaluateAll((els) =>
-      els.slice(0, 2).map((el) => {
-        const styles = getComputedStyle(el);
-        return {
-          background: styles.backgroundColor,
-          foreground: styles.color,
-          radius: styles.borderRadius,
-          minHeight: styles.minHeight,
-        };
-      }),
-    );
-    expect(native).toHaveLength(2);
+	test("legacy footer matches primary and secondary actions from native Next pages", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.goto("/en/central-authorities");
+		const native = await page
+			.locator('footer[role="contentinfo"] nav')
+			.first()
+			.locator("a, button")
+			.evaluateAll((els) =>
+				els.slice(0, 2).map((el) => {
+					const styles = getComputedStyle(el);
+					return {
+						background: styles.backgroundColor,
+						foreground: styles.color,
+						radius: styles.borderRadius,
+						minHeight: styles.minHeight,
+					};
+				}),
+			);
+		expect(native).toHaveLength(2);
 
-    await page.goto("/people-contacted.html");
-    const nav = page.locator("footer.footer nav.legacy-footer-actions");
-    await expect(nav).toHaveCount(1);
-    const home = nav.getByRole("link", { name: "Back to Home" });
-    const top = nav.getByRole("link", { name: "Back to top of page" });
-    await expect(home).toHaveAttribute("href", "index.html");
-    await expect(top).toHaveAttribute("href", "#top");
-    const legacy = await nav.locator("a").evaluateAll((els) =>
-      els.map((el) => {
-        const styles = getComputedStyle(el);
-        return {
-          background: styles.backgroundColor,
-          foreground: styles.color,
-          radius: styles.borderRadius,
-          minHeight: styles.minHeight,
-        };
-      }),
-    );
-    expect(legacy).toEqual(native);
-    await top.click();
-    await expect(page).toHaveURL(/#top$/);
+		await page.goto("/people-contacted.html");
+		const nav = page.locator("footer.footer nav.legacy-footer-actions");
+		await expect(nav).toHaveCount(1);
+		const home = nav.getByRole("link", { name: "Back to Home" });
+		const top = nav.getByRole("link", { name: "Back to top of page" });
+		await expect(home).toHaveAttribute("href", "index.html");
+		await expect(top).toHaveAttribute("href", "#top");
+		const legacy = await nav.locator("a").evaluateAll((els) =>
+			els.map((el) => {
+				const styles = getComputedStyle(el);
+				return {
+					background: styles.backgroundColor,
+					foreground: styles.color,
+					radius: styles.borderRadius,
+					minHeight: styles.minHeight,
+				};
+			}),
+		);
+		expect(legacy).toEqual(native);
+		await top.click();
+		await expect(page).toHaveURL(/#top$/);
 
-    await page.setViewportSize({ width: 320, height: 640 });
-    for (const link of [home, top]) {
-      const box = await link.boundingBox();
-      expect(box).not.toBeNull();
-      expect(box!.width).toBeLessThanOrEqual(320);
-      expect(box!.height).toBeGreaterThanOrEqual(44);
-    }
-  });
-
+		await page.setViewportSize({ width: 320, height: 640 });
+		for (const link of [home, top]) {
+			const box = await link.boundingBox();
+			expect(box).not.toBeNull();
+			expect(box!.width).toBeLessThanOrEqual(320);
+			expect(box!.height).toBeGreaterThanOrEqual(44);
+		}
+	});
 });
 
-test("reviewed Europe artwork is responsive, local and does not imply verified contact counts", async ({ page, request }) => {
-  const asset = await request.get("/assets/people-contacted-europe.avif");
-  expect(asset.status()).toBe(200);
-  expect(asset.headers()["content-type"]).toMatch(/image\/avif/);
-  const body = await asset.body();
-  expect(body.length).toBeLessThan(200_000);
+test("reviewed Europe artwork is responsive, local and does not imply verified contact counts", async ({
+	page,
+	request,
+}) => {
+	const asset = await request.get("/assets/people-contacted-europe.avif");
+	expect(asset.status()).toBe(200);
+	expect(asset.headers()["content-type"]).toMatch(/image\/avif/);
+	const body = await asset.body();
+	expect(body.length).toBeLessThan(200_000);
 
-  await page.goto("/people-contacted.html");
-  const figure = page.locator(".people-hero__image");
-  const graphic = figure.locator('img[src="/assets/people-contacted-europe.avif"]');
-  await expect(graphic).toHaveCount(1);
-  await expect(graphic).toHaveAttribute("alt", /France, Norway and Germany/);
-  await expect(figure.locator("figcaption")).toContainText(/symbolic illustration/i);
-  await expect(figure.locator('a[href="/assets/people-contacted-europe.avif"]')).toHaveCount(1);
-  expect(await graphic.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-  await page.setViewportSize({ width: 320, height: 720 });
-  const imageBounds = await graphic.boundingBox();
-  expect(imageBounds).not.toBeNull();
-  expect(imageBounds!.width).toBeLessThanOrEqual(320);
+	await page.goto("/people-contacted.html");
+	const figure = page.locator(".people-hero__image");
+	const graphic = figure.locator(
+		'img[src="/assets/people-contacted-europe.avif"]',
+	);
+	await expect(graphic).toHaveCount(1);
+	await expect(graphic).toHaveAttribute("alt", /France, Norway and Germany/);
+	await expect(figure.locator("figcaption")).toContainText(
+		/symbolic illustration/i,
+	);
+	await expect(
+		figure.locator('a[href="/assets/people-contacted-europe.avif"]'),
+	).toHaveCount(1);
+	expect(
+		await graphic.evaluate(
+			(img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+		),
+	).toBe(true);
+	await page.setViewportSize({ width: 320, height: 720 });
+	const imageBounds = await graphic.boundingBox();
+	expect(imageBounds).not.toBeNull();
+	expect(imageBounds!.width).toBeLessThanOrEqual(320);
 });
