@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.33.0...v0.33.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **a11y:** corriger 52 erreurs Biome et finir les tabulations ([#368](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/368)) ([99718f0](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/99718f0d120158787124c4dcacb4967c309e17e7))
+
 # [0.33.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.32.1...v0.33.0) (2026-12-27)
 
 
