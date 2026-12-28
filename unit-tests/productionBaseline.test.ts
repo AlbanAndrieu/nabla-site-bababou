@@ -3,8 +3,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 const baselineScript = fileURLToPath(
 	new URL("../scripts/verify-production-baseline.sh", import.meta.url),
@@ -66,7 +66,9 @@ async function createReleaseRepo(options: ReleaseRepoOptions = {}) {
 		subjectVersion = childVersion,
 		mergeRelease = false,
 	} = options;
-	const directory = await mkdtemp(join(tmpdir(), "bababou-production-baseline-"));
+	const directory = await mkdtemp(
+		join(tmpdir(), "bababou-production-baseline-"),
+	);
 	execFileSync("git", ["init"], { cwd: directory, stdio: "ignore" });
 	execFileSync("git", ["config", "user.name", "CI"], {
 		cwd: directory,
@@ -91,10 +93,14 @@ async function createReleaseRepo(options: ReleaseRepoOptions = {}) {
 
 	let secondParentSha: string | undefined;
 	if (mergeRelease) {
-		execFileSync("git", ["commit", "--allow-empty", "-m", "chore: alternate parent"], {
-			cwd: directory,
-			stdio: "ignore",
-		});
+		execFileSync(
+			"git",
+			["commit", "--allow-empty", "-m", "chore: alternate parent"],
+			{
+				cwd: directory,
+				stdio: "ignore",
+			},
+		);
 		secondParentSha = execFileSync("git", ["rev-parse", "HEAD"], {
 			cwd: directory,
 			encoding: "utf8",
@@ -111,7 +117,10 @@ async function createReleaseRepo(options: ReleaseRepoOptions = {}) {
 		`# Changelog\n\n## ${childVersion}\n\n- release metadata\n`,
 	);
 	if (extraReleaseFile) {
-		await writeFile(join(directory, "runtime.txt"), "unexpected runtime change\n");
+		await writeFile(
+			join(directory, "runtime.txt"),
+			"unexpected runtime change\n",
+		);
 	}
 	execFileSync("git", ["add", "."], { cwd: directory, stdio: "ignore" });
 
@@ -140,10 +149,14 @@ async function createReleaseRepo(options: ReleaseRepoOptions = {}) {
 			stdio: "ignore",
 		});
 	} else {
-		execFileSync("git", ["commit", "-m", `chore(release): ${subjectVersion} [skip ci]`], {
-			cwd: directory,
-			stdio: "ignore",
-		});
+		execFileSync(
+			"git",
+			["commit", "-m", `chore(release): ${subjectVersion} [skip ci]`],
+			{
+				cwd: directory,
+				stdio: "ignore",
+			},
+		);
 		releaseSha = execFileSync("git", ["rev-parse", "HEAD"], {
 			cwd: directory,
 			encoding: "utf8",
@@ -207,7 +220,10 @@ esac
 	return bin;
 }
 
-async function installBrokenCurlMock(directory: string, mode: "transport" | "json") {
+async function installBrokenCurlMock(
+	directory: string,
+	mode: "transport" | "json",
+) {
 	const bin = join(directory, `bin-${mode}`);
 	await mkdir(bin, { recursive: true });
 	const curl = join(bin, "curl");
@@ -263,7 +279,10 @@ test("production baseline inherits across metadata-only release when latest Verc
 	const result = runBaseline(fixture.directory, bin, fixture.releaseSha);
 
 	assert.equal(result.status, 0, result.stderr);
-	assert.match(result.stdout, /production-only statuses are absent on metadata-only release/);
+	assert.match(
+		result.stdout,
+		/production-only statuses are absent on metadata-only release/,
+	);
 	assert.match(
 		result.stdout,
 		new RegExp(`production baseline healthy at ${fixture.parentSha}`),
@@ -280,7 +299,10 @@ test("production baseline classifies commit-status API transport failures", asyn
 	assert.equal(result.status, 2);
 	assert.match(result.stderr, /PROD_BASE_STATUS_API/);
 	assert.match(result.stderr, new RegExp(fixture.releaseSha));
-	assert.doesNotMatch(result.stdout, /inheriting the parent production baseline/);
+	assert.doesNotMatch(
+		result.stdout,
+		/inheriting the parent production baseline/,
+	);
 });
 
 test("production baseline classifies malformed commit-status payloads", async (t) => {
@@ -293,7 +315,10 @@ test("production baseline classifies malformed commit-status payloads", async (t
 	assert.equal(result.status, 2);
 	assert.match(result.stderr, /PROD_BASE_STATUS_JSON/);
 	assert.match(result.stderr, new RegExp(fixture.releaseSha));
-	assert.doesNotMatch(result.stdout, /inheriting the parent production baseline/);
+	assert.doesNotMatch(
+		result.stdout,
+		/inheriting the parent production baseline/,
+	);
 });
 
 test("production baseline does not inherit a metadata-only release without a successful Vercel signal", async (t) => {
@@ -334,7 +359,10 @@ test("production baseline rejects non-success Vercel states before release inher
 	assert.equal(result.status, 1);
 	assert.match(result.stderr, /PROD_BASE_UNHEALTHY/);
 	assert.match(result.stderr, /Vercel=pending/);
-	assert.doesNotMatch(result.stdout, /inheriting the parent production baseline/);
+	assert.doesNotMatch(
+		result.stdout,
+		/inheriting the parent production baseline/,
+	);
 });
 
 test("production baseline rejects a partial production-only status set", async (t) => {
@@ -360,7 +388,10 @@ test("production baseline rejects a partial production-only status set", async (
 	assert.equal(result.status, 1);
 	assert.match(result.stderr, /PROD_BASE_PARTIAL/);
 	assert.match(result.stderr, /Production Post-deploy Smoke/);
-	assert.doesNotMatch(result.stdout, /inheriting the parent production baseline/);
+	assert.doesNotMatch(
+		result.stdout,
+		/inheriting the parent production baseline/,
+	);
 });
 
 test("production baseline honors a zero semantic-release hop budget", async (t) => {
@@ -379,7 +410,10 @@ test("production baseline honors a zero semantic-release hop budget", async (t) 
 	assert.match(result.stderr, /PROD_BASE_MISSING/);
 	assert.match(result.stderr, /Production Post-deploy Smoke/);
 	assert.match(result.stderr, /Production DAST/);
-	assert.doesNotMatch(result.stdout, /inheriting the parent production baseline/);
+	assert.doesNotMatch(
+		result.stdout,
+		/inheriting the parent production baseline/,
+	);
 });
 
 test("production baseline still rejects release commits that change runtime scope", async (t) => {
@@ -429,7 +463,10 @@ test("production baseline rejects a semantic-release subject that does not match
 	const result = runBaseline(fixture.directory, bin, fixture.releaseSha);
 
 	assert.equal(result.status, 1);
-	assert.match(result.stderr, /release subject does not match package version 1\.0\.1/);
+	assert.match(
+		result.stderr,
+		/release subject does not match package version 1\.0\.1/,
+	);
 	assert.match(result.stderr, /cannot inherit an older production baseline/);
 });
 
@@ -447,7 +484,10 @@ test("production baseline rejects metadata-only release merge commits", async (t
 
 	assert.equal(result.status, 1);
 	assert.match(result.stderr, /PROD_BASE_RELEASE_GRAPH/);
-	assert.match(result.stderr, /baseline inheritance requires a linear single-parent release commit/);
+	assert.match(
+		result.stderr,
+		/baseline inheritance requires a linear single-parent release commit/,
+	);
 	assert.match(result.stderr, /cannot inherit an older production baseline/);
 });
 
@@ -464,6 +504,9 @@ test("production baseline rejects regressive release versions", async (t) => {
 	const result = runBaseline(fixture.directory, bin, fixture.releaseSha);
 
 	assert.equal(result.status, 1);
-	assert.match(result.stderr, /does not monotonically advance package version 1\.0\.0 -> 0\.9\.9/);
+	assert.match(
+		result.stderr,
+		/does not monotonically advance package version 1\.0\.0 -> 0\.9\.9/,
+	);
 	assert.match(result.stderr, /cannot inherit an older production baseline/);
 });

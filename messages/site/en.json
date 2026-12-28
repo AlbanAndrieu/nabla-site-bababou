@@ -1,36 +1,36 @@
 {
-  "site": {
-    "skipToMainContent": "Skip to main content",
-    "legalNotices": "Legal notices",
-    "backHome": "Back to home",
-    "home": "Home",
-    "breadcrumbLabel": "Breadcrumb",
-    "backToTop": "Back to top",
-    "backToTopAria": "Back to top of page",
-    "localeSwitcherLabel": "Language",
-    "languageName": {
-      "en": "English",
-      "fr": "French",
-      "de": "German",
-      "no": "Norwegian"
-    },
-    "switchLanguage": "Switch language",
-    "displayControls": {
-        "section": "Page controls",
-        "theme": "Display theme",
-        "light": "Light",
-        "dark": "Dark",
-        "auto": "Auto (system)",
-        "print": "Print / Save as PDF"
-    },
-    "rssFeedAria": "RSS feed for this site",
-    "eleonoreRssFeedAria": "Public RSS feed for a dedicated contact message",
-    "copyright": "© {year} Bababou.",
-    "notFound": {
-      "eyebrow": "Page not found",
-      "title": "This page is missing",
-      "description": "The address may be outdated or the page may have moved. Return to the homepage to continue browsing.",
-      "backHome": "Back to home"
-    }
-  }
+	"site": {
+		"skipToMainContent": "Skip to main content",
+		"legalNotices": "Legal notices",
+		"backHome": "Back to home",
+		"home": "Home",
+		"breadcrumbLabel": "Breadcrumb",
+		"backToTop": "Back to top",
+		"backToTopAria": "Back to top of page",
+		"localeSwitcherLabel": "Language",
+		"languageName": {
+			"en": "English",
+			"fr": "French",
+			"de": "German",
+			"no": "Norwegian"
+		},
+		"switchLanguage": "Switch language",
+		"displayControls": {
+			"section": "Page controls",
+			"theme": "Display theme",
+			"light": "Light",
+			"dark": "Dark",
+			"auto": "Auto (system)",
+			"print": "Print / Save as PDF"
+		},
+		"rssFeedAria": "RSS feed for this site",
+		"eleonoreRssFeedAria": "Public RSS feed for a dedicated contact message",
+		"copyright": "© {year} Bababou.",
+		"notFound": {
+			"eyebrow": "Page not found",
+			"title": "This page is missing",
+			"description": "The address may be outdated or the page may have moved. Return to the homepage to continue browsing.",
+			"backHome": "Back to home"
+		}
+	}
 }

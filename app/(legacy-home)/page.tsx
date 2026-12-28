@@ -3,5 +3,5 @@
  * static public/index.html; this route is not a second homepage.
  */
 export default function LegacyHomePlaceholder() {
-  return null;
+	return null;
 }

@@ -4,13 +4,13 @@ import { loadMessages } from "@/i18n/messages";
 import { type AppLocale, routing } from "@/i18n/routing";
 
 export default getRequestConfig(async ({ requestLocale }) => {
-  const requested = await requestLocale;
-  const locale = hasLocale(routing.locales, requested)
-    ? requested
-    : routing.defaultLocale;
+	const requested = await requestLocale;
+	const locale = hasLocale(routing.locales, requested)
+		? requested
+		: routing.defaultLocale;
 
-  return {
-    locale,
-    messages: await loadMessages(locale as AppLocale),
-  };
+	return {
+		locale,
+		messages: await loadMessages(locale as AppLocale),
+	};
 });

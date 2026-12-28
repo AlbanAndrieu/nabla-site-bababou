@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Navigation and Links Tests", () => {
-	test("keeps homepage navigation and link semantics valid", async ({ page }) => {
+	test("keeps homepage navigation and link semantics valid", async ({
+		page,
+	}) => {
 		await page.goto("/");
 
 		await test.step("internal links have non-empty targets", async () => {
@@ -63,7 +65,9 @@ test.describe("Navigation and Links Tests", () => {
 			// The legacy homepage deliberately starts with its Bootstrap collapse
 			// navigation hidden. Require the semantic navigation contract without
 			// treating the initial collapsed state as a rendering failure.
-			const nav = page.locator('nav#navbarHeader[aria-label="Main navigation"]');
+			const nav = page.locator(
+				'nav#navbarHeader[aria-label="Main navigation"]',
+			);
 			await expect(nav).toBeAttached();
 			await expect(nav).toHaveCount(1);
 

@@ -12,23 +12,23 @@ import { isTrustedHomelabIpv4 } from "@/lib/homelabTrustedCidrs.mjs";
  * règles statiques de `next.config.mjs`, résolues au CDN sans fonction.
  */
 export default function proxy(request: NextRequest) {
-  // Vercel sets x-real-ip at ingress. Do not trust arbitrary forwarding IPs.
-  const clientIp = request.headers.get("x-real-ip");
-  if (
-    process.env.VERCEL !== "1" ||
-    !isTrustedHomelabIpv4(clientIp, process.env.HOMELAB_TRUSTED_CIDRS)
-  ) {
-    return new NextResponse(null, {
-      status: 404,
-      headers: { "Cache-Control": "private, no-store" },
-    });
-  }
-  return NextResponse.next({
-    headers: { "Cache-Control": "private, no-store" },
-  });
+	// Vercel sets x-real-ip at ingress. Do not trust arbitrary forwarding IPs.
+	const clientIp = request.headers.get("x-real-ip");
+	if (
+		process.env.VERCEL !== "1" ||
+		!isTrustedHomelabIpv4(clientIp, process.env.HOMELAB_TRUSTED_CIDRS)
+	) {
+		return new NextResponse(null, {
+			status: 404,
+			headers: { "Cache-Control": "private, no-store" },
+		});
+	}
+	return NextResponse.next({
+		headers: { "Cache-Control": "private, no-store" },
+	});
 }
 
 export const config = {
-  // `:path*` couvre aussi `/private` et `/api/private` (zéro segment).
-  matcher: ["/private/:path*", "/api/private/:path*"],
+	// `:path*` couvre aussi `/private` et `/api/private` (zéro segment).
+	matcher: ["/private/:path*", "/api/private/:path*"],
 };

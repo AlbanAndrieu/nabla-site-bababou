@@ -67,7 +67,9 @@ test.describe("Native Next chrome", () => {
 	const paths = ["/contact", "/de/contact", "/policy"] as const;
 
 	for (const viewport of viewports) {
-		test(`keeps controls and content usable on ${viewport.name}`, async ({ page }) => {
+		test(`keeps controls and content usable on ${viewport.name}`, async ({
+			page,
+		}) => {
 			await page.setViewportSize({
 				width: viewport.width,
 				height: viewport.height,
@@ -136,7 +138,9 @@ test.describe("Native Next chrome", () => {
 					const localeLabelBox = await page
 						.locator('header label[for="route-header-locale"]')
 						.boundingBox();
-				expect(Math.abs((localeBox?.width ?? 0) - (localeLabelBox?.width ?? 0))).toBeLessThanOrEqual(2);
+					expect(
+						Math.abs((localeBox?.width ?? 0) - (localeLabelBox?.width ?? 0)),
+					).toBeLessThanOrEqual(2);
 
 					const legalLink = page.locator("footer .footer-links a").first();
 					await expect(legalLink).toBeVisible();

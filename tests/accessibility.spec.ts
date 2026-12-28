@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Accessibility Tests", () => {
-	test("exposes accessible document semantics and landmarks", async ({ page }) => {
+	test("exposes accessible document semantics and landmarks", async ({
+		page,
+	}) => {
 		await page.goto("/");
 
 		await test.step("has valid document metadata", async () => {
@@ -33,7 +35,9 @@ test.describe("Accessibility Tests", () => {
 			expect(headings.length).toBeGreaterThan(0);
 			const headingLevels = await Promise.all(
 				headings.map(async (heading) => {
-					const tagName = await heading.evaluate((el) => el.tagName.toLowerCase());
+					const tagName = await heading.evaluate((el) =>
+						el.tagName.toLowerCase(),
+					);
 					return Number.parseInt(tagName.replace("h", ""), 10);
 				}),
 			);
@@ -65,7 +69,8 @@ test.describe("Accessibility Tests", () => {
 					if (ariaLabel) return true;
 					const title = el.getAttribute("title")?.trim();
 					if (title) return true;
-					if (el.type === "image" && el.getAttribute("alt")?.trim()) return true;
+					if (el.type === "image" && el.getAttribute("alt")?.trim())
+						return true;
 					const labelledBy = el.getAttribute("aria-labelledby");
 					if (labelledBy) {
 						for (const id of labelledBy.split(/\s+/).filter(Boolean)) {
@@ -98,12 +103,14 @@ test.describe("Accessibility Tests", () => {
 				const roots = document.querySelectorAll("main, header, form");
 				const bad: string[] = [];
 				roots.forEach((root) => {
-					root.querySelectorAll('input:not([type="hidden"])').forEach((node) => {
-						const el = node as HTMLInputElement;
-						if (el.getRootNode() !== document) return;
-						if (looksLikeThirdPartyWidget(el)) return;
-						if (!hasAccessibleName(el)) bad.push(el.outerHTML.slice(0, 120));
-					});
+					root
+						.querySelectorAll('input:not([type="hidden"])')
+						.forEach((node) => {
+							const el = node as HTMLInputElement;
+							if (el.getRootNode() !== document) return;
+							if (looksLikeThirdPartyWidget(el)) return;
+							if (!hasAccessibleName(el)) bad.push(el.outerHTML.slice(0, 120));
+						});
 				});
 				return bad;
 			});

@@ -1,31 +1,31 @@
 {
-  "email": {
-    "title": "Email addresses",
-    "metadataTitle": "Contact email addresses — Alban Andrieu",
-    "metadataDescription": "Current email addresses for contacting Alban Andrieu via bababou.com.",
-    "useTheseAddresses": "Please use these addresses",
-    "cards": [
-      {
-        "title": "Job / work (independent)",
-        "email": "aa@bababou.com",
-        "descriptionBefore": "",
-        "descriptionAfter": ""
-      },
-      {
-        "title": "Job / work",
-        "email": "aa@bababou.com",
-        "descriptionBefore": "",
-        "descriptionAfter": ""
-      },
-      {
-        "title": "Bababou",
-        "email": "aa@bababou.com",
-        "descriptionBefore": "",
-        "descriptionAfter": ""
-      }
-    ],
-    "automatedHeading": "Automated senders",
-    "automatedDesc": "Automated messages from the site may come from the following address:",
-    "automatedList": ["no-reply@bababou.com"]
-  }
+	"email": {
+		"title": "Email addresses",
+		"metadataTitle": "Contact email addresses — Alban Andrieu",
+		"metadataDescription": "Current email addresses for contacting Alban Andrieu via bababou.com.",
+		"useTheseAddresses": "Please use these addresses",
+		"cards": [
+			{
+				"title": "Job / work (independent)",
+				"email": "aa@bababou.com",
+				"descriptionBefore": "",
+				"descriptionAfter": ""
+			},
+			{
+				"title": "Job / work",
+				"email": "aa@bababou.com",
+				"descriptionBefore": "",
+				"descriptionAfter": ""
+			},
+			{
+				"title": "Bababou",
+				"email": "aa@bababou.com",
+				"descriptionBefore": "",
+				"descriptionAfter": ""
+			}
+		],
+		"automatedHeading": "Automated senders",
+		"automatedDesc": "Automated messages from the site may come from the following address:",
+		"automatedList": ["no-reply@bababou.com"]
+	}
 }

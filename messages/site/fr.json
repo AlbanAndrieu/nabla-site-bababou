@@ -1,36 +1,36 @@
 {
-  "site": {
-    "skipToMainContent": "Aller au contenu principal",
-    "legalNotices": "Mentions légales",
-    "backHome": "Retour à l’accueil",
-    "home": "Accueil",
-    "breadcrumbLabel": "Fil d’Ariane",
-    "backToTop": "Retour en haut",
-    "backToTopAria": "Retour en haut de la page",
-    "localeSwitcherLabel": "Langue",
-    "languageName": {
-      "en": "Anglais",
-      "fr": "Français",
-      "de": "Allemand",
-      "no": "Norvégien"
-    },
-    "switchLanguage": "Changer de langue",
-    "displayControls": {
-        "section": "Contrôles de la page",
-        "theme": "Thème d’affichage",
-        "light": "Clair",
-        "dark": "Sombre",
-        "auto": "Auto (système)",
-        "print": "Imprimer / Enregistrer en PDF"
-    },
-    "rssFeedAria": "Flux RSS de ce site",
-    "eleonoreRssFeedAria": "Flux RSS public pour un message de contact dédié",
-    "copyright": "© {year} Bababou.",
-    "notFound": {
-      "eyebrow": "Page introuvable",
-      "title": "Cette page est introuvable",
-      "description": "L’adresse est peut-être obsolète ou la page a été déplacée. Retournez à l’accueil pour poursuivre votre navigation.",
-      "backHome": "Retour à l’accueil"
-    }
-  }
+	"site": {
+		"skipToMainContent": "Aller au contenu principal",
+		"legalNotices": "Mentions légales",
+		"backHome": "Retour à l’accueil",
+		"home": "Accueil",
+		"breadcrumbLabel": "Fil d’Ariane",
+		"backToTop": "Retour en haut",
+		"backToTopAria": "Retour en haut de la page",
+		"localeSwitcherLabel": "Langue",
+		"languageName": {
+			"en": "Anglais",
+			"fr": "Français",
+			"de": "Allemand",
+			"no": "Norvégien"
+		},
+		"switchLanguage": "Changer de langue",
+		"displayControls": {
+			"section": "Contrôles de la page",
+			"theme": "Thème d’affichage",
+			"light": "Clair",
+			"dark": "Sombre",
+			"auto": "Auto (système)",
+			"print": "Imprimer / Enregistrer en PDF"
+		},
+		"rssFeedAria": "Flux RSS de ce site",
+		"eleonoreRssFeedAria": "Flux RSS public pour un message de contact dédié",
+		"copyright": "© {year} Bababou.",
+		"notFound": {
+			"eyebrow": "Page introuvable",
+			"title": "Cette page est introuvable",
+			"description": "L’adresse est peut-être obsolète ou la page a été déplacée. Retournez à l’accueil pour poursuivre votre navigation.",
+			"backHome": "Retour à l’accueil"
+		}
+	}
 }

@@ -2,45 +2,45 @@
 // Owner decision 2026-12-05: A -> B -> E -> D -> C; BB-04 remains a final GO gate.
 // BB-12 (WebMCP, en pause) suit BB-10 ; BB-13 (décision du 27/12) est en priorité très basse, après BB-04.
 export const approvedPriorityOrder = Object.freeze([
-  "BB-02",
-  "BB-03",
-  "BB-09",
-  "BB-05",
-  "BB-11",
-  "BB-10",
-  "BB-12",
-  "BB-01",
-  "BB-06",
-  "BB-07",
-  "BB-08",
-  "BB-04",
-  "BB-13",
+	"BB-02",
+	"BB-03",
+	"BB-09",
+	"BB-05",
+	"BB-11",
+	"BB-10",
+	"BB-12",
+	"BB-01",
+	"BB-06",
+	"BB-07",
+	"BB-08",
+	"BB-04",
+	"BB-13",
 ]);
 
 export function auditRoadmapIds(roadmap, engineering) {
-  const priorityIds = [...roadmap.matchAll(/^\| \*\*(BB-\d{2})\*\* \|/gm)].map(
-    (match) => match[1],
-  );
-  const technicalIds = [...engineering.matchAll(/^\| (BB-\d{2}) \|/gm)].map(
-    (match) => match[1],
-  );
-  const errors = [];
-  if (new Set(priorityIds).size !== priorityIds.length) {
-    errors.push("IDs BB-xx dupliqués dans le backlog canonique");
-  }
-  if (new Set(technicalIds).size !== technicalIds.length) {
-    errors.push("IDs BB-xx dupliqués dans les gates techniques");
-  }
-  const expected = approvedPriorityOrder.join("|");
-  if (priorityIds.join("|") !== expected) {
-    errors.push(
-      "Backlog incomplet, ajouté ou réordonné sans arbitrage explicite",
-    );
-  }
-  if (technicalIds.join("|") !== expected) {
-    errors.push(
-      "Critères techniques incomplets ou non alignés avec le backlog approuvé",
-    );
-  }
-  return { priorityIds, technicalIds, errors };
+	const priorityIds = [...roadmap.matchAll(/^\| \*\*(BB-\d{2})\*\* \|/gm)].map(
+		(match) => match[1],
+	);
+	const technicalIds = [...engineering.matchAll(/^\| (BB-\d{2}) \|/gm)].map(
+		(match) => match[1],
+	);
+	const errors = [];
+	if (new Set(priorityIds).size !== priorityIds.length) {
+		errors.push("IDs BB-xx dupliqués dans le backlog canonique");
+	}
+	if (new Set(technicalIds).size !== technicalIds.length) {
+		errors.push("IDs BB-xx dupliqués dans les gates techniques");
+	}
+	const expected = approvedPriorityOrder.join("|");
+	if (priorityIds.join("|") !== expected) {
+		errors.push(
+			"Backlog incomplet, ajouté ou réordonné sans arbitrage explicite",
+		);
+	}
+	if (technicalIds.join("|") !== expected) {
+		errors.push(
+			"Critères techniques incomplets ou non alignés avec le backlog approuvé",
+		);
+	}
+	return { priorityIds, technicalIds, errors };
 }

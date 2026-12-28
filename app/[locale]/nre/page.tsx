@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import {
-  getMessages,
-  getTranslations,
-  setRequestLocale,
+	getMessages,
+	getTranslations,
+	setRequestLocale,
 } from "next-intl/server";
 
 import TopAnchor from "@/components/TopAnchor";
@@ -24,51 +24,51 @@ export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
+	return routing.locales.map((locale) => ({ locale }));
 }
 
 export async function generateMetadata({
-  params,
+	params,
 }: PageProps<"/[locale]/nre">): Promise<Metadata> {
-  const { locale } = await params;
-  if (!hasLocale(routing.locales, locale)) return {};
-  const t = await getTranslations({ locale, namespace: "nrePage" });
-  return localizedPageMetadata(
-    "nre",
-    locale,
-    t("meta.title"),
-    t("meta.description"),
-  );
+	const { locale } = await params;
+	if (!hasLocale(routing.locales, locale)) return {};
+	const t = await getTranslations({ locale, namespace: "nrePage" });
+	return localizedPageMetadata(
+		"nre",
+		locale,
+		t("meta.title"),
+		t("meta.description"),
+	);
 }
 
 export default async function NrePage({ params }: PageProps<"/[locale]/nre">) {
-  const { locale } = await params;
-  if (!hasLocale(routing.locales, locale)) notFound();
+	const { locale } = await params;
+	if (!hasLocale(routing.locales, locale)) notFound();
 
-  setRequestLocale(locale);
-  const [messages, rows] = await Promise.all([
-    getMessages({ locale }),
-    loadNreLegacyRows(locale as AppLocale),
-  ]);
-  const copy = messages.nrePage as unknown as NrePageCopy;
+	setRequestLocale(locale);
+	const [messages, rows] = await Promise.all([
+		getMessages({ locale }),
+		loadNreLegacyRows(locale as AppLocale),
+	]);
+	const copy = messages.nrePage as unknown as NrePageCopy;
 
-  return (
-    <>
-      <TopAnchor />
-      <main id="main-content" className={styles.page}>
-        <Container>
-          <NreHero copy={copy} />
-          <NreAdvocacy copy={copy} />
-          <NreGermanDecision locale={locale as AppLocale} />
-          <NreEvidenceRegister copy={copy} locale={locale as AppLocale} />
-          <NreHistory
-            copy={copy}
-            legacyRows={rows}
-            locale={locale as AppLocale}
-            buildDate={new Date().toISOString()}
-          />
-        </Container>
-      </main>
-    </>
-  );
+	return (
+		<>
+			<TopAnchor />
+			<main id="main-content" className={styles.page}>
+				<Container>
+					<NreHero copy={copy} />
+					<NreAdvocacy copy={copy} />
+					<NreGermanDecision locale={locale as AppLocale} />
+					<NreEvidenceRegister copy={copy} locale={locale as AppLocale} />
+					<NreHistory
+						copy={copy}
+						legacyRows={rows}
+						locale={locale as AppLocale}
+						buildDate={new Date().toISOString()}
+					/>
+				</Container>
+			</main>
+		</>
+	);
 }

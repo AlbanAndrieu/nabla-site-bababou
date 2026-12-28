@@ -1,12 +1,12 @@
 .container {
-  width: min(100%, 1200px);
-  margin-inline: auto;
-  padding-left: max(
-    clamp(var(--ui-space-md), 3vw, var(--ui-space-xl)),
-    env(safe-area-inset-left)
-  );
-  padding-right: max(
-    clamp(var(--ui-space-md), 3vw, var(--ui-space-xl)),
-    env(safe-area-inset-right)
-  );
+	width: min(100%, 1200px);
+	margin-inline: auto;
+	padding-left: max(
+		clamp(var(--ui-space-md), 3vw, var(--ui-space-xl)),
+		env(safe-area-inset-left)
+	);
+	padding-right: max(
+		clamp(var(--ui-space-md), 3vw, var(--ui-space-xl)),
+		env(safe-area-inset-right)
+	);
 }

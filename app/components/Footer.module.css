@@ -1,141 +1,141 @@
 footer.root {
-  padding: clamp(1.25rem, 4vw, var(--ui-space-xl));
-  border-top: 1px solid var(--ui-border);
-  background: var(--ui-chrome-surface);
-  color: var(--ui-chrome-text);
-  text-align: center;
+	padding: clamp(1.25rem, 4vw, var(--ui-space-xl));
+	border-top: 1px solid var(--ui-border);
+	background: var(--ui-chrome-surface);
+	color: var(--ui-chrome-text);
+	text-align: center;
 }
 
 .socialLinks {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(var(--ui-space-sm), 2vw, var(--ui-space-lg));
-  margin: var(--ui-space-lg) 0;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: clamp(var(--ui-space-sm), 2vw, var(--ui-space-lg));
+	margin: var(--ui-space-lg) 0;
 }
 
 a.socialLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--ui-control-min-height);
-  height: var(--ui-control-min-height);
-  border: 1px solid var(--ui-border);
-  border-radius: 50%;
-  background: var(--ui-surface-card);
-  color: var(--ui-chrome-text);
-  text-decoration: none;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease,
-    transform 120ms ease;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--ui-control-min-height);
+	height: var(--ui-control-min-height);
+	border: 1px solid var(--ui-border);
+	border-radius: 50%;
+	background: var(--ui-surface-card);
+	color: var(--ui-chrome-text);
+	text-decoration: none;
+	transition:
+		background-color 120ms ease,
+		border-color 120ms ease,
+		color 120ms ease,
+		transform 120ms ease;
 }
 
 a.socialLink:hover,
 a.socialLink:focus-visible {
-  border-color: var(--ui-primary-bg);
-  background: var(--ui-primary-bg);
-  color: var(--ui-primary-text);
-  transform: translateY(-2px);
+	border-color: var(--ui-primary-bg);
+	background: var(--ui-primary-bg);
+	color: var(--ui-primary-text);
+	transform: translateY(-2px);
 }
 
 a.socialLink:focus-visible,
 .links a:focus-visible {
-  outline: 3px solid var(--ui-focus-ring);
-  outline-offset: 3px;
+	outline: 3px solid var(--ui-focus-ring);
+	outline-offset: 3px;
 }
 
 .links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--ui-space-sm) var(--ui-space-md);
-  margin-bottom: var(--ui-space-md);
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--ui-space-sm) var(--ui-space-md);
+	margin-bottom: var(--ui-space-md);
 }
 
 footer.root .links a {
-  max-width: 100%;
-  color: var(--ui-link);
-  overflow-wrap: anywhere;
-  text-decoration: none;
+	max-width: 100%;
+	color: var(--ui-link);
+	overflow-wrap: anywhere;
+	text-decoration: none;
 }
 
 footer.root .links a:hover,
 footer.root .links a:focus-visible {
-  color: var(--ui-link-hover);
-  text-decoration: underline;
+	color: var(--ui-link-hover);
+	text-decoration: underline;
 }
 
 .actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ui-space-xs);
-  width: 100%;
-  margin-top: var(--ui-space-lg);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--ui-space-xs);
+	width: 100%;
+	margin-top: var(--ui-space-lg);
 }
 
 .copyright {
-  max-width: 48rem;
-  margin: var(--ui-space-md) auto 0;
-  color: var(--ui-chrome-muted);
-  overflow-wrap: anywhere;
+	max-width: 48rem;
+	margin: var(--ui-space-md) auto 0;
+	color: var(--ui-chrome-muted);
+	overflow-wrap: anywhere;
 }
 
 @media (min-width: 576px) {
-  .actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
+	.actions {
+		flex-direction: row;
+		flex-wrap: wrap;
+	}
 }
 
 @media (max-width: 575.98px) {
-  .links {
-    align-items: stretch;
-    flex-direction: column;
-    gap: var(--ui-space-2xs);
-  }
+	.links {
+		align-items: stretch;
+		flex-direction: column;
+		gap: var(--ui-space-2xs);
+	}
 
-  footer.root .links a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: var(--ui-control-min-height);
-    padding-inline: var(--ui-space-sm);
-  }
+	footer.root .links a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--ui-control-min-height);
+		padding-inline: var(--ui-space-sm);
+	}
 
-  .actions {
-    align-items: stretch;
-  }
+	.actions {
+		align-items: stretch;
+	}
 }
 
 .screenReaderOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }
 
 /* Badge de confiance Strix : centré, jamais plus large que l'écran (320 px). */
 a.trustBadge {
-  display: inline-block;
-  max-width: 100%;
-  margin-bottom: var(--ui-space-md);
-  padding: 0.5rem 1rem;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  font-weight: 600;
-  text-decoration: none;
+	display: inline-block;
+	max-width: 100%;
+	margin-bottom: var(--ui-space-md);
+	padding: 0.5rem 1rem;
+	border: 1px solid currentColor;
+	border-radius: 4px;
+	font-weight: 600;
+	text-decoration: none;
 }
 
 a.trustBadge:focus-visible {
-  outline: 3px solid var(--ui-focus-ring);
-  outline-offset: 3px;
+	outline: 3px solid var(--ui-focus-ring);
+	outline-offset: 3px;
 }

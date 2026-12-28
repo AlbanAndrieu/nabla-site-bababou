@@ -25,13 +25,13 @@ const THEME_BOOTSTRAP = `(() => {
  * (Next guide "preventing-flash-before-hydration").
  */
 export default function ThemeBootstrap() {
-  return (
-    <script
-      id="site-theme-bootstrap"
-      type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
-      suppressHydrationWarning
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: static module constant, no user input; must run before paint.
-      dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}
-    />
-  );
+	return (
+		<script
+			id="site-theme-bootstrap"
+			type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+			suppressHydrationWarning
+			// biome-ignore lint/security/noDangerouslySetInnerHtml: static module constant, no user input; must run before paint.
+			dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}
+		/>
+	);
 }
