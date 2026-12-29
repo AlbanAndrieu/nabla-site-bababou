@@ -1,5 +1,12 @@
 # Changelog
 
+# [0.34.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.33.1...v0.34.0) (2026-12-29)
+
+
+### Features
+
+* **en-tete:** converger les commandes React avec Alban [#462](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/462) ([#369](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/369)) ([5c0ba2f](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/5c0ba2f4ab9261934183419d9fe2109816093498))
+
 ## [0.33.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.33.0...v0.33.1) (2026-12-28)
 
 
