@@ -1,5 +1,7 @@
 // Pure report projection functions. GitHub collection and DefectDojo ingestion
 // are owned exclusively by nabla-compose; this module uses no credentials.
+import { collectZapFindings } from "./zap-raw-evidence.mjs";
+
 export function sanitizeTrivy(raw) {
 	if (!Array.isArray(raw?.Results)) throw new Error("Invalid Trivy report");
 	const vulnerabilities = raw.Results.filter(
@@ -45,25 +47,19 @@ export function sanitizeTrivy(raw) {
 			: [],
 	};
 }
-export function sanitizeZap(raw) {
-	if (!Array.isArray(raw?.site)) throw new Error("Invalid ZAP report");
+export function sanitizeZap(raw, { requirePublicOrigins = false } = {}) {
 	const rules = new Map();
 	const results = [];
-	for (const site of raw.site) {
-		for (const alert of site.alerts ?? []) {
-			if (!["2", "3"].includes(String(alert.riskcode))) continue;
-			const id = String(alert.pluginid ?? "");
-			if (!/^[0-9]{1,12}$/.test(id)) continue;
-			// Never propagate alert text, raw URLs, request bodies or arbitrary PII.
-			const title = `ZAP rule ${id}`;
-			rules.set(id, { id, shortDescription: { text: title } });
-			results.push({
-				ruleId: id,
-				level: String(alert.riskcode) === "3" ? "error" : "warning",
-				message: { text: title },
-			});
-			if (results.length > 1000) throw new Error("Excessive ZAP finding count");
-		}
+	for (const finding of collectZapFindings(raw, { requirePublicOrigins })) {
+		const id = finding.ruleId;
+		// Never propagate alert text, raw URLs, request bodies or arbitrary PII.
+		const title = `ZAP rule ${id}`;
+		rules.set(id, { id, shortDescription: { text: title } });
+		results.push({
+			ruleId: id,
+			level: finding.level,
+			message: { text: title },
+		});
 	}
 	return {
 		version: "2.1.0",

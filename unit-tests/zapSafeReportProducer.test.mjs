@@ -70,7 +70,10 @@ test("ZAP producer rejects unexpected hosts, insecure scheme, credentials, paths
 		"https://www.bababou.com:8443/",
 		"https://www.bababou.com.evil.example/",
 	]) {
-		assert.throws(() => validateZapProducerInput(sample(origin)), /ZAP site/);
+		assert.throws(
+			() => validateZapProducerInput(sample(origin)),
+			/ZAP_RAW_INVALID_ORIGIN/,
+		);
 	}
 	for (const origin of [
 		"https://www.bababou.com",
