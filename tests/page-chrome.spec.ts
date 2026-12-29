@@ -111,6 +111,33 @@ test.describe("Page chrome structure regression coverage", () => {
 		}
 	});
 
+	test("SSR header exposes the four direct locales and one theme control", async ({
+		request,
+	}) => {
+		for (const active of ["fr", "en", "de", "no"]) {
+			const path = active === "fr" ? "/contact" : `/${active}/contact`;
+			const html = await fetchHtml(path, request);
+			const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0] ?? "";
+			expect(header).toContain('href="/feed.xml"');
+			expect(header.match(/id="theme-toggle-root"/g)).toHaveLength(1);
+			const switcher =
+				header.match(
+					/<nav\b[^>]*id="route-header-locale"[^>]*>[\s\S]*?<\/nav>/,
+				)?.[0] ?? "";
+			const links = switcher.match(/<a\b[^>]*>/g) ?? [];
+			expect(links).toHaveLength(4);
+			for (const locale of ["fr", "en", "de", "no"]) {
+				const link =
+					links.find((candidate) => candidate.includes(`lang="${locale}"`)) ??
+					"";
+				expect(link).toContain(
+					`href="${locale === "fr" ? "/contact" : `/${locale}/contact`}"`,
+				);
+				expect(link.includes('aria-current="true"')).toBe(locale === active);
+			}
+		}
+	});
+
 	test("theme preference persists when navigating between native pages", async ({
 		page,
 	}) => {

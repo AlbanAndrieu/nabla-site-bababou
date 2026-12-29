@@ -122,7 +122,7 @@ test("public homepage copy is complete for all locales without third-party widge
 	);
 	assert.match(
 		read("components/RouteHeader.tsx"),
-		/!showNavigation && !showLanguageSwitcher && !hasMainContent/,
+		/\{hasMainContent \? \(\s*<a className="skip-to-main" href="#main-content">/,
 	);
 });
 

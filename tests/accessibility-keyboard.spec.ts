@@ -58,10 +58,10 @@ test.describe("Keyboard focus visibility", () => {
 			await expect(skipLink).toBeFocused();
 			await expectVisibleFocus(skipLink);
 
-			const localeSelect = page.locator("#route-header-locale");
-			await expect(localeSelect).toBeVisible();
-			await tabUntilFocused(page, localeSelect, 10);
-			await expectVisibleFocus(localeSelect);
+			const localeLink = page.locator("#route-header-locale a").first();
+			await expect(localeLink).toBeVisible();
+			await tabUntilFocused(page, localeLink, 10);
+			await expectVisibleFocus(localeLink);
 
 			const mainAction = page
 				.locator(

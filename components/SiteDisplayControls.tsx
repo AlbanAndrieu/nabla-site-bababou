@@ -64,7 +64,7 @@ function applyTheme(preference: ThemePreference) {
  * No third-party script, analytics beacon or storage identifier is added.
  * The shared ThemeBootstrap applies the persisted preference before paint.
  */
-export default function SiteDisplayControls() {
+export function ThemeControl() {
 	const t = useTranslations("site.displayControls");
 	const preference = useSyncExternalStore(
 		subscribePreference,
@@ -99,27 +99,38 @@ export default function SiteDisplayControls() {
 	}
 
 	return (
+		// biome-ignore lint/a11y/useSemanticElements: The segmented theme buttons are not form inputs.
+		<div
+			id="theme-toggle-root"
+			className={styles.theme}
+			role="group"
+			aria-label={t("theme")}
+		>
+			{THEMES.map(({ value, icon }) => {
+				const label = t(value);
+				return (
+					<button
+						key={value}
+						type="button"
+						aria-label={label}
+						title={label}
+						aria-pressed={preference === value}
+						onClick={() => selectTheme(value)}
+						className={styles.button}
+					>
+						<span aria-hidden="true">{icon}</span>
+						<span>{label}</span>
+					</button>
+				);
+			})}
+		</div>
+	);
+}
+
+export default function SiteDisplayControls() {
+	const t = useTranslations("site.displayControls");
+	return (
 		<section className={styles.controls} aria-label={t("section")}>
-			{/* biome-ignore lint/a11y/useSemanticElements: The segmented theme buttons are not form inputs; fieldset defaults break the fixed pill toolbar. */}
-			<div className={styles.theme} role="group" aria-label={t("theme")}>
-				{THEMES.map(({ value, icon }) => {
-					const label = t(value);
-					return (
-						<button
-							key={value}
-							type="button"
-							aria-label={label}
-							title={label}
-							aria-pressed={preference === value}
-							onClick={() => selectTheme(value)}
-							className={styles.button}
-						>
-							<span aria-hidden="true">{icon}</span>
-							<span>{label}</span>
-						</button>
-					);
-				})}
-			</div>
 			<button
 				type="button"
 				className={styles.print}

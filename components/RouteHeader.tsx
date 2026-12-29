@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import type { ChangeEvent } from "react";
+import { ThemeControl } from "@/components/SiteDisplayControls";
 import Container from "@/components/ui/Container";
 import Icon from "@/components/ui/Icon";
 import { type AppLocale, routing } from "@/i18n/routing";
@@ -13,6 +13,13 @@ import styles from "./RouteHeader.module.css";
 
 export const ROUTE_HEADER_LANGUAGE_SWITCHER_ENABLED =
 	process.env.NEXT_PUBLIC_ENABLE_LOCALE_SWITCHER !== "false";
+
+const LANGUAGE_NAMES: Record<AppLocale, string> = {
+	fr: "Français",
+	en: "English",
+	de: "Deutsch",
+	no: "Norsk",
+};
 
 function routeParts(pathname: string) {
 	const parts = pathname.split("/").filter(Boolean);
@@ -41,17 +48,11 @@ export default function RouteHeader() {
 	const locale = useLocale() as AppLocale;
 	const t = useTranslations("site");
 	const pathname = usePathname();
-	const router = useRouter();
 	const parts = routeParts(pathname);
-	const showNavigation = parts.length > 0;
 	// The localized public homepage also has a main landmark when cutover is active.
 	// Before cutover, locale roots redirect to the legacy HTML page.
 	const hasMainContent = hasMainContentRoute(parts) || parts.length === 0;
 	const showLanguageSwitcher = ROUTE_HEADER_LANGUAGE_SWITCHER_ENABLED;
-
-	// The root page still needs a keyboard skip link when the optional
-	// language selector is disabled. In legacy mode "/" bypasses this component.
-	if (!showNavigation && !showLanguageSwitcher && !hasMainContent) return null;
 
 	const parentParts = parts.slice(0, -1);
 	const parentSegment = parentParts.at(-1);
@@ -63,76 +64,75 @@ export default function RouteHeader() {
 		? localizedPath(locale, parentParts)
 		: null;
 
-	function handleLocaleChange(event: ChangeEvent<HTMLSelectElement>) {
-		const nextLocale = event.target.value;
-		if (!routing.locales.some((supported) => supported === nextLocale)) return;
-		const hasHtmlSuffix = pathname.endsWith(".html");
-		const targetParts = [...parts];
-		if (hasHtmlSuffix && targetParts.length) {
-			targetParts[targetParts.length - 1] += ".html";
-		}
-		router.replace(localizedPath(nextLocale, targetParts));
+	const targetParts = [...parts];
+	if (pathname.endsWith(".html") && targetParts.length) {
+		targetParts[targetParts.length - 1] += ".html";
 	}
 
-	const headerClassName = showNavigation
-		? styles.header
-		: `${styles.header} ${styles.root}`;
-
 	return (
-		<header className={headerClassName}>
+		<header className={styles.header}>
 			{hasMainContent ? (
 				<a className="skip-to-main" href="#main-content">
 					{t("skipToMainContent")}
 				</a>
 			) : null}
 			<Container className={styles.inner}>
-				{showNavigation ? (
+				{parentHref && parentSegment ? (
 					<nav className={styles.nav} aria-label={t("breadcrumbLabel")}>
-						<Link
-							className={styles.home}
-							href={homeHref}
-							aria-label={t("home")}
-						>
-							<Icon name="home" />
-							<span>{t("home")}</span>
+						<Link className={styles.parent} href={parentHref}>
+							<Icon name="arrow-left" />
+							<span>{parentLabel(parentSegment)}</span>
 						</Link>
-						{parentHref && parentSegment ? (
-							<>
-								<span className={styles.separator} aria-hidden="true">
-									/
-								</span>
-								<Link className={styles.parent} href={parentHref}>
-									<Icon name="arrow-left" />
-									<span>{parentLabel(parentSegment)}</span>
-								</Link>
-							</>
-						) : null}
 					</nav>
 				) : null}
-				{showLanguageSwitcher ? (
-					<label htmlFor="route-header-locale" className={styles.locale}>
-						<span>{t("localeSwitcherLabel")}</span>
-						<select
+				<div className={styles.utilities}>
+					<a
+						className={styles.utility}
+						href="/feed.xml"
+						aria-label={t("rssFeedAria")}
+						title={t("rssFeedAria")}
+					>
+						<Icon name="rss" />
+						<span>RSS</span>
+					</a>
+					<Link
+						className={styles.utility}
+						href={homeHref}
+						aria-label={t("home")}
+						aria-current={parts.length === 0 ? "page" : undefined}
+					>
+						<Icon name="home" />
+						<span>{t("home")}</span>
+					</Link>
+					{showLanguageSwitcher ? (
+						<nav
 							id="route-header-locale"
-							name="locale"
-							autoComplete="off"
-							value={locale}
-							onChange={handleLocaleChange}
+							className={styles.languages}
 							aria-label={t("switchLanguage")}
-							className={styles.select}
 						>
 							{routing.locales.map((supportedLocale) => (
-								<option
+								<Link
 									key={supportedLocale}
-									value={supportedLocale}
+									href={localizedPath(supportedLocale, targetParts)}
+									prefetch={false}
 									lang={supportedLocale}
+									hrefLang={supportedLocale}
+									aria-current={locale === supportedLocale ? "true" : undefined}
+									className={styles.language}
+									title={LANGUAGE_NAMES[supportedLocale]}
 								>
-									{t(`languageName.${supportedLocale}`)}
-								</option>
+									<span aria-hidden="true">
+										{supportedLocale.toUpperCase()}
+									</span>
+									<span className={styles.srOnly}>
+										{LANGUAGE_NAMES[supportedLocale]}
+									</span>
+								</Link>
 							))}
-						</select>
-					</label>
-				) : null}
+						</nav>
+					) : null}
+					<ThemeControl />
+				</div>
 			</Container>
 		</header>
 	);

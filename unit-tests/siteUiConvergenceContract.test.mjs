@@ -5,17 +5,20 @@ import test from "node:test";
 const read = (path) =>
 	readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-test("language selection retains a named controlled navigation field", () => {
+test("language navigation exposes direct links without prefetch or duplicate active state", () => {
 	const source = read("components/RouteHeader.tsx");
+	assert.match(source, /<nav\s+id="route-header-locale"/);
 	assert.match(
 		source,
-		/<select\s+id="route-header-locale"\s+name="locale"\s+autoComplete="off"\s+value=\{locale\}/,
+		/href=\{localizedPath\(supportedLocale, targetParts\)\}/,
 	);
+	assert.match(source, /prefetch=\{false\}/);
 	assert.match(
 		source,
-		/router\.replace\(localizedPath\(nextLocale, targetParts\)\)/,
+		/aria-current=\{locale === supportedLocale \? "true" : undefined\}/,
 	);
 	assert.match(source, /aria-label=\{t\("switchLanguage"\)\}/);
+	assert.doesNotMatch(source, /<select|useRouter/);
 });
 
 test("explicit themes control native form widgets and scrollbars", () => {

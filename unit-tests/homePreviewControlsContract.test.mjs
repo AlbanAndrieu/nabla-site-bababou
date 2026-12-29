@@ -5,12 +5,13 @@ import test from "node:test";
 const read = (path) =>
 	readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-test("the Next shared footer owns native theme and print controls", () => {
+test("the Next shared header owns theme and footer owns print controls", () => {
 	const page = read("app/[locale]/home-preview/page.tsx");
 	const control = read("components/SiteDisplayControls.tsx");
 	const boot = read("components/ThemeBootstrap.tsx");
 	const footer = read("app/components/Footer.tsx");
 	assert.match(footer, /<SiteDisplayControls\s*\/>/);
+	assert.match(read("components/RouteHeader.tsx"), /<ThemeControl\s*\/>/);
 	assert.doesNotMatch(page, /<SiteDisplayControls\s*\/>/);
 	assert.doesNotMatch(page, /HOMEPAGE_PREVIEW_ENABLED/);
 	assert.match(page, /robots: \{ index: false, follow: false \}/);
@@ -57,30 +58,23 @@ test("Next's shared footer retains one back-to-top control; avoid duplicate widg
 	assert.doesNotMatch(page, /LegacyFooterSection/);
 });
 
-test("native theme chooser floats in the upper-right and header clears it", () => {
+test("native theme chooser is embedded in the responsive header, print stays independent", () => {
 	const css = read("components/SiteDisplayControls.module.css");
-	const header = read("components/RouteHeader.module.css");
+	const header = read("components/RouteHeader.tsx");
+	const headerCss = read("components/RouteHeader.module.css");
 	const nre = read("app/[locale]/nre/page.tsx");
 	const layout = read("app/[locale]/layout.tsx");
-	assert.match(css, /\.theme\s*\{[^}]*position:\s*fixed/);
-	assert.match(
-		css,
-		/\.theme\s*\{[^}]*top:\s*calc\(1rem \+ env\(safe-area-inset-top/,
-	);
-	assert.match(
-		css,
-		/\.theme\s*\{[^}]*right:\s*calc\(1rem \+ env\(safe-area-inset-right/,
-	);
-	assert.match(css, /\.theme\s*\{[^}]*z-index:\s*1050/);
+	assert.doesNotMatch(css, /\.theme\s*\{[^}]*position:\s*fixed/);
+	assert.match(header, /<ThemeControl\s*\/>/);
+	assert.match(headerCss, /\.utilities\s*\{[^}]*flex-wrap:\s*wrap/);
 	assert.match(css, /\.theme \.button span:last-child/);
 	assert.match(css, /@media print[\s\S]*\.controls\s*\{[\s\S]*display:\s*none/);
-	assert.match(header, /padding-inline-end:\s*clamp\(20rem/);
 	assert.match(
-		header,
-		/@media \(max-width: 900px\)[\s\S]*padding-block-start:\s*calc\(4\.5rem/,
+		headerCss,
+		/@media print\s*\{\s*\.header\s*\{\s*display:\s*none/,
 	);
 	assert.match(layout, /<Footer/);
-	assert.doesNotMatch(nre, /<SiteDisplayControls/);
+	assert.doesNotMatch(nre, /<SiteDisplayControls|<ThemeControl/);
 });
 
 test("Next theme selector matches the legacy homepage rounded segmented control", () => {

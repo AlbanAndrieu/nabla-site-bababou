@@ -10,16 +10,10 @@
 }
 
 .theme {
-	/* Match the historic homepage: fixed in the upper-right viewport corner.
-   * The shared route header reserves a clear region for this toolbar. */
-	position: fixed;
-	top: calc(1rem + env(safe-area-inset-top, 0px));
-	right: calc(1rem + env(safe-area-inset-right, 0px));
-	z-index: 1050;
 	display: flex;
 	flex-wrap: nowrap;
 	gap: 0;
-	max-width: calc(100vw - 2rem);
+	max-width: 100%;
 	/* Mirror public/theme.css .theme-toggle__track on the legacy homepage. */
 	padding: 3px;
 	border: 1px solid var(--toggle-border, #ced4da);
