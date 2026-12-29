@@ -25,9 +25,9 @@ test.describe("Central Authority document hub migration", () => {
 			await expect(
 				page.locator("[data-document-entry] + a.document-access-request"),
 			).toHaveCount(0);
-			await expect(page.locator("#route-header-locale")).toHaveValue(
-				localeCase.lang,
-			);
+			await expect(
+				page.locator('#route-header-locale a[aria-current="true"]'),
+			).toHaveAttribute("lang", localeCase.lang);
 			await expect(page.locator('link[href*="bootstrap"]')).toHaveCount(0);
 			await expect(page.locator('script[src*="bootstrap"]')).toHaveCount(0);
 		});

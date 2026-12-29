@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 
 import { isUnexpectedReviewRequest } from "../lib/homePreviewNetworkAudit.mjs";
 
@@ -108,12 +108,14 @@ test.describe("React homepage review — browser network privacy", () => {
 		});
 		expect(initial?.status()).toBe(200);
 		await expect(page.locator("main#main-content")).toBeVisible();
-		await expect(page.locator("#route-header-locale")).toHaveValue("fr");
+		await expect(
+			page.locator('#route-header-locale a[aria-current="true"]'),
+		).toHaveAttribute("lang", "fr");
 		// The select only navigates once hydrated (slower under `next dev`).
 		await page.waitForLoadState("networkidle");
 
 		// RouteHeader uses Next router.replace, not a synthetic history change.
-		await page.locator("#route-header-locale").selectOption("en");
+		await page.locator('#route-header-locale a[lang="en"]').click();
 		await expect(page).toHaveURL(/\/en\/home-preview(?:\?.*)?$/);
 		await expect(page.locator("html")).toHaveAttribute("lang", "en");
 		await expect(page.locator("main#main-content")).toBeVisible();

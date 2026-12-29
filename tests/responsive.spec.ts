@@ -96,26 +96,20 @@ test.describe("Native Next chrome", () => {
 					`${path} main content should stay inside ${viewport.name}`,
 				).toBeLessThanOrEqual(viewportMetrics.clientWidth);
 
-				const localeSelect = page.locator("#route-header-locale");
-				await expect(localeSelect).toBeVisible();
-				const localeBox = await localeSelect.boundingBox();
-				expect(
-					localeBox?.height ?? 0,
-					`${path} language selector should be at least 44px high`,
-				).toBeGreaterThanOrEqual(44);
-				expect(localeBox?.width ?? 0).toBeLessThanOrEqual(
-					viewportMetrics.clientWidth,
+				const languages = page.locator("#route-header-locale a");
+				await expect(languages).toHaveCount(4);
+				const controls = page.locator(
+					"header a:not(.skip-to-main), header button",
 				);
-
-				if (viewport.width <= 900) {
-					const navBox = await page.locator("header nav").first().boundingBox();
-					const localeLabelBox = await page
-						.locator('header label[for="route-header-locale"]')
-						.boundingBox();
-					expect(navBox).not.toBeNull();
-					expect(localeLabelBox).not.toBeNull();
-					expect((navBox?.y ?? 0) + (navBox?.height ?? 0)).toBeLessThanOrEqual(
-						(localeLabelBox?.y ?? 0) + 1,
+				for (const control of await controls.all()) {
+					await expect(control).toBeVisible();
+					const box = await control.boundingBox();
+					expect(
+						Math.min(box?.height ?? 0, box?.width ?? 0),
+					).toBeGreaterThanOrEqual(44);
+					expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+					expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
+						viewportMetrics.clientWidth + 1,
 					);
 				}
 
@@ -135,13 +129,6 @@ test.describe("Native Next chrome", () => {
 				}
 
 				if (viewport.width <= 575.98) {
-					const localeLabelBox = await page
-						.locator('header label[for="route-header-locale"]')
-						.boundingBox();
-					expect(
-						Math.abs((localeBox?.width ?? 0) - (localeLabelBox?.width ?? 0)),
-					).toBeLessThanOrEqual(2);
-
 					const legalLink = page.locator("footer .footer-links a").first();
 					await expect(legalLink).toBeVisible();
 					const legalBox = await legalLink.boundingBox();

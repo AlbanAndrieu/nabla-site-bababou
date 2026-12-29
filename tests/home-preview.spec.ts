@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
-	homeAudienceCopy,
 	homeAudienceCards,
+	homeAudienceCopy,
 } from "../lib/homeAudienceCopy.mjs";
 import { isHomePreviewPath } from "../lib/homePreviewSeoPolicy.mjs";
 
@@ -250,13 +250,13 @@ test("homepage language switcher preserves the selected audience", async ({
 	page,
 }) => {
 	await page.goto("/home-preview");
-	await page.locator("#route-header-locale").selectOption("de");
+	await page.locator('#route-header-locale a[lang="de"]').click();
 	await expect(page).toHaveURL(/\/de\/home-preview$/);
 	await expect(page.locator("main#main-content h1")).toHaveText(
 		homeAudienceCopy("de").child.title,
 	);
 	await page.goto("/abduction");
-	await page.locator("#route-header-locale").selectOption("no");
+	await page.locator('#route-header-locale a[lang="no"]').click();
 	await expect(page).toHaveURL(/\/no\/abduction$/);
 	await expect(page.locator("main#main-content h1")).toHaveText(
 		homeAudienceCopy("no").fathers.title,

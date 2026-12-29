@@ -136,12 +136,23 @@ test.describe("native Next SEO locale metadata", () => {
 		await page.goto("/de/contact");
 		const switcher = page.locator("#route-header-locale");
 
-		await expect(switcher).toHaveValue("de");
-		await expect(switcher.locator("option")).toHaveCount(4);
-		await expect(switcher.locator('option[value="fr"]')).toHaveCount(1);
-		await expect(switcher.locator('option[value="en"]')).toHaveCount(1);
-		await expect(switcher.locator('option[value="de"]')).toHaveCount(1);
-		await expect(switcher.locator('option[value="no"]')).toHaveCount(1);
+		await expect(switcher.locator('a[aria-current="true"]')).toHaveAttribute(
+			"lang",
+			"de",
+		);
+		await expect(switcher.locator("a")).toHaveCount(4);
+		for (const locale of ["fr", "en", "de", "no"]) {
+			await expect(switcher.locator(`a[lang="${locale}"]`)).toHaveAttribute(
+				"href",
+				locale === "fr" ? "/contact" : `/${locale}/contact`,
+			);
+		}
+		await expect(page.locator('header a[href="/feed.xml"]')).toHaveCount(1);
+		await expect(page.locator('header a[href="/de"]')).toHaveCount(1);
+		await expect(page.locator("header #theme-toggle-root")).toHaveCount(1);
+		await expect(page.locator("#theme-toggle-root")).toHaveCount(1);
+		await switcher.locator('a[lang="no"]').click();
+		await expect(page).toHaveURL(/\/no\/contact$/);
 	});
 
 	test("technical test route renders noindex and nofollow", async ({

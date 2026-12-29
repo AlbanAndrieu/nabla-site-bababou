@@ -21,7 +21,7 @@ test("priority keyboard surfaces expose visible focus contracts", async () => {
 	);
 	assert.match(
 		routeHeader,
-		/\.select:focus-visible\s*{[^}]*outline:\s*3px solid var\(--ui-focus-ring\)/s,
+		/\.language:focus-visible\s*{[^}]*outline:\s*3px solid var\(--ui-focus-ring\)/s,
 	);
 	assert.match(
 		action,

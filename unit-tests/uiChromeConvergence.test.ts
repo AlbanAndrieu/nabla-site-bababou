@@ -64,7 +64,7 @@ test("shared Next chrome uses semantic tokens and scoped styles", async () => {
 	assert.doesNotMatch(routeHeader, /parts\.map\(\(part\) => part\.replace/);
 	assert.match(
 		routeHeader,
-		/routing\.locales\.some\(\(supported\) => supported === nextLocale\)/,
+		/href=\{localizedPath\(supportedLocale, targetParts\)\}/,
 	);
 	assert.match(routeHeader, /aria-label=\{t\("switchLanguage"\)\}/);
 	assert.doesNotMatch(routeHeader, /form-select|route-header__/);

@@ -46,9 +46,9 @@ test.describe("Central Authorities failures React migration", () => {
 			await expect(
 				page.getByRole("heading", { level: 2, name: localeCase.summary }),
 			).toBeVisible();
-			await expect(page.locator("#route-header-locale")).toHaveValue(
-				localeCase.lang,
-			);
+			await expect(
+				page.locator('#route-header-locale a[aria-current="true"]'),
+			).toHaveAttribute("lang", localeCase.lang);
 			await expect(page.locator('link[href*="bootstrap"]')).toHaveCount(0);
 			await expect(page.locator('script[src*="bootstrap"]')).toHaveCount(0);
 		});
