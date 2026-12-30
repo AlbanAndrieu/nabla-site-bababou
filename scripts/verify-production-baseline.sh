@@ -11,6 +11,8 @@ API_URL="${GITHUB_API_URL:-https://api.github.com}"
 REPOSITORY="${GITHUB_REPOSITORY:-}"
 MAX_RELEASE_HOPS="${QUALITY_BASELINE_RELEASE_HOPS:-3}"
 MAX_MAINTENANCE_HOPS="${QUALITY_BASELINE_MAINTENANCE_HOPS:-5}"
+PARTIAL_RETRIES="${QUALITY_BASELINE_PARTIAL_RETRIES:-12}"
+PARTIAL_INTERVAL="${QUALITY_BASELINE_PARTIAL_INTERVAL_SECONDS:-15}"
 
 production_contexts=(
     "Production Post-deploy Smoke"
@@ -42,6 +44,12 @@ if [[ ! "${MAX_MAINTENANCE_HOPS}" =~ ^[0-9]+$ ]]; then
     exit 2
 fi
 
+# Bound propagation waiting; never use retries to bypass a failed status.
+if [[ ! "${PARTIAL_RETRIES}" =~ ^(0|[1-9][0-9]?)$ || ! "${PARTIAL_INTERVAL}" =~ ^(0|[1-9][0-9]?)$ ]]; then
+    echo "❌ PROD_BASE_WAIT_INVALID: partial retry count and interval must be integers between 0 and 99" >&2
+    exit 2
+fi
+
 status_json() {
     local sha="$1"
     curl --fail-with-body --silent --show-error \
@@ -65,6 +73,7 @@ source "${SCRIPT_DIR}/lib/production-baseline-classification.sh"
 candidate="${BASE_SHA}"
 release_hops=0
 maintenance_hops=0
+partial_retries=0
 
 while :; do
     if ! json="$(status_json "${candidate}")"; then
@@ -133,8 +142,21 @@ while :; do
     fi
 
     if [[ "${vercel_state}" == "success" ]] && (("${#production_missing[@]}" > 0 && "${#production_missing[@]}" != "${#production_contexts[@]}")); then
+        if ((partial_retries < PARTIAL_RETRIES)); then
+            ((partial_retries += 1))
+            printf 'ℹ️  PROD_BASE_WAIT: awaiting %s on %s (retry %d/%d)\n' \
+                "${production_missing[*]}" "${candidate}" "${partial_retries}" "${PARTIAL_RETRIES}"
+            sleep "${PARTIAL_INTERVAL}"
+            continue
+        fi
         printf '❌ PROD_BASE_PARTIAL: %s has an inconsistent partial production status set; missing: %s\n' \
             "${candidate}" "${production_missing[*]}" >&2
+        exit 1
+    fi
+
+    if ((partial_retries > 0)); then
+        printf '❌ PROD_BASE_PARTIAL: %s lost production evidence while waiting; missing: %s\n' \
+            "${candidate}" "${missing[*]}" >&2
         exit 1
     fi
 

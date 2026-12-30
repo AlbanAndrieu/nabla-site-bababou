@@ -230,3 +230,17 @@ La commande canonique pour un agent est `just agent-local-build` : elle exécute
 ### A.6 Résultat à enregistrer dans la description de PR
 
 Indiquer le SHA, le runtime actif, les commandes exécutées, les contrôles réussis et les limites `NOT_RUN`. L'absence de registre npm ou de clone Git empêche une preuve L2/L3. Conserver séparément les vérifications L0 du code et les tests L1 réellement exécutés. Ne pas déclencher de CI payante pour faire disparaître un statut `BLOCKED`.
+
+### Renovate et preuves de production
+
+Renovate GitHub utilise le même contrat GitHub App que nabla-compose :
+variable `RENOVATE_APP_CLIENT_ID` et secret `RENOVATE_APP_PRIVATE_KEY`.
+Le workflow quotidien (00:17 UTC) ne s’exécute que sur master ; il échoue
+explicitement si les identifiants sont absents. Les PR de sécurité gardent
+le label security et l’automerge reste désactivé. L’exécution effective
+doit être vérifiée après fusion ; ne pas activer un deuxième producteur
+de mises à jour régulières sur GitHub si un autre runner gère déjà ce dépôt.
+
+La gate de baseline attend au plus 180 secondes lorsqu’un seul des deux
+statuts Smoke/DAST manque après succès de Vercel. Elle relit le même SHA ;
+un échec explicite, une preuve perdue ou un délai dépassé reste bloquant.

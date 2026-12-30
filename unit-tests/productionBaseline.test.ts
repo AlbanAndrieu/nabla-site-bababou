@@ -171,6 +171,7 @@ async function installCurlMock(
 	releaseSha: string,
 	parentSha: string,
 	releaseStatuses: Status[],
+	followupStatuses?: Status[],
 ) {
 	const bin = join(directory, "bin");
 	await mkdir(bin, { recursive: true });
@@ -200,6 +201,17 @@ set -euo pipefail
 url="\${!#}"
 case "\${url}" in
   *"/commits/${releaseSha}/status"*)
+    ${
+			followupStatuses
+				? `if [[ -f "${directory}/first-read" ]]; then
+      cat <<'JSON'
+${JSON.stringify({ statuses: followupStatuses })}
+JSON
+      exit 0
+    fi
+    touch "${directory}/first-read"`
+				: ""
+		}
     cat <<'JSON'
 ${JSON.stringify({ statuses: releaseStatuses })}
 JSON
@@ -241,6 +253,7 @@ function runBaseline(
 	bin: string,
 	releaseSha: string,
 	releaseHops = "3",
+	partialRetries = "0",
 ) {
 	return spawnSync("bash", [baselineScript], {
 		cwd: directory,
@@ -253,6 +266,8 @@ function runBaseline(
 			GITHUB_API_URL: "https://api.github.test",
 			GITHUB_REPOSITORY: "example/repository",
 			QUALITY_BASELINE_RELEASE_HOPS: releaseHops,
+			QUALITY_BASELINE_PARTIAL_RETRIES: partialRetries,
+			QUALITY_BASELINE_PARTIAL_INTERVAL_SECONDS: "0",
 		},
 	});
 }
@@ -383,9 +398,16 @@ test("production baseline rejects a partial production-only status set", async (
 		],
 	);
 
-	const result = runBaseline(fixture.directory, bin, fixture.releaseSha);
+	const result = runBaseline(
+		fixture.directory,
+		bin,
+		fixture.releaseSha,
+		"3",
+		"1",
+	);
 
 	assert.equal(result.status, 1);
+	assert.match(result.stdout, /PROD_BASE_WAIT/);
 	assert.match(result.stderr, /PROD_BASE_PARTIAL/);
 	assert.match(result.stderr, /Production Post-deploy Smoke/);
 	assert.doesNotMatch(
@@ -393,6 +415,67 @@ test("production baseline rejects a partial production-only status set", async (
 		/inheriting the parent production baseline/,
 	);
 });
+
+for (const state of ["success", "failure", "missing"] as const) {
+	test(`production baseline handles delayed DAST evidence: ${state}`, async (t) => {
+		const fixture = await createReleaseRepo();
+		t.after(async () =>
+			rm(fixture.directory, { recursive: true, force: true }),
+		);
+		const initial: Status[] = [
+			...previewVercelSuccess,
+			{
+				context: "Production Post-deploy Smoke",
+				state: "success",
+				description: "Production smoke passed",
+				created_at: "2026-09-11T16:06:00Z",
+			},
+		];
+		const followup: Status[] =
+			state === "missing"
+				? previewVercelSuccess
+				: [
+						...initial,
+						{
+							context: "Production DAST",
+							state,
+							description: "Production ZAP result",
+							created_at: "2026-09-11T16:07:00Z",
+						},
+					];
+		const bin = await installCurlMock(
+			fixture.directory,
+			fixture.releaseSha,
+			fixture.parentSha,
+			initial,
+			followup,
+		);
+		const result = runBaseline(
+			fixture.directory,
+			bin,
+			fixture.releaseSha,
+			"3",
+			"1",
+		);
+		assert.match(result.stdout, /PROD_BASE_WAIT/);
+		assert.equal(result.status, state === "success" ? 0 : 1, result.stderr);
+		if (state === "success") {
+			assert.match(
+				result.stdout,
+				new RegExp(`production baseline healthy at ${fixture.releaseSha}`),
+			);
+		} else {
+			assert.match(
+				result.stderr,
+				state === "failure" ? /PROD_BASE_UNHEALTHY/ : /PROD_BASE_PARTIAL/,
+			);
+		}
+		assert.doesNotMatch(
+			result.stdout,
+			/inheriting the parent production baseline/,
+		);
+	});
+}
 
 test("production baseline honors a zero semantic-release hop budget", async (t) => {
 	const fixture = await createReleaseRepo();

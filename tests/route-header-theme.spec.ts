@@ -227,7 +227,12 @@ test.describe("Thème partagé de l’en-tête React", () => {
 					group.getByRole("button", { name: label, exact: true }),
 				).toBeVisible();
 			}
-			await expect(group).toHaveCSS("position", "fixed");
+			// Theme belongs to the header; the separate print control is fixed.
+			await expect(group).not.toHaveCSS("position", "fixed");
+			await expect(page.locator("header #theme-toggle-root")).toHaveCount(1);
+			const print = page.getByRole("button", { name: labels.print, exact: true });
+			await expect(print).toBeVisible();
+			await expect(print).toHaveCSS("position", "fixed");
 		}
 	});
 
