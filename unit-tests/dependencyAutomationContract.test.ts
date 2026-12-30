@@ -33,6 +33,8 @@ type RenovateConfig = {
 	osvVulnerabilityAlerts?: boolean;
 	vulnerabilityAlerts?: {
 		enabled?: boolean;
+		addLabels?: string[];
+		automerge?: boolean;
 		prConcurrentLimit?: number;
 		minimumReleaseAge?: string | null;
 	};
@@ -71,11 +73,9 @@ test("routine dependency updates have one conservative Renovate owner", async ()
 	assert.equal(config["pre-commit"]?.enabled, true);
 	assert.ok(config.extends?.includes(":enablePreCommit"));
 	assert.equal(config.osvVulnerabilityAlerts, false);
-	assert.ok(
-		config.extends?.includes(
-			":enableVulnerabilityAlertsWithAdditionalLabel(security)",
-		),
-	);
+	assert.equal(config.vulnerabilityAlerts?.enabled, true);
+	assert.deepEqual(config.vulnerabilityAlerts?.addLabels, ["security"]);
+	assert.equal(config.vulnerabilityAlerts?.automerge, false);
 	assert.equal(config.vulnerabilityAlerts?.prConcurrentLimit, 1);
 	assert.equal(config.vulnerabilityAlerts?.minimumReleaseAge, null);
 
@@ -89,11 +89,9 @@ test("security fixes bypass routine release age with their own PR budget", async
 	const config = await loadConfig();
 
 	assert.equal(config.osvVulnerabilityAlerts, false);
-	assert.ok(
-		config.extends?.includes(
-			":enableVulnerabilityAlertsWithAdditionalLabel(security)",
-		),
-	);
+	assert.equal(config.vulnerabilityAlerts?.enabled, true);
+	assert.deepEqual(config.vulnerabilityAlerts?.addLabels, ["security"]);
+	assert.equal(config.vulnerabilityAlerts?.automerge, false);
 	assert.equal(config.vulnerabilityAlerts?.prConcurrentLimit, 1);
 	assert.equal(config.vulnerabilityAlerts?.minimumReleaseAge, null);
 });
@@ -152,4 +150,22 @@ test("automation tooling shares one monthly Renovate group", async () => {
 	assert.equal(automation.groupName, "automation toolchain");
 	assert.equal(automation.groupSlug, "automation-toolchain");
 	assert.deepEqual(automation.schedule, ["* 0-3 1 * *"]);
+});
+
+test("GitHub Renovate uses a bounded master-only runner and fails closed on missing credentials", async () => {
+	const workflow = await readFile(".github/workflows/renovate.yml", "utf8");
+	assert.match(workflow, /cron: "17 0 \* \* \*"/);
+	assert.match(workflow, /if: github\.ref == 'refs\/heads\/master'/);
+	assert.match(
+		workflow,
+		/RENOVATE_REPOSITORIES: AlbanAndrieu\/nabla-site-bababou/,
+	);
+	assert.match(workflow, /permission-vulnerability-alerts: read/);
+	assert.match(workflow, /persist-credentials: false/);
+	assert.match(workflow, /exit 1/);
+	assert.ok(
+		workflow.indexOf("Require Renovate App credentials") <
+			workflow.indexOf("Create GitHub App token"),
+	);
+	assert.doesNotMatch(workflow, /pull_request_target/);
 });

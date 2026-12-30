@@ -4,7 +4,6 @@
 		"config:recommended",
 		":automergeDisabled",
 		":combinePatchMinorReleases",
-		":enableVulnerabilityAlertsWithAdditionalLabel(security)",
 		":enablePreCommit",
 		":maintainLockFilesDisabled"
 	],
@@ -20,7 +19,10 @@
 	"osvVulnerabilityAlerts": false,
 	"vulnerabilityAlerts": {
 		"prConcurrentLimit": 1,
-		"minimumReleaseAge": null
+		"minimumReleaseAge": null,
+		"addLabels": ["security"],
+		"enabled": true,
+		"automerge": false
 	},
 	"packageRules": [
 		{
