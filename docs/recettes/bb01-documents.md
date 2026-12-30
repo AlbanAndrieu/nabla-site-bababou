@@ -4,6 +4,40 @@ Mode d'emploi de la chaîne privée. Spécification : [classify-source-documents
 
 À lancer sur un poste de confiance du réseau local, jamais en CI. Les résultats vont dans `.redaction-work/documents/`, ignoré par Git et réservé au propriétaire du compte. La console n'affiche que des compteurs et des identifiants neutres.
 
+## Item
+
+BB-01 : contrats synthétiques reçus hors ligne ; la réception de sources
+réelles, OpenRAG et l'instantané restent séparés.
+
+## Préconditions
+
+Poste de confiance et accès privé autorisé pour les étapes opérationnelles
+ci-dessous ; aucun document réel ni service privé n'est accessible à la devbox.
+
+## Commandes
+
+Contrôle hors ligne, sans service ni document réel :
+
+```bash
+node --import tsx --test unit-tests/documentPipeline.test.mjs unit-tests/privateDocumentTrace.test.ts unit-tests/publicDocumentRender.test.ts unit-tests/documentPdfCheck.test.mjs
+```
+
+Les commandes opérationnelles existantes sont détaillées dans les sections
+numérotées ; ne pas les exécuter depuis la devbox.
+
+## Critères d'acceptation
+
+Contrats locaux PASS ; pour la réception réelle, preuves de registre privé,
+conversion, traçabilité, refus de filtre et contrôle de publication sur le SHA
+identifié. Aucun succès local ne vaut qualification ni GO propriétaire.
+
+## Reçu
+
+30/12/2026, devbox : contrôle ci-dessus, 22 PASS et 7 SKIP (`qpdf` absent).
+Sources, instantané et OpenRAG NOT_RUN, faute d'accès privé ; importeur 2.2
+sous responsabilité nabla-compose. Reprise à disponibilité des preuves privées,
+sans accès demandé ni nouvelle opération déclenchée par cette passe.
+
 ## 1. Relever les sources
 
 Sur TrueNAS, après avoir vérifié que `cpool/bababou` est bien monté à cet endroit. Lecture seule ; la liste contient des noms privés :

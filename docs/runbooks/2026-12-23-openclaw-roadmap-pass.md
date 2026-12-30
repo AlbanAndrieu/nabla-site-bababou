@@ -69,3 +69,4 @@ La réception existante du 22/12 reste historique, non renouvelée.
 | --- | --- | --- | --- |
 | BB-10 | RUNTIME | Extension commune épinglée et parité réelle NOT_RUN : aucun accès au moteur installé depuis la devbox | docs/recettes/bb10-parite-agents.md ; mainteneur nabla-openclaw à livraison des preuves PT-01 |
 | BB-12 | DÉCISION (publication) | Pause propriétaire du 23/12 ; aucune relance ni activation publique sans nouvelle demande | docs/recettes/bb12-webmcp.md ; propriétaire uniquement, code Preview conservé |
+| BB-01 | RUNTIME | Contrats synthétiques PASS (30/12), contrôles PDF avec qpdf SKIP ; sources privées, instantané et OpenRAG NOT_RUN depuis la devbox | docs/recettes/bb01-documents.md ; mainteneur nabla-compose pour importeur puis Workstation avec preuves privées |
