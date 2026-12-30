@@ -28,6 +28,26 @@ l'artefact existant, jamais les traces HTTP.
 - **WHEN** la preuve validée est indisponible
 - **THEN** le statut de commit (lorsqu'il est publié) SHALL rester non réussi et les compteurs SHALL être signalés comme non mesurés. Les scans planifiés SHALL conserver leur gate d'import sans nouveau statut de commit.
 
+### Requirement: Audit des dépendances HTML épinglées
+
+L'audit des deux documents historiques approuvés SHALL analyser les
+ressources script/style selon le DOM HTML5 et résoudre les URL comme un
+navigateur. Une ressource externe statique SHALL correspondre à un couple
+URL/empreinte approuvé et CORS anonyme ; une exception dynamique SHALL
+rester ouverte. L'audit SHALL vérifier la compatibilité des sources CSP
+explicites sans changer la politique ou les contenus ; aucun PASS de
+contenu distant ou de DAST SHALL être déduit de l'audit statique.
+
+#### Scenario: HTML valide sous une forme non canonique
+
+- **WHEN** une URL externe est écrite sans guillemets, avec des entités, sous forme relative au protocole ou dans un préchargement script/style
+- **THEN** elle SHALL être classifiée selon son URL effective et toute ressource non approuvée SHALL faire échouer le contrôle.
+
+#### Scenario: Empreinte ou source non approuvée
+
+- **WHEN** un chemin CDN non répertorié, une empreinte modifiée ou malformée, une URL non HTTPS, une base externe ou un script SVG externe est rencontré
+- **THEN** l'audit SHALL échouer sans journaliser les URL arbitraires ni le contenu source.
+
 ### Requirement: WAF sur Hobby
 
 La recette SHALL distinguer filtrage et réponse applicative ; aucun bypass ni achat implicite. La preuve SHALL identifier le SHA, le périmètre et le résultat attendu/observé sans données privées.

@@ -180,4 +180,19 @@ Aucune donnée HTTP brute, URL d'instance ou dépendance supplémentaire.
 Validation synthétique locale ; prochain DAST réel et qualification des règles
 encore NOT_RUN.
 
+**31/12 — audit SRI (90003) :** le contrôle des deux documents HTML
+approuvés utilise maintenant un parseur HTML5 (`parse5` épinglé, dev seulement),
+la résolution d'URL du navigateur et une liste de cinq URL/version/empreinte
+revues. Le contrôle refuse les nouveaux chemins du même CDN, les empreintes
+modifiées ou malformées, CORS non anonyme, bases externes, URL non HTTPS et
+scripts SVG externes. Il couvre scripts, feuilles de style et préchargements
+script/style, indépendamment de la casse, du quoting ou des entités HTML.
+Résultat local : deux sources, sept occurrences épinglées, une exception
+dynamique Better Stack toujours ouverte. Les tests vérifient également les
+origines explicites de la CSP candidate et de la CSP appliquée aux archives
+HTML, sans modifier la politique ni les documents historiques. Contrôle
+statique uniquement : aucun téléchargement de contenu tiers, vérification
+cryptographique des octets distants, audit du JavaScript dynamique, du CSS
+ou recette navigateur/DAST ; le constat 90003 n'est pas clôturé.
+
 **Recette après fusion :** consulter la ventilation numérique lors du prochain run Production DAST, puis confirmer les mesures de remédiation sur les sous-règles exactes. `10098`, `10099` et `90003` demeurent à reproduire sur les réponses de l'environnement cible ; ne pas assimiler l'absence d'URL dans l'artefact expurgé à un acquittement.
