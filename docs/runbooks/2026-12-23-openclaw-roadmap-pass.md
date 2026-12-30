@@ -89,3 +89,5 @@ La réception existante du 22/12 reste historique, non renouvelée.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | BB-08 | RUNTIME | Export Vercel actuel et livraison des alertes NOT_RUN : accès de facturation et jeton absents de la devbox | docs/recettes/bb08-finops.md ; propriétaire Workstation lors de la tâche hebdomadaire existante |
+
+| BB-04 | DÉCISION (publication) | NO-GO : réceptions BB-01/02/03/08/09 et GO exact-SHA absents ; contrats de verrou hors ligne PASS, aucune activation autorisée | docs/homepage-react-cutover.md ; propriétaire après réceptions indépendantes, OpenSpec prepare-private-access-gates tâche 1.2 |
