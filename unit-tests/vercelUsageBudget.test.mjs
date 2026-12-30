@@ -298,3 +298,16 @@ test("le CLI refuse le débordement sans publier de mesure null comme alerte val
 	assert.equal(JSON.parse(result.stdout).status, "NOT_MEASURED");
 	assert.doesNotMatch(result.stdout, /999999/);
 });
+
+test("le CLI refuse une date de fraîcheur normalisée depuis un jour inexistant", () => {
+	const result = spawnSync(
+		process.execPath,
+		[script, "--stdin", "--as-of", "2026-02-30T00:00:00Z"],
+		{
+			input: JSON.stringify({ period, services: [item(1)] }),
+			encoding: "utf8",
+		},
+	);
+	assert.equal(result.status, 2);
+	assert.equal(result.stdout, "");
+});

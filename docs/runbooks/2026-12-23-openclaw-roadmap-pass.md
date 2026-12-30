@@ -104,3 +104,11 @@ réversibles consignés dans la conception, sans activation du chantier.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | BB-13 | DÉCISION (publication) | Réalisation et distribution non autorisées par le périmètre « spécification seulement » ; clés et pièces privées hors cloud | openspec/changes/protect-legal-document-deliveries/tasks.md:3 ; propriétaire sur demande distincte, sans condition supplémentaire pour BB-04 |
+
+
+## Amélioration cohérente BB-08 — dates civiles
+
+`--as-of` refusait les formats incorrects mais JavaScript normalisait le
+30 février en mars. Le test négatif du CLI échoue avant et passe après
+comparaison avec la date UTC normalisée ; aucun calendrier implicite, aucun
+changement du seuil de fraîcheur. Contrats FinOps : 18 PASS hors ligne.

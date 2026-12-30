@@ -236,7 +236,8 @@ function parseArgs(argv) {
 				asOf !== null ||
 				!value ||
 				!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value) ||
-				!Number.isFinite(Date.parse(value))
+				!Number.isFinite(Date.parse(value)) ||
+				new Date(value).toISOString().slice(0, 19) !== value.slice(0, 19)
 			)
 				return null;
 			asOf = value;
