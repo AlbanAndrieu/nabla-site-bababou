@@ -13,8 +13,10 @@ const CPU_NAME = /(?:fluid[\s_-]*)?(?:active[\s_-]*cpu|cpu[\s_-]*active)/i;
 function numeric(value) {
 	if (typeof value === "number")
 		return Number.isFinite(value) && value >= 0 ? value : null;
-	if (typeof value === "string" && /^\s*\d+(?:\.\d+)?\s*$/.test(value))
-		return Number(value);
+	if (typeof value === "string" && /^\s*\d+(?:\.\d+)?\s*$/.test(value)) {
+		const amount = Number(value);
+		return Number.isFinite(amount) ? amount : null;
+	}
 	return null;
 }
 
@@ -124,6 +126,19 @@ export function analyzeUsage(
 			cpuQuantityParsed: false,
 		};
 	}
+	// Aucun verdict de seuil ne doit sérialiser Infinity en une mesure null.
+	const percentOfQuota = 100 * (total / quotaHours);
+	if (!Number.isFinite(total) || !Number.isFinite(percentOfQuota)) {
+		return {
+			status: "NOT_MEASURED",
+			reason: "numeric-overflow",
+			cpuHours: null,
+			quotaHours,
+			matchingEntries: matched,
+			cpuQuantityParsed: false,
+			source: "provided-vercel-usage-export",
+		};
+	}
 	if (!verifyPeriod(document.period)) {
 		return {
 			status: "WINDOW_UNVERIFIED",
@@ -180,7 +195,7 @@ export function analyzeUsage(
 		reason: "reported-active-cpu",
 		cpuHours: Number(total.toFixed(6)),
 		quotaHours,
-		percentOfQuota: Number((100 * ratio).toFixed(2)),
+		percentOfQuota: Number(percentOfQuota.toFixed(2)),
 		remainingHours: Number(Math.max(0, quotaHours - total).toFixed(6)),
 		matchingEntries: matched,
 		unmeasuredEntries: 0,

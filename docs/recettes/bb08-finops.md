@@ -33,6 +33,8 @@ création ou modification de scheduler. Garder exports bruts et reçu hors Git.
 - Périmètre équipe distinct de Bababou ; mémoire, invocations et coûts documentés.
 - Seuils 50/75/90 % testés hors ligne et livraison réelle d'alerte prouvée séparément.
 - En cas d'export absent/périmé, NOT_MEASURED/STALE_USAGE ; jamais faux budget vert.
+- Quantité, somme et pourcentage doivent rester finis ; tout débordement produit
+  NOT_MEASURED et un code de sortie 2, jamais une alerte CRITICAL sans mesure.
 - Hobby inchangé, aucun achat, aucun réglage WAF modifié.
 
 ## Reçu

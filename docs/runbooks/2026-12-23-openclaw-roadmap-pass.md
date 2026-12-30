@@ -72,3 +72,20 @@ La réception existante du 22/12 reste historique, non renouvelée.
 | BB-01 | RUNTIME | Contrats synthétiques PASS (30/12), contrôles PDF avec qpdf SKIP ; sources privées, instantané et OpenRAG NOT_RUN depuis la devbox | docs/recettes/bb01-documents.md ; mainteneur nabla-compose pour importeur puis Workstation avec preuves privées |
 | BB-06 | DÉCISION (publication) | OpenSpec 1.2 impose de ne pas réactiver les faits NRE sans approbation pièce par pièce ; sources et GO absents | openspec/changes/prepare-private-access-gates/tasks.md:12 ; propriétaire, sur nouvelle décision explicite |
 | BB-07 | RUNTIME | 11 contrats client PASS (30/12) ; passerelle JWT/ACL et réception privée NOT_RUN, environnement absent de la devbox | docs/recettes/bb07-acces-prive.md ; mainteneur nabla-compose puis Workstation après revue de la passerelle |
+
+
+## BB-08 — consolidation du 30 décembre
+
+- Statuts/preuves : trois régressions synthétiques rouges puis vertes ; les
+  débordements de conversion, somme et pourcentage sont refusés sans alerte
+  exploitable. Les seuils 50/75/90 % existants restent inchangés.
+- Doublons/obsolètes : fiche BB-08 et index existants actualisés ; les mesures
+  des 13/17 décembre restent historiques, aucun nouveau scheduler.
+- Priorité : recevoir un export daté et la livraison réelle des alertes via
+  la tâche hebdomadaire existante. Aucun achat ni changement WAF.
+- Pas de benchmark : correctif de justesse, aucun hotspot mesuré ; coder
+  reprend une optimisation seulement sur preuve de coût.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-08 | RUNTIME | Export Vercel actuel et livraison des alertes NOT_RUN : accès de facturation et jeton absents de la devbox | docs/recettes/bb08-finops.md ; propriétaire Workstation lors de la tâche hebdomadaire existante |

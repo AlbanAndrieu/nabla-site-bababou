@@ -43,3 +43,8 @@ Le rapport SHALL répondre NOT_MEASURED avec provenance, jamais zéro ; le plan 
 #### Scenario: Usage et alertes Vercel — contrôle négatif
 - **WHEN** le plan ne donne pas une mesure ou un export
 - **THEN** le rapport SHALL répondre NOT_MEASURED avec provenance, jamais zéro ; le plan Hobby reste inchangé.
+
+#### Scenario: Quantité ou agrégat non représentable
+- **WHEN** la conversion d’une quantité, la somme CPU ou son pourcentage déborde
+- **THEN** le rapport SHALL répondre NOT_MEASURED sans mesure CPU, et le CLI SHALL sortir avec le code 2 ; aucune alerte de seuil valide ne SHALL être déduite.
+- **Preuve hors ligne :** `unit-tests/vercelUsageBudget.test.mjs`, tests « refuse une quantité décimale dont la conversion déborde », « refuse un total ou un pourcentage non représentable » et « le CLI refuse le débordement sans publier de mesure null comme alerte valide ».

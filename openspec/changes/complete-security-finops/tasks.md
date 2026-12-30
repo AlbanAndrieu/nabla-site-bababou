@@ -7,6 +7,8 @@
 - [ ] 1.2 [BB-02] Conserver le débit 300 req/60 s par IP déployé le 19/12 et reçu `rate-only-hobby` ; recevoir refus 429 et compatibilité DAST sur périmètre autorisé, constater OWASP managé indisponible sur Hobby, préserver le plan et la règle des autres projets.
 - [ ] 1.3 [BB-08] Conserver mesures 30 j et lecture seule déjà rapportées ; obtenir export daté CPU, mémoire, invocations et coûts avec unités et périmètre équipe/projet, vérifier transitions 50/75/90 %, frais de livraison et tâche hebdomadaire existante, aucun nouveau scheduler.
 
+- [x] 1.3a [BB-08] Refuser les débordements de quantité, total et pourcentage : `unit-tests/vercelUsageBudget.test.mjs`, trois régressions rouges puis vertes le 30/12 ; reçu Vercel et alertes réelles toujours NOT_RUN.
+
 ## 2. Validation et clôture
 
 - [ ] 2.1 Valider le changement `openspec validate complete-security-finops --strict` avec CLI local épinglé, puis portes natives au SHA exact.
