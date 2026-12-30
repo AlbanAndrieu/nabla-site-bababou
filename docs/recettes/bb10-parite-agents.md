@@ -151,3 +151,13 @@ dépôt inconnu ; des tests hors ligne le vérifient. Scan ZAP réel avec la 2.1
 échec avant, réussis après, sur le classement du Markdown public et sur le jeton du
 Preview. Publication réelle d'un Preview Alban : `NOT_RUN`. Réception : passer #455 en
 prête ; attendu, étape « Push automatic Vercel Preview checkpoint » verte.
+
+30/12/2026, devbox, BB-10/1b.7 : le triage natif perdait le chevauchement
+avec une PR existante quand Git citait un chemin UTF-8 ou contenant un retour
+à la ligne, ou ne listait que la destination d'un renommage local. Quatre cas
+rouges avant correction, verts après : sortie Git délimitée par NUL et
+renommages représentés par leurs deux chemins. `python3 -m unittest discover
+-s unit-tests -p 'test_agent_*.py' -v` : **53/53 PASS**. Un premier passage a
+observé un worker de fixture terminé sans reçu ; rejeu isolé puis suite complète
+PASS. Aucun appel GitHub réel ni modèle dans ces tests. Pas de gain de performance
+revendiqué ; extension commune et trois passes réelles **NOT_RUN**.

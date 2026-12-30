@@ -91,6 +91,56 @@ class PullRequestTests(TriageCase):
         )
         self.assertIn("ITEM=PR_EXISTING", self.cli("start").stdout)
 
+    def test_local_special_path_overlap_is_not_lost(self):
+        for path in ("docs/été.md", "docs/deux\nlignes.md", "docs/final \n"):
+            with self.subTest(path=path):
+                target = self.root / path
+                target.parent.mkdir(exist_ok=True)
+                target.write_text("# Fixture publique\n", encoding="utf-8")
+                self.git("add", "--", path)
+                self.git("commit", "-m", "docs: fixture publique")
+                self.set_gh(
+                    prs=[
+                        {
+                            "number": 44,
+                            "headRefName": "feat/existing",
+                            "baseRefName": "master",
+                            "isDraft": True,
+                            "files": [{"path": path}],
+                        },
+                    ],
+                )
+                started = self.cli("start")
+                self.assertEqual(started.returncode, 0, started.stderr)
+                self.assertIn("ITEM=PR_EXISTING", started.stdout)
+                self.assertNotIn("gh api -X POST", self.calls())
+
+    def test_local_rename_source_is_an_overlap(self):
+        self.git(
+            "restore",
+            "--source=origin/master",
+            "--staged",
+            "--worktree",
+            "--",
+            "README.md",
+        )
+        self.git("mv", "README.md", "LISEZMOI.md")
+        self.git("commit", "-m", "docs: renommer la fixture")
+        self.set_gh(
+            prs=[
+                {
+                    "number": 44,
+                    "headRefName": "feat/existing",
+                    "baseRefName": "master",
+                    "isDraft": True,
+                    "files": [{"path": "README.md"}],
+                },
+            ],
+        )
+        started = self.cli("start")
+        self.assertEqual(started.returncode, 0, started.stderr)
+        self.assertIn("ITEM=PR_EXISTING", started.stdout)
+
     def test_branch_without_diff_never_creates_an_empty_pr(self):
         self.set_gh(prs=[])
         self.git("switch", "-c", "feat/empty", "origin/master")

@@ -52,3 +52,23 @@ correctif de justesse sans gain de performance revendiqué.
 Contrats locaux exécutés ; aucune recette navigateur ni déploiement.
 Les sources publiques et privées, archives et anciennes URL sont inchangées.
 La réception existante du 22/12 reste historique, non renouvelée.
+
+
+## BB-10 — consolidation du 30 décembre
+
+- Statuts/preuves : triage natif corrigé, 53 contrats Python PASS ; la
+  parité déployée de PT-01 reste NOT_RUN, sans retrait du CLI natif.
+- Doublons/obsolètes : mise à jour de la fiche BB-10 existante ; les reçus
+  du 20–24/12 restent historiques, aucun nouveau backlog.
+- Priorité : poursuivre les fixtures PT-01/R2 et la convergence autorisée
+  côté dépôt ; réception de l'extension réservée au mainteneur nabla-openclaw.
+- Pas d'optimisation : correction de justesse, aucun hotspot mesuré ; coder
+  reprend la mesure seulement sur preuve de coût, aucun gain revendiqué.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-10 | RUNTIME | Extension commune épinglée et parité réelle NOT_RUN : aucun accès au moteur installé depuis la devbox | docs/recettes/bb10-parite-agents.md ; mainteneur nabla-openclaw à livraison des preuves PT-01 |
+| BB-12 | DÉCISION (publication) | Pause propriétaire du 23/12 ; aucune relance ni activation publique sans nouvelle demande | docs/recettes/bb12-webmcp.md ; propriétaire uniquement, code Preview conservé |
+| BB-01 | RUNTIME | Contrats synthétiques PASS (30/12), contrôles PDF avec qpdf SKIP ; sources privées, instantané et OpenRAG NOT_RUN depuis la devbox | docs/recettes/bb01-documents.md ; mainteneur nabla-compose pour importeur puis Workstation avec preuves privées |
+| BB-06 | DÉCISION (publication) | OpenSpec 1.2 impose de ne pas réactiver les faits NRE sans approbation pièce par pièce ; sources et GO absents | openspec/changes/prepare-private-access-gates/tasks.md:12 ; propriétaire, sur nouvelle décision explicite |
+| BB-07 | RUNTIME | 11 contrats client PASS (30/12) ; passerelle JWT/ACL et réception privée NOT_RUN, environnement absent de la devbox | docs/recettes/bb07-acces-prive.md ; mainteneur nabla-compose puis Workstation après revue de la passerelle |
