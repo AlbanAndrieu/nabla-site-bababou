@@ -181,7 +181,10 @@ test("GitHub Renovate uses a bounded master-only runner and fails closed on miss
 });
 
 test("Dependabot auto-merge requires semver patch/minor and enforced checks", async () => {
-	const workflow = await readFile(".github/workflows/dependabot-automerge.yml", "utf8");
+	const workflow = await readFile(
+		".github/workflows/dependabot-automerge.yml",
+		"utf8",
+	);
 	assert.match(workflow, /version-update:semver-patch/);
 	assert.match(workflow, /version-update:semver-minor/);
 	assert.match(workflow, /required_status_checks/);
