@@ -188,10 +188,15 @@ def snapshot(ctx):
             "git",
             "diff",
             "--name-only",
+            "--no-renames",
+            "-z",
             "refs/remotes/origin/master...HEAD",
         ],
         ctx["root"],
-    ).splitlines()
+    ).split("\0")
+    # Le NUL conserve les noms exacts ; sans détection des renommages,
+    # l'ancien chemin est aussi comparé aux fichiers des PR ouvertes.
+    changed = [path for path in changed if path]
     overlapping = []
     if not own and changed:
         targets = set(changed)

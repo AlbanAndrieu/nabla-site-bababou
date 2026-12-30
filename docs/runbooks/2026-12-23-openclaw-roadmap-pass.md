@@ -52,3 +52,19 @@ correctif de justesse sans gain de performance revendiqué.
 Contrats locaux exécutés ; aucune recette navigateur ni déploiement.
 Les sources publiques et privées, archives et anciennes URL sont inchangées.
 La réception existante du 22/12 reste historique, non renouvelée.
+
+
+## BB-10 — consolidation du 30 décembre
+
+- Statuts/preuves : triage natif corrigé, 53 contrats Python PASS ; la
+  parité déployée de PT-01 reste NOT_RUN, sans retrait du CLI natif.
+- Doublons/obsolètes : mise à jour de la fiche BB-10 existante ; les reçus
+  du 20–24/12 restent historiques, aucun nouveau backlog.
+- Priorité : poursuivre les fixtures PT-01/R2 et la convergence autorisée
+  côté dépôt ; réception de l'extension réservée au mainteneur nabla-openclaw.
+- Pas d'optimisation : correction de justesse, aucun hotspot mesuré ; coder
+  reprend la mesure seulement sur preuve de coût, aucun gain revendiqué.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-10 | RUNTIME | Extension commune épinglée et parité réelle NOT_RUN : aucun accès au moteur installé depuis la devbox | docs/recettes/bb10-parite-agents.md ; mainteneur nabla-openclaw à livraison des preuves PT-01 |
