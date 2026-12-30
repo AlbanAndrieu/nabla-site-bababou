@@ -15,6 +15,7 @@ type RenovateRule = {
 	minimumReleaseAge?: string;
 	internalChecksFilter?: string;
 	dependencyDashboardApproval?: boolean;
+	automerge?: boolean;
 };
 
 type RenovateConfig = {
@@ -23,6 +24,9 @@ type RenovateConfig = {
 	enabledManagers?: string[];
 	dependencyDashboard?: boolean;
 	automerge?: boolean;
+	automergeType?: string;
+	platformAutomerge?: boolean;
+	ignoreTests?: boolean;
 	rebaseWhen?: string;
 	rebaseLabel?: string;
 	prConcurrentLimit?: number;
@@ -64,6 +68,12 @@ test("routine dependency updates have one conservative Renovate owner", async ()
 	assert.equal(config.timezone, "Europe/Paris");
 	assert.equal(config.dependencyDashboard, true);
 	assert.equal(config.automerge, false);
+	assert.equal(config.automergeType, "pr");
+	assert.equal(config.platformAutomerge, false);
+	assert.equal(config.ignoreTests, false);
+	const automatic = config.packageRules?.[0];
+	assert.deepEqual(automatic?.matchUpdateTypes, ["minor", "patch"]);
+	assert.equal(automatic?.automerge, true);
 	assert.equal(config.rebaseWhen, "conflicted");
 	assert.equal(config.rebaseLabel, "rebase");
 	assert.equal(config.prConcurrentLimit, 2);
@@ -75,7 +85,7 @@ test("routine dependency updates have one conservative Renovate owner", async ()
 	assert.equal(config.osvVulnerabilityAlerts, false);
 	assert.equal(config.vulnerabilityAlerts?.enabled, true);
 	assert.deepEqual(config.vulnerabilityAlerts?.addLabels, ["security"]);
-	assert.equal(config.vulnerabilityAlerts?.automerge, false);
+	assert.equal(config.vulnerabilityAlerts?.automerge, undefined);
 	assert.equal(config.vulnerabilityAlerts?.prConcurrentLimit, 1);
 	assert.equal(config.vulnerabilityAlerts?.minimumReleaseAge, null);
 
@@ -91,7 +101,7 @@ test("security fixes bypass routine release age with their own PR budget", async
 	assert.equal(config.osvVulnerabilityAlerts, false);
 	assert.equal(config.vulnerabilityAlerts?.enabled, true);
 	assert.deepEqual(config.vulnerabilityAlerts?.addLabels, ["security"]);
-	assert.equal(config.vulnerabilityAlerts?.automerge, false);
+	assert.equal(config.vulnerabilityAlerts?.automerge, undefined);
 	assert.equal(config.vulnerabilityAlerts?.prConcurrentLimit, 1);
 	assert.equal(config.vulnerabilityAlerts?.minimumReleaseAge, null);
 });
@@ -167,5 +177,16 @@ test("GitHub Renovate uses a bounded master-only runner and fails closed on miss
 		workflow.indexOf("Require Renovate App credentials") <
 			workflow.indexOf("Create GitHub App token"),
 	);
+	assert.doesNotMatch(workflow, /pull_request_target/);
+});
+
+test("Dependabot auto-merge requires semver patch/minor and enforced checks", async () => {
+	const workflow = await readFile(".github/workflows/dependabot-automerge.yml", "utf8");
+	assert.match(workflow, /version-update:semver-patch/);
+	assert.match(workflow, /version-update:semver-minor/);
+	assert.match(workflow, /required_status_checks/);
+	assert.match(workflow, /allow_auto_merge/);
+	assert.match(workflow, /--match-head-commit/);
+	assert.match(workflow, /steps.app-token.outputs.token/);
 	assert.doesNotMatch(workflow, /pull_request_target/);
 });

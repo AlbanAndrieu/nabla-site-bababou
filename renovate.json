@@ -1,12 +1,6 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": [
-		"config:recommended",
-		":automergeDisabled",
-		":combinePatchMinorReleases",
-		":enablePreCommit",
-		":maintainLockFilesDisabled"
-	],
+	"extends": ["config:recommended", ":combinePatchMinorReleases", ":enablePreCommit", ":maintainLockFilesDisabled"],
 	"timezone": "Europe/Paris",
 	"enabledManagers": ["npm", "github-actions", "pre-commit"],
 	"dependencyDashboard": true,
@@ -21,10 +15,14 @@
 		"prConcurrentLimit": 1,
 		"minimumReleaseAge": null,
 		"addLabels": ["security"],
-		"enabled": true,
-		"automerge": false
+		"enabled": true
 	},
 	"packageRules": [
+		{
+			"description": "Automerge patch and minor updates after checks, unless a later operational hold applies",
+			"matchUpdateTypes": ["minor", "patch"],
+			"automerge": true
+		},
 		{
 			"description": "Wait seven days before routine npm upgrades",
 			"matchManagers": ["npm"],
@@ -34,7 +32,8 @@
 		{
 			"description": "Require Dependency Dashboard approval for disruptive updates",
 			"matchUpdateTypes": ["major", "replacement"],
-			"dependencyDashboardApproval": true
+			"dependencyDashboardApproval": true,
+			"automerge": false
 		},
 		{
 			"description": "Group non-major runtime npm updates weekly",
@@ -77,5 +76,8 @@
 	"commitHourlyLimit": 1,
 	"pre-commit": {
 		"enabled": true
-	}
+	},
+	"automergeType": "pr",
+	"ignoreTests": false,
+	"platformAutomerge": false
 }
