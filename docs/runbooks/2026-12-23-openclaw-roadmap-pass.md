@@ -68,3 +68,4 @@ La réception existante du 22/12 reste historique, non renouvelée.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | BB-10 | RUNTIME | Extension commune épinglée et parité réelle NOT_RUN : aucun accès au moteur installé depuis la devbox | docs/recettes/bb10-parite-agents.md ; mainteneur nabla-openclaw à livraison des preuves PT-01 |
+| BB-12 | DÉCISION (publication) | Pause propriétaire du 23/12 ; aucune relance ni activation publique sans nouvelle demande | docs/recettes/bb12-webmcp.md ; propriétaire uniquement, code Preview conservé |
