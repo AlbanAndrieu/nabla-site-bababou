@@ -5,71 +5,20 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { sanitizeZap } from "./defectdojo-report-sanitizers.mjs";
 
-const PUBLIC_ORIGINS = new Set([
-	"https://www.bababou.com",
-	"https://bababou.com",
-	"https://bababou.albandrieu.com",
-]);
-const MAX_INPUT_BYTES = 8_000_000;
+import {
+	collectZapFindings,
+	MAX_ZAP_INPUT_BYTES,
+} from "./zap-raw-evidence.mjs";
+
 const MAX_OUTPUT_BYTES = 1_000_000;
 
 export function validateZapProducerInput(raw) {
-	if (
-		!raw ||
-		typeof raw !== "object" ||
-		Array.isArray(raw) ||
-		!Array.isArray(raw.site) ||
-		raw.site.length === 0 ||
-		raw.site.length > 20
-	) {
-		throw new Error("Invalid ZAP report sites");
-	}
-	for (const site of raw.site) {
-		if (
-			!site ||
-			typeof site !== "object" ||
-			Array.isArray(site) ||
-			typeof site["@name"] !== "string" ||
-			!Array.isArray(site.alerts) ||
-			site.alerts.length > 2000
-		) {
-			throw new Error("Invalid ZAP site structure");
-		}
-		let url;
-		try {
-			url = new URL(site["@name"]);
-		} catch {
-			throw new Error("Invalid ZAP site URL");
-		}
-		if (
-			!PUBLIC_ORIGINS.has(url.origin) ||
-			url.username ||
-			url.password ||
-			(url.port && url.port !== "443") ||
-			url.pathname !== "/" ||
-			url.search ||
-			url.hash ||
-			url.protocol !== "https:"
-		) {
-			throw new Error("ZAP site outside approved public origins");
-		}
-		for (const alert of site.alerts) {
-			if (!alert || typeof alert !== "object" || Array.isArray(alert)) {
-				throw new Error("Invalid ZAP alert");
-			}
-			if (
-				["2", "3"].includes(String(alert.riskcode)) &&
-				!/^[0-9]{1,12}$/.test(String(alert.pluginid ?? ""))
-			) {
-				throw new Error("Invalid medium/high ZAP rule identifier");
-			}
-		}
-	}
+	collectZapFindings(raw);
 	return raw;
 }
 
 export function minimizeZapProducerReport(raw) {
-	const report = sanitizeZap(validateZapProducerInput(raw));
+	const report = sanitizeZap(raw, { requirePublicOrigins: true });
 	if (
 		report.version !== "2.1.0" ||
 		report.runs?.[0]?.tool?.driver?.name !== "ZAP" ||
@@ -85,7 +34,7 @@ function main(args) {
 		throw new Error("Expected exactly input and output paths");
 	const [source, target] = args;
 	const inputStat = statSync(source);
-	if (!inputStat.isFile() || inputStat.size > MAX_INPUT_BYTES) {
+	if (!inputStat.isFile() || inputStat.size > MAX_ZAP_INPUT_BYTES) {
 		throw new Error("ZAP input exceeds size budget");
 	}
 	const report = minimizeZapProducerReport(

@@ -167,4 +167,17 @@ ZAP regroupe plusieurs variantes distinctes sous l'identifiant `10055` ([table d
 | `10099` | 2 (`/`, `/index.html`) | Faux positif : le texte éditorial « for parents in difficulty: » ressemble à une boucle Python. | Garder `WARN` ; pas d'`IGNORE` sans décision du propriétaire. |
 | `90003` | 5 | Better Stack `announcement.js` (exception dynamique connue) **et** `<link rel="preload" as="image">` de l'avatar GitHub de `ContactHero` (préchargement React 19 dû à `loading="eager"`). L'hôte `avatars1.githubusercontent.com` n'est pas non plus dans le `img-src` de la CSP candidate. | Arbitrage propriétaire : héberger l'image (une signature manuscrite) dans `public/assets/`, ou accepter. |
 
+**29/12 — durcissement des preuves :** `zap-raw-evidence.mjs` mutualise la validation
+du producteur SARIF et du triage. Une sévérité absente, inconnue ou mal typée,
+un identifiant MEDIUM/HIGH invalide ou un tableau d'instances malformé font
+échouer la production de preuve. Le triage groupe par sévérité/règle/variante,
+distingue zéro mesuré et `NOT_MEASURED`, et conserve les agrégats uniquement
+dans le Step Summary et le résumé Markdown assaini déjà retenu sept jours.
+Un rapport invalide ou absent produit `NOT_MEASURED`, jamais quatre zéros ;
+le statut de commit exige une preuve disponible. Les scans planifiés
+conservent la gate d'import requise sans publier de statut de commit.
+Aucune donnée HTTP brute, URL d'instance ou dépendance supplémentaire.
+Validation synthétique locale ; prochain DAST réel et qualification des règles
+encore NOT_RUN.
+
 **Recette après fusion :** consulter la ventilation numérique lors du prochain run Production DAST, puis confirmer les mesures de remédiation sur les sous-règles exactes. `10098`, `10099` et `90003` demeurent à reproduire sur les réponses de l'environnement cible ; ne pas assimiler l'absence d'URL dans l'artefact expurgé à un acquittement.

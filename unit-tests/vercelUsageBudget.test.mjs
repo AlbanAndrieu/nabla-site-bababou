@@ -268,3 +268,55 @@ test("CLI as-of freshness is explicit, offline and fail-closed for agents", () =
 		assert.equal(rejected.stdout, "");
 	}
 });
+
+test("refuse une quantité décimale dont la conversion déborde", () => {
+	const result = analyzeUsage({ period, services: [item("9".repeat(400))] });
+	assert.equal(result.status, "NOT_MEASURED");
+	assert.equal(result.cpuHours, null);
+	assert.equal(result.reason, "unrecognized-quantity-or-unit");
+});
+
+test("refuse un total ou un pourcentage non représentable", () => {
+	for (const services of [
+		[item(Number.MAX_VALUE), item(Number.MAX_VALUE)],
+		[item(Number.MAX_VALUE)],
+	]) {
+		const result = analyzeUsage({ period, services });
+		assert.equal(result.status, "NOT_MEASURED");
+		assert.equal(result.cpuHours, null);
+		assert.equal(result.reason, "numeric-overflow");
+		assert.equal(result.cpuQuantityParsed, false);
+	}
+});
+
+test("le CLI refuse le débordement sans publier de mesure null comme alerte valide", () => {
+	const result = spawnSync(process.execPath, [script, "--stdin"], {
+		input: JSON.stringify({ period, services: [item("9".repeat(400))] }),
+		encoding: "utf8",
+	});
+	assert.equal(result.status, 2);
+	assert.equal(JSON.parse(result.stdout).status, "NOT_MEASURED");
+	assert.doesNotMatch(result.stdout, /999999/);
+});
+
+test("le CLI refuse une date de fraîcheur normalisée depuis un jour inexistant", () => {
+	const result = spawnSync(
+		process.execPath,
+		[script, "--stdin", "--as-of", "2026-02-30T00:00:00Z"],
+		{
+			input: JSON.stringify({ period, services: [item(1)] }),
+			encoding: "utf8",
+		},
+	);
+	assert.equal(result.status, 2);
+	assert.equal(result.stdout, "");
+});
+
+test("ne confond pas une métrique Inactive CPU avec Active CPU", () => {
+	const result = analyzeUsage({
+		period,
+		services: [{ name: "Inactive CPU", usage: 1, unit: "hours" }],
+	});
+	assert.equal(result.status, "NOT_MEASURED");
+	assert.equal(result.reason, "active-cpu-not-present");
+});

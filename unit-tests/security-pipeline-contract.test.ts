@@ -83,6 +83,15 @@ test("Production DAST runs after production deployments and daily with the share
 	assert.match(workflow, /Raw report: \*\*runner-local only\*\*/);
 	assert.match(workflow, /context 'Production DAST'/);
 	assert.match(workflow, /H\$high M\$medium L\$low I\$informational/);
+	assert.match(
+		workflow,
+		/high='\?'\s+medium='\?'\s+low='\?'\s+informational='\?'/,
+	);
+	assert.match(
+		workflow,
+		/if \[\[ "\$SAFE_REPORT_OUTCOME" == "success" && -n "\$\{ZAP_SCAN_DIR:-\}" && -s/,
+	);
+	assert.match(workflow, /Alerts: \*\*NOT_MEASURED\*\*/);
 });
 
 test("Production DAST projection checkout is complete and errors are blocking", async () => {
@@ -97,6 +106,7 @@ test("Production DAST projection checkout is complete and errors are blocking", 
 	assert.ok(checkout);
 	assert.match(source, /defectdojo-report-sanitizers/);
 	assert.match(checkout, /scripts\/security\/zap-safe-report\.mjs/);
+	assert.match(checkout, /scripts\/security\/zap-raw-evidence\.mjs/);
 	assert.match(
 		checkout,
 		/scripts\/security\/defectdojo-report-sanitizers\.mjs/,
@@ -108,7 +118,12 @@ test("Production DAST projection checkout is complete and errors are blocking", 
 	assert.match(workflow, /steps\.safe-report\.outcome != 'success'/);
 	assert.match(workflow, /steps\.safe-upload\.outcome != 'success'/);
 	assert.match(workflow, /SAFE_REPORT_OUTCOME.*== "success"/);
-	assert.match(workflow, /SAFE_UPLOAD_OUTCOME.*== "success"/);
+	assert.match(
+		workflow,
+		/SAFE_UPLOAD_OUTCOME.*== "success" && "\$REPORT_AVAILABLE" == "true"/,
+	);
+	assert.match(workflow, /if: always\(\) && github\.event_name != 'schedule'/);
+	assert.doesNotMatch(workflow, /riskcode \/\/ "0"/);
 });
 
 test("Preview and production ZAP load the shared policy exactly once", async () => {

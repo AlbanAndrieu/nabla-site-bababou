@@ -44,3 +44,5 @@ NOT_RUN : passerelle d'infrastructure, compte et décision WAN non disponibles
 passerelle, propriétaire pour décisions et réception Workstation. Déclencheur :
 PR d'infrastructure revue et environnement synthétique autorisé. Garder le reçu
 privé (SHA de chaque dépôt, environnement, date et résultats par critère).
+
+30/12/2026, devbox : les deux fichiers de contrats ci-dessus donnent **11/11 PASS**. Réception limitée au client Bababou hors ligne ; passerelle, JWT/ACL et WAN restent NOT_RUN, sans activation ni appel de modèle.

@@ -3,8 +3,11 @@
 ## 1. Résidus à réceptionner
 
 - [ ] 1.1 [BB-02] Conserver les deux runs Quality master reçus le 25/12 (#51780658674, #51635453373) et Node 24 minimum-runtime SUCCESS #51780658607 après #363 (P0 clos), Nuclei complet du 16/12 et CSP fusionnée ; confirmer sur Preview exact-SHA les cinq MEDIUM ZAP, SARIF nettoyé, ACK/réimport DefectDojo et contrôles SAST/SCA/Trivy ; réutiliser le précontrôle et les 38 scénarios communs quand applicables.
+- [ ] 1.1a [BB-02] Réception de la validation ZAP commune : rejet des sévérités malformées, ventilation HIGH/MEDIUM par règle et variante, instances manquantes NOT_MEASURED, conservation du seul résumé expurgé dans l’artefact existant ; fixtures locales puis preuve du DAST sur SHA exact.
 - [ ] 1.2 [BB-02] Conserver le débit 300 req/60 s par IP déployé le 19/12 et reçu `rate-only-hobby` ; recevoir refus 429 et compatibilité DAST sur périmètre autorisé, constater OWASP managé indisponible sur Hobby, préserver le plan et la règle des autres projets.
 - [ ] 1.3 [BB-08] Conserver mesures 30 j et lecture seule déjà rapportées ; obtenir export daté CPU, mémoire, invocations et coûts avec unités et périmètre équipe/projet, vérifier transitions 50/75/90 %, frais de livraison et tâche hebdomadaire existante, aucun nouveau scheduler.
+
+- [x] 1.3a [BB-08] Refuser les débordements de quantité, total et pourcentage : `unit-tests/vercelUsageBudget.test.mjs`, trois régressions rouges puis vertes le 30/12 ; reçu Vercel et alertes réelles toujours NOT_RUN.
 
 ## 2. Validation et clôture
 

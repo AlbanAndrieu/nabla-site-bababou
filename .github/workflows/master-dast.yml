@@ -66,6 +66,7 @@ jobs:
             scripts/security/scan-run-receipt.mjs
             scripts/security/defectdojo-report-sanitizers.mjs
             scripts/security/zap-safe-report.mjs
+            scripts/security/zap-raw-evidence.mjs
             scripts/security/render-zap-safe-report.mjs
             scripts/security/zap-safe-evidence.mjs
             scripts/security/zap-rule-triage.mjs
@@ -258,7 +259,7 @@ jobs:
             echo "::error::Production ZAP blocking findings; counts only in summary."
             exit 1
           fi
-      # Only minimized SARIF is retained; raw HTTP evidence is runner-local.
+      # Only minimized evidence is retained; raw HTTP evidence is runner-local.
       - name: Produce minimized ZAP SARIF for LAN collector
         id: safe-report
         if: >-
@@ -272,11 +273,11 @@ jobs:
           test -s "$ZAP_SCAN_DIR/report_json.json"
           node scripts/security/zap-safe-report.mjs "$ZAP_SCAN_DIR/report_json.json" zap-production-safe.sarif
           jq -e '.version == "2.1.0" and .runs[0].tool.driver.name == "ZAP" and (.runs[0].results | type == "array")' zap-production-safe.sarif >/dev/null
-          # Offline HTML and summary are derived only from producer-minimized SARIF.
+          # Offline HTML and initial summary derive from producer-minimized SARIF.
           node scripts/security/render-zap-safe-report.mjs zap-production-safe.sarif zap-production-safe.html zap-production-summary.md
-          # Only numeric ZAP subalert IDs (e.g. 10055-13) enter Step Summary.
+          # Only numeric ZAP subalert IDs, severity and aggregates enter the safe summary.
           # The raw response and URL evidence remain in ephemeral runner storage.
-          node scripts/security/zap-rule-triage.mjs "$ZAP_SCAN_DIR/report_json.json" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/security/zap-rule-triage.mjs "$ZAP_SCAN_DIR/report_json.json" >> zap-production-summary.md
 
       - name: Preserve minimized ZAP findings privately
         id: safe-upload
@@ -341,18 +342,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          high=0
-          medium=0
-          low=0
-          informational=0
+          high='?'
+          medium='?'
+          low='?'
+          informational='?'
           report_available=false
-          if [[ -n "${ZAP_SCAN_DIR:-}" && -s "$ZAP_SCAN_DIR/report_json.json" ]] && \
+          # Never publish zero counts from an unvalidated or missing report.
+          if [[ "$SAFE_REPORT_OUTCOME" == "success" && -n "${ZAP_SCAN_DIR:-}" && -s "$ZAP_SCAN_DIR/report_json.json" ]] && \
              jq -e '(.site | type == "array") and ((.site | length) > 0)' "$ZAP_SCAN_DIR/report_json.json" >/dev/null 2>&1; then
             report_available=true
-            high="$(jq '[.site[]?.alerts[]? | select(((.riskcode // "0") | tonumber) == 3)] | length' "$ZAP_SCAN_DIR/report_json.json")"
-            medium="$(jq '[.site[]?.alerts[]? | select(((.riskcode // "0") | tonumber) == 2)] | length' "$ZAP_SCAN_DIR/report_json.json")"
-            low="$(jq '[.site[]?.alerts[]? | select(((.riskcode // "0") | tonumber) == 1)] | length' "$ZAP_SCAN_DIR/report_json.json")"
-            informational="$(jq '[.site[]?.alerts[]? | select(((.riskcode // "0") | tonumber) == 0)] | length' "$ZAP_SCAN_DIR/report_json.json")"
+            high="$(jq '[.site[]?.alerts[]? | select((.riskcode | tonumber) == 3)] | length' "$ZAP_SCAN_DIR/report_json.json")"
+            medium="$(jq '[.site[]?.alerts[]? | select((.riskcode | tonumber) == 2)] | length' "$ZAP_SCAN_DIR/report_json.json")"
+            low="$(jq '[.site[]?.alerts[]? | select((.riskcode | tonumber) == 1)] | length' "$ZAP_SCAN_DIR/report_json.json")"
+            informational="$(jq '[.site[]?.alerts[]? | select((.riskcode | tonumber) == 0)] | length' "$ZAP_SCAN_DIR/report_json.json")"
           fi
           {
             echo "report_available=$report_available"
@@ -372,7 +374,11 @@ jobs:
             echo "- Vercel auth: \`${ZAP_AUTH_MODE}\`"
             echo "- Preflight blocker: ${DAST_BLOCKER:-none}"
             echo "- Policy: \`.zap/rules.tsv\`"
-            echo "- Alerts: **H$high M$medium L$low I$informational**"
+            if [[ "$report_available" == "true" ]]; then
+              echo "- Alerts: **H$high M$medium L$low I$informational**"
+            else
+              echo "- Alerts: **NOT_MEASURED** (safe report unavailable or invalid)"
+            fi
             echo "- Raw report: **runner-local only**; only sanitized SARIF / HTML / summary and allowlisted HIGH import projection are uploaded"
           } >> "$GITHUB_STEP_SUMMARY"
           if [[ "$SAFE_REPORT_OUTCOME" == "success" && -s zap-production-summary.md ]]; then
@@ -440,7 +446,7 @@ jobs:
           elif [[ "$IMPORT_REQUIRED" == "true" && "$IMPORT_UPLOAD_OUTCOME" != "success" ]]; then
             STATE=failure
             DESCRIPTION="Production ZAP import projection failed"
-          elif [[ "$ZAP_OUTCOME" == "success" && "$SAFE_REPORT_OUTCOME" == "success" && "$SAFE_UPLOAD_OUTCOME" == "success" ]]; then
+          elif [[ "$ZAP_OUTCOME" == "success" && "$SAFE_REPORT_OUTCOME" == "success" && "$SAFE_UPLOAD_OUTCOME" == "success" && "$REPORT_AVAILABLE" == "true" ]]; then
             STATE=success
             DESCRIPTION="Production ZAP passed $counts"
           elif [[ "$ZAP_OUTCOME" == "cancelled" ]]; then

@@ -15,3 +15,25 @@ BB-01 fournit une source immuable, une classification et un lien de version ; BB
 ## Preuves, échecs et réversibilité
 
 Fixtures PDF et clés de test éphémères uniquement avant disponibilité d'un environnement privé autorisé ; aucun accès SSH demandé. Tester la lisibilité, erreurs de crypto, altération d'un octet, mauvais destinataire, absence/révocation de clé, PDF modifié après signature, refus de signature non vérifiée, absence de données dans logs, noms, métadonnées et artefacts. Temporaire privé (0600, répertoire 0700), nettoyage même en erreur ; ne pas promettre un effacement physique sur SSD. Sortie atomique, jamais réécrire l'original ou une version approuvée. Prévoir sauvegarde, rotation/révocation et récupération testées sous contrôle du propriétaire. Les reçus publics n'affichent que statuts et agrégats. Runtime et réception réelle restent NOT_RUN tant qu'aucune preuve indépendante n'est disponible.
+
+## Contrat préparatoire 1.1 — formats et conservation (30 décembre)
+
+- Source : PDF approuvé BB-01, octets et signature existante immuables. Le
+  manifeste privé relie sa version à la copie dérivée ; aucun hash source public.
+- Copie : PDF distinct, filigrane fixe « COPIE DÉRIVÉE — DIFFUSION RESTREINTE »,
+  non nominatif, visible sur chaque page sans recouvrir texte, cachet ou
+  signature. Extraction et comparaison visuelle de chaque page obligatoires ;
+  tout chevauchement rejette la copie, sans retoucher l'original.
+- Identifiant : aléatoire opaque, sans date de procédure ni nom de destinataire ;
+  correspondance seulement dans le manifeste privé BB-01/BB-07.
+- Signature détachée : `.sig` sur les octets validés ; enveloppe privée contenant
+  copie et signature, nom neutre, aucune remise en clair de secours. Outils et
+  versions restent à évaluer en 1.2, aucune dépendance ajoutée ici.
+- Conservation par défaut : aucune suppression automatique de source ou de
+  version approuvée ; nouvelle version à chaque transformation. Temporaires
+  privés nettoyés même en échec, sans promesse d'effacement physique. Une
+  politique de purge destructive exige une décision distincte du propriétaire.
+
+Ces choix sont réversibles avant réalisation. Ils ne valent ni preuve de
+filigrane, ni preuve cryptographique, ni autorisation de traiter une pièce.
+Le mandat reste « spécification seulement » ; 1.2–1.4 ne sont pas réalisés.
