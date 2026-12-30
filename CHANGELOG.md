@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.34.0...v0.34.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* fiabiliser les preuves ZAP, le triage et le budget CPU ([#371](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/371)) ([1a2caf5](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/1a2caf52603522ebda345c1bf839b9ee607afd87))
+
 # [0.34.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.33.1...v0.34.0) (2026-12-29)
 
 
