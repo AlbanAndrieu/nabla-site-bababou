@@ -91,3 +91,16 @@ La réception existante du 22/12 reste historique, non renouvelée.
 | BB-08 | RUNTIME | Export Vercel actuel et livraison des alertes NOT_RUN : accès de facturation et jeton absents de la devbox | docs/recettes/bb08-finops.md ; propriétaire Workstation lors de la tâche hebdomadaire existante |
 
 | BB-04 | DÉCISION (publication) | NO-GO : réceptions BB-01/02/03/08/09 et GO exact-SHA absents ; contrats de verrou hors ligne PASS, aucune activation autorisée | docs/homepage-react-cutover.md ; propriétaire après réceptions indépendantes, OpenSpec prepare-private-access-gates tâche 1.2 |
+
+
+## BB-13 — périmètre de spécification conservé
+
+Contrat 1.1 précisé : PDF dérivé, filigrane neutre, identifiant opaque,
+conservation sans suppression, liens BB-01/BB-07. Aucun outil ajouté ni
+clé/pièce réelle utilisée ; aucune preuve de crypto ou de rendu revendiquée.
+Le mandat explicite reste « spécification seulement » ; choix par défaut
+réversibles consignés dans la conception, sans activation du chantier.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| BB-13 | DÉCISION (publication) | Réalisation et distribution non autorisées par le périmètre « spécification seulement » ; clés et pièces privées hors cloud | openspec/changes/protect-legal-document-deliveries/tasks.md:3 ; propriétaire sur demande distincte, sans condition supplémentaire pour BB-04 |

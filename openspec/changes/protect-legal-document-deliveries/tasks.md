@@ -4,7 +4,7 @@
 
 ## 1. Préparation future, exclusivement synthétique
 
-- [ ] 1.1 Définir formats, filigrane, critères de lisibilité, pseudo-identifiant non nominatif et politique de conservation ; récupérer le contrat BB-01/BB-07 sans changer leurs tâches.
+- [x] 1.1 Définir formats, filigrane, critères de lisibilité, pseudo-identifiant non nominatif et politique de conservation ; contrat préparatoire dans `design.md` (30/12), sans réalisation ni modification de BB-01/BB-07.
 - [ ] 1.2 Évaluer les outils PDF/OpenPGP maintenus ; épingler versions et paramètres, utiliser clés de fixture éphémères, aucune clé réelle.
 - [ ] 1.3 Implémenter copie immuable → filigrane → contrôles PDF/privacy → signature détachée → vérification → enveloppe chiffrée ; gérer sorties privées atomiques, refus et nettoyage.
 - [ ] 1.4 Tester plusieurs pages, original signé inchangé, altération, mauvaise clé, révocation/expiration, récupération, absence de données dans logs et artefacts, non-contournement des gates.
