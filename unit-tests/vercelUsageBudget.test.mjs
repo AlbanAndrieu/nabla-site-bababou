@@ -311,3 +311,12 @@ test("le CLI refuse une date de fraîcheur normalisée depuis un jour inexistant
 	assert.equal(result.status, 2);
 	assert.equal(result.stdout, "");
 });
+
+test("ne confond pas une métrique Inactive CPU avec Active CPU", () => {
+	const result = analyzeUsage({
+		period,
+		services: [{ name: "Inactive CPU", usage: 1, unit: "hours" }],
+	});
+	assert.equal(result.status, "NOT_MEASURED");
+	assert.equal(result.reason, "active-cpu-not-present");
+});

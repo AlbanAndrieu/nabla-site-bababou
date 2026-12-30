@@ -8,7 +8,8 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const CPU_QUOTA_HOURS = 4;
-const CPU_NAME = /(?:fluid[\s_-]*)?(?:active[\s_-]*cpu|cpu[\s_-]*active)/i;
+const CPU_NAME =
+	/(?:^|[^a-z0-9])(?:fluid[\s_-]*)?(?:active[\s_-]*cpu|cpu[\s_-]*active)(?=$|[^a-z0-9])/i;
 
 function numeric(value) {
 	if (typeof value === "number")

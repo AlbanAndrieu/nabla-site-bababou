@@ -112,3 +112,11 @@ réversibles consignés dans la conception, sans activation du chantier.
 30 février en mars. Le test négatif du CLI échoue avant et passe après
 comparaison avec la date UTC normalisée ; aucun calendrier implicite, aucun
 changement du seuil de fraîcheur. Contrats FinOps : 18 PASS hors ligne.
+
+
+## Amélioration cohérente BB-08 — nom de métrique
+
+La sous-chaîne « active cpu » acceptait « Inactive CPU » et produisait un
+verdict OK sans consommation Active CPU. Régression rouge puis verte :
+frontières alphanumériques explicites, formats Fluid/Active CPU et
+séparateurs existants conservés. Contrats FinOps : 19 PASS hors ligne.
