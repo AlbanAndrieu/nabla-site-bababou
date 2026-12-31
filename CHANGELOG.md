@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.3](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.34.2...v0.34.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **security:** BB-02 — remédiations SCA compatibles et garde hors ligne ([#376](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/376)) ([060c605](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/060c605831180334f17c2b5027d3b4bb8840999c)), closes [#375](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/375)
+
 ## [0.34.2](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.34.1...v0.34.2) (2026-12-31)
 
 
