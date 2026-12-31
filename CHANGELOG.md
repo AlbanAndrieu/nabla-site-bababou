@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.2](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.34.1...v0.34.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **security:** renforcer l'audit SRI des pages historiques ([#374](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/374)) ([13b59dc](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/13b59dcc329ebb5805de04a3a92692339ed0cd8e))
+
 ## [0.34.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.34.0...v0.34.1) (2026-12-30)
 
 
