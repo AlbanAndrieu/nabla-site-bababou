@@ -21,19 +21,38 @@ jobs:
       github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # The default token only reads metadata; mutations require the dedicated App.
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
+      pull-requests: read
     steps:
       - name: Read Dependabot metadata
         id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
-      - name: Create release App token
-        id: app-token
+      # Dependabot runs can see Dependabot secrets, not ordinary Actions secrets.
+      # Never substitute a different token or weaken the required checks.
+      - name: Resolve release credential policy
+        id: release_credentials
         if: >-
           steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
           steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        env:
+          RELEASE_APP_CLIENT_ID_CONFIGURED: ${{ vars.RELEASE_APP_CLIENT_ID != '' }}
+          RELEASE_APP_PRIVATE_KEY_CONFIGURED: ${{ secrets.RELEASE_APP_PRIVATE_KEY != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${RELEASE_APP_CLIENT_ID_CONFIGURED}" == "true" && "${RELEASE_APP_PRIVATE_KEY_CONFIGURED}" == "true" ]]; then
+            echo "enabled=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "::warning::Release App credentials unavailable in Dependabot context; auto-merge is not armed. Required checks remain unchanged."
+            echo "enabled=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Create release App token
+        id: app-token
+        if: steps.release_credentials.outputs.enabled == 'true'
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}

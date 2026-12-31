@@ -55,6 +55,23 @@ test("remediation opens an issue before attempting a bounded deterministic fix",
 	assert.match(workflow, /unexpected-deletion/);
 });
 
+test("remediation detects staged and unstaged deletions without a pipefail race", async () => {
+	const workflow = await readFile(workflowUrl, "utf8");
+
+	assert.match(
+		workflow,
+		/deleted_files="\$\(git diff HEAD --name-only --diff-filter=D\)"/,
+	);
+	assert.match(
+		workflow,
+		/if \[\[ -n "\$\{deleted_files\}" \]\]; then[\s\S]*?reason=unexpected-deletion/,
+	);
+	assert.doesNotMatch(
+		workflow,
+		/git diff[^\n]*--diff-filter=D[^\n]*\|\s*grep -q/,
+	);
+});
+
 test("an automatic PR requires a converged diff and both strict agent gates", async () => {
 	const workflow = await readFile(workflowUrl, "utf8");
 	const fixIndex = workflow.indexOf("scripts/agent-quality-gate.sh --fix");
