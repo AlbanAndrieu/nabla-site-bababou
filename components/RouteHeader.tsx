@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ThemeControl } from "@/components/SiteDisplayControls";
+import SiteSearch from "@/components/SiteSearch";
 import Container from "@/components/ui/Container";
 import Icon from "@/components/ui/Icon";
 import { type AppLocale, routing } from "@/i18n/routing";
@@ -86,6 +87,7 @@ export default function RouteHeader() {
 					</nav>
 				) : null}
 				<div className={styles.utilities}>
+					<SiteSearch key={locale} locale={locale} />
 					<a
 						className={styles.utility}
 						href="/feed.xml"
@@ -99,6 +101,8 @@ export default function RouteHeader() {
 						className={styles.utility}
 						href={homeHref}
 						aria-label={t("home")}
+						title={t("home")}
+						prefetch={false}
 						aria-current={parts.length === 0 ? "page" : undefined}
 					>
 						<Icon name="home" />

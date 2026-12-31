@@ -17,7 +17,7 @@ test("shared runtime and test toolchain versions remain internally aligned", asy
 	assert.equal(pkg.engines.npm, ">=12.2.0 <13");
 
 	for (const [name, version] of Object.entries({
-		next: "16.5.0",
+		next: "16.5.3",
 		"next-intl": "^4.16.3",
 		react: "^19.3.1",
 		"react-dom": "^19.3.1",

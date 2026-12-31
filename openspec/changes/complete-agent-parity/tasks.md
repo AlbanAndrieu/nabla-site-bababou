@@ -23,6 +23,15 @@ Cible propriétaire : seul le contenu diffère ; UI/UX, pipeline, scans, normes,
 - [ ] 1b.7 Skills et instructions : skills Nabla propres à Alban (`nabla-ci-debug`, `nabla-pr`, `nabla-quality`, `nabla-review`, `nabla-roadmap-loop`, `biome`…) contre `roadmap-local-first`, `quality-follow-up`, `liteparse` ; `AGENTS.md`, `.github/copilot-instructions*.md`, `.github/mcp.json` ; `protect-family-privacy` reste propre à Bababou. Fait le 24/12 : `nabla-review`, `frontend-design` et `web-design-guidelines` identiques, `roadmap-local-first` relié à la passe canonique. Lot candidat du 24/12 : plan par capacités local/cloud, recettes SSH parquées, triage Quality + Node 24. 30/12 : chevauchement des PR corrigé dans le triage natif pour les chemins UTF-8, les retours à la ligne et les sources de renommage ; 53 tests Python PASS hors ligne. Reste : skills de qualité, de PR et de CI, `AGENTS.md`, instructions Copilot, et le moteur de passe (`pass_triage.py`, `agent-pass-triage.py`) à remplacer par celui de nabla-openclaw après parité.
 - [ ] 1b.8 Fonctions : WebMCP (Alban #423) suit BB-12 après validation propriétaire de la liste d'outils ; pas d'authentification Keycloak sur Bababou sans décision.
 
+## 1c. Convergence technique bidirectionnelle (31/12/2026)
+
+- [ ] 1c.1 [BB-02/BB-10] Recevoir le lot #376 sur les SHA exacts : Next et eslint-config-next 16.5.3 (#464), contrastes et état actif (#468), recherche locale à quatre langues et premier Échap (#467/#461), matcher identique ; tar OpenSpec 8.2.3 déjà aligné (#465). Tests de contrat locaux ; recette navigateur/Preview/production indépendante NOT_RUN jusqu'à preuve.
+- [ ] 1c.2 [BB-10] Comparer les normes `biome.json`, ESLint, TypeScript, Playwright, Next, just/mise et lockfiles ; supprimer divergences non justifiées sans uniformiser la compatibilité Node en force ; conserver règles privacy et les quatre langues.
+- [ ] 1c.3 [BB-02] Poursuivre 1b.4–1b.5 : parity CI/scanners et remonter la garde des credentials Dependabot de #376 dans Alban (#466), éviter les permissions élargies, preuves exactes.
+- [ ] 1c.4 [BB-10] Comparer composants de navigation, thèmes, accessibilité et tests ; reprendre les fonctionnalités génériques restantes avec catalogue de contenu propre ; WebMCP selon BB-12 et pas de mise en ligne de sources privées.
+- [ ] 1c.5 [BB-10] Converger les skills qualité/PR/CI et instructions AGENTS/CLAUDE/Copilot via OpenClaw canonique ; mise à jour lors de chaque PR de parité, réutiliser 1b.7, ne pas dupliquer moteur ni politiques privées.
+- [ ] 1c.6 [BB-10] Produire un reçu de parité bidirectionnelle (SHA, matrice IDENTIQUE/À_CONVERGER/EXCEPTION_JUSTIFIÉE, tests, résiduel) via le contrat OpenClaw existant ; garder les tâches ouvertes tant que les deux dépôts n'ont pas la preuve.
+
 ## 2. Validation et clôture
 
 - [ ] 2.1 Valider le changement `openspec validate complete-agent-parity --strict` avec CLI local épinglé, puis portes natives au SHA exact.

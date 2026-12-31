@@ -1,4 +1,6 @@
 .header {
+	/* Same focus contrast as Site Alban; inherited by theme and search controls. */
+	--ui-focus-ring: var(--ui-link);
 	border-bottom: 1px solid var(--ui-border);
 	background: var(--ui-surface-muted);
 	color: var(--ui-text-primary);
@@ -57,9 +59,10 @@
 	flex-wrap: wrap;
 }
 
+.utility[aria-current="page"],
 .language[aria-current="true"] {
 	background: var(--ui-surface);
-	box-shadow: inset 0 -2px 0 currentColor;
+	box-shadow: inset 0 -3px var(--ui-link);
 }
 
 .utility:hover,

@@ -31,6 +31,36 @@
 			"title": "Diese Seite wurde nicht gefunden",
 			"description": "Die Adresse ist möglicherweise veraltet oder die Seite wurde verschoben. Kehren Sie zur Startseite zurück, um weiterzusurfen.",
 			"backHome": "Zur Startseite"
+		},
+		"search": {
+			"open": "Suchen",
+			"title": "Öffentliche Seiten suchen",
+			"close": "Schließen",
+			"label": "Suche",
+			"empty": "Suchbegriff eingeben",
+			"count": "{count, plural, =0 {Keine Ergebnisse} one {# Ergebnis} other {# Ergebnisse}}",
+			"pages": {
+				"contact": {
+					"title": "Kontakt",
+					"description": "Kontaktinformationen und Kontaktmöglichkeiten"
+				},
+				"link": {
+					"title": "Links",
+					"description": "Öffentliche Links und Ressourcen"
+				},
+				"email": {
+					"title": "E-Mail",
+					"description": "Kontaktinformationen per E-Mail"
+				},
+				"central-authorities": {
+					"title": "Zentrale Behörden",
+					"description": "Allgemeine Informationen über zentrale Behörden"
+				},
+				"nre": {
+					"title": "Umgangsrecht",
+					"description": "Allgemeine Informationen zum Umgangsrecht"
+				}
+			}
 		}
 	}
 }

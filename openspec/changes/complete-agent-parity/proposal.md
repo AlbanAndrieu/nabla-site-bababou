@@ -8,6 +8,7 @@ Migrer les résidus BB-10, PT-01 depuis la [roadmap canonique](../../../docs/roa
 
 - BB-10/PT-01 : Parité du triage.
 - BB-10 : Mesures et modularisation.
+- BB-10/BB-02 : convergence technique bidirectionnelle Site Alban et Site Bababou (pile, structure, UI/UX, fonctionnalités génériques, qualité, sécurité, CI, scripts et agents) avec écarts justifiés, pas de duplication des contenus.
 
 ## Capabilities
 
@@ -21,7 +22,7 @@ Aucune (initialisation OpenSpec).
 
 ## Impact
 
-Contrats et tâches exclusivement ; les décisions, statuts et preuves historiques restent dans la roadmap. Aucun accès aux documents privés, changement de contenu, WAF/forfait, exposition ou publication implicites.
+Contrats, tâches et lots de convergence vérifiables ; les décisions, statuts et preuves historiques restent dans la roadmap. Aucun accès aux documents privés, changement de contenu, WAF/forfait, exposition ou publication implicites.
 
 ## PT-01/R2 — architecture des passes (25/12/2026)
 

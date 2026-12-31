@@ -31,6 +31,36 @@
 			"title": "Denne siden finnes ikke",
 			"description": "Adressen kan være utdatert, eller siden kan ha blitt flyttet. Gå tilbake til forsiden for å fortsette.",
 			"backHome": "Tilbake til forsiden"
+		},
+		"search": {
+			"open": "Søk",
+			"title": "Søk på offentlige sider",
+			"close": "Lukk",
+			"label": "Søk",
+			"empty": "Skriv inn et søkeord",
+			"count": "{count, plural, =0 {Ingen treff} one {# treff} other {# treff}}",
+			"pages": {
+				"contact": {
+					"title": "Kontakt",
+					"description": "Kontaktinformasjon og kontaktmuligheter"
+				},
+				"link": {
+					"title": "Lenker",
+					"description": "Offentlige lenker og ressurser"
+				},
+				"email": {
+					"title": "E-post",
+					"description": "Kontaktinformasjon via e-post"
+				},
+				"central-authorities": {
+					"title": "Sentralmyndigheter",
+					"description": "Generell informasjon om sentralmyndigheter"
+				},
+				"nre": {
+					"title": "Samværsrett",
+					"description": "Generell informasjon om samværsrett"
+				}
+			}
 		}
 	}
 }

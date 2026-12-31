@@ -88,7 +88,10 @@ test("analytics and devtools use external/platform integration instead of unused
 		legacyTestScript,
 		/@vercel\/(?:analytics|speed-insights)/,
 	);
-	assert.match(nextInstructions, /Next\.js[^\n]*16\.5\.0/);
+	assert.ok(packageJson.dependencies?.next);
+	assert.ok(
+		nextInstructions.includes(`Next.js ${packageJson.dependencies.next} /`),
+	);
 	assert.doesNotMatch(
 		nextInstructions,
 		/cd app|vercel deploy|app\/package\.json/,

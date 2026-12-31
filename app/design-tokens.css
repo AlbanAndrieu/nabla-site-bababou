@@ -6,7 +6,7 @@
 	--ui-surface-card: var(--bg-card, #fff);
 	--ui-text-primary: var(--text-primary, #1e293b);
 	--ui-text-secondary: var(--text-secondary, #475569);
-	--ui-text-muted: var(--text-muted, #64748b);
+	--ui-text-muted: var(--text-muted, #58677b);
 	--ui-border: var(--border-color, #dee2e6);
 	--ui-link: var(--link-color, #0b5ed7);
 	--ui-link-hover: var(--link-hover, #0056b3);
