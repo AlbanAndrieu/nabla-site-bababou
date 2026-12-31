@@ -14,9 +14,14 @@
 
 ## Harmonisation UX/UI exhaustive (parité Alban ↔ Bababou)
 
-- [ ] Inventorier toutes les routes et locales du site ; identifier les exceptions historiques et protégées (aucune modification de contenu privé).
+- [x] Inventorier les gabarits App Router et les quatre locales à partir du catalogue canonique ; distinguer les routes de revue, la page d'accueil historique, les frontières d'accès et les flux de transaction. Inventaire local JSON, aucun contenu de page lu.
+- [ ] Compléter la réception manuelle des anciennes URL HTML, redirections, 404/print et exceptions protégées ; le nombre de fichiers HTML ne prouve ni une URL servie ni une autorisation.
 - [ ] Uniformiser le shell, menus, fil d'Ariane, thème clair/sombre/auto, états actifs et focus ; conserver les routes canoniques et les identités visuelles.
 - [ ] Auditer/corriger cartes, titres, liens, tableaux, formulaires, filtres et graphes sur chaque page ; contraste texte 4,5:1, graphes 3:1, cible 44 px nominale.
 - [ ] Ajouter et exécuter des scénarios Playwright/axe par route et locale, 320/390/768/1024/1440 px, zoom 200 %, thèmes opposés au système, clavier, animation réduite et impression.
 - [ ] Vérifier les budgets de performance, SEO, liens, protection des données et régressions ; conserver les contrôles Quality et sécurité natifs.
 - [ ] Enregistrer les reçus au SHA exact par page, avec exceptions motivées et résultats attendus/observés ; ne clôturer que les pages réellement reçues. L3/Preview restent NOT_RUN sans preuve.
+
+### Lot inventaire natif (BB-09)
+
+`node --import tsx scripts/ux-route-inventory.ts` produit le registre local sans requête réseau. Les variantes sont NOT_RUN tant qu'une recette réelle n'a pas été effectuée. Ne pas joindre l'inventaire brut ni les reçus privés à une PR ; utiliser exclusivement les comptages agrégés et les gabarits publics approuvés.
