@@ -129,3 +129,32 @@ test("shared light and dark theme text tokens meet WCAG AA contrast", async () =
 	assertThemeTextContrast(manualLight, "manual light");
 	assertThemeTextContrast(manualDark, "manual dark");
 });
+
+test("shared muted text and header links meet AA on body, card and muted surfaces", async () => {
+	for (const path of ["public/theme.css", "app/native-theme.css"]) {
+		const css = await readFile(new URL(`../${path}`, import.meta.url), "utf8");
+		for (const selector of [
+			":root",
+			'html[data-theme="light"]',
+			'html[data-theme="dark"]',
+		]) {
+			const variables = hexVariables(selectorBlock(css, selector));
+			for (const background of ["bg-primary", "bg-secondary", "bg-card"]) {
+				for (const foreground of [
+					"text-primary",
+					"text-secondary",
+					"text-muted",
+					"link-color",
+					"link-hover",
+				]) {
+					requireAa(
+						variables,
+						foreground,
+						background,
+						`${path} ${selector} ${foreground}/${background}`,
+					);
+				}
+			}
+		}
+	}
+});

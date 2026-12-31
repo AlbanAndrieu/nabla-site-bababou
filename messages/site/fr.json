@@ -31,6 +31,36 @@
 			"title": "Cette page est introuvable",
 			"description": "L’adresse est peut-être obsolète ou la page a été déplacée. Retournez à l’accueil pour poursuivre votre navigation.",
 			"backHome": "Retour à l’accueil"
+		},
+		"search": {
+			"open": "Rechercher",
+			"title": "Rechercher une page publique",
+			"close": "Fermer",
+			"label": "Recherche",
+			"empty": "Saisir un mot-clé",
+			"count": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+			"pages": {
+				"contact": {
+					"title": "Contact",
+					"description": "Coordonnées et moyens de contact"
+				},
+				"link": {
+					"title": "Liens",
+					"description": "Liens et ressources publiques"
+				},
+				"email": {
+					"title": "E-mail",
+					"description": "Informations de contact par e-mail"
+				},
+				"central-authorities": {
+					"title": "Autorités centrales",
+					"description": "Informations générales sur les autorités centrales"
+				},
+				"nre": {
+					"title": "Droit de visite",
+					"description": "Informations générales sur le droit de visite"
+				}
+			}
 		}
 	}
 }

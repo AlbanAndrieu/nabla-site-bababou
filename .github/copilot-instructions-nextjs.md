@@ -5,7 +5,7 @@ Use `/AGENTS.md` as the canonical repository policy.
 ## Current application
 
 - App Router lives at repository-root `app/`; there is no nested application package.
-- Next.js 16.5.0 / React 19 / TypeScript / `next-intl`.
+- Next.js 16.5.3 / React 19 / TypeScript / `next-intl`.
 - GitHub CI uses `.nvmrc` Node `26.13.1`; Mise intentionally defaults to Node `24` locally for Claude compatibility; package engine stays `>=24.15.0 <25 || >=26.0.0 <27`. Vercel production currently uses its supported Node 24.x runtime, which remains an explicit compatibility target; npm is `>=12.2.0 <13`.
 - First-class locales: `fr`, `en`, `de`, `no`; French is the unprefixed default on migrated routes.
 - Vercel Git Integration owns deployment; no local Vercel CLI dependency or wrapper is expected.

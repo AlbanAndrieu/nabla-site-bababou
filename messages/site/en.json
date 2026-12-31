@@ -31,6 +31,36 @@
 			"title": "This page is missing",
 			"description": "The address may be outdated or the page may have moved. Return to the homepage to continue browsing.",
 			"backHome": "Back to home"
+		},
+		"search": {
+			"open": "Search",
+			"title": "Search public pages",
+			"close": "Close",
+			"label": "Search",
+			"empty": "Enter a keyword",
+			"count": "{count, plural, =0 {No results} one {# result} other {# results}}",
+			"pages": {
+				"contact": {
+					"title": "Contact",
+					"description": "Contact information and channels"
+				},
+				"link": {
+					"title": "Links",
+					"description": "Public links and resources"
+				},
+				"email": {
+					"title": "Email",
+					"description": "Email contact information"
+				},
+				"central-authorities": {
+					"title": "Central authorities",
+					"description": "General information about central authorities"
+				},
+				"nre": {
+					"title": "Visitation rights",
+					"description": "General information about visitation rights"
+				}
+			}
 		}
 	}
 }

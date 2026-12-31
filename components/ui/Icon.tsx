@@ -4,6 +4,7 @@
  * The HTML archives retain their original Font Awesome dependencies.
  */
 const PATHS = {
+	search: ["M10.5 3a7.5 7.5 0 1 0 0 15a7.5 7.5 0 0 0 0-15z", "m16 16 5 5"],
 	home: ["M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"],
 	"arrow-left": ["M19 12H5", "M12 5l-7 7 7 7"],
 	"arrow-right": ["M5 12h14", "M12 5l7 7-7 7"],

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { constants } from "node:fs";
-import { access, readFile } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 
 type RenovateRule = {
@@ -193,3 +196,117 @@ test("Dependabot auto-merge requires semver patch/minor and enforced checks", as
 	assert.match(workflow, /steps.app-token.outputs.token/);
 	assert.doesNotMatch(workflow, /pull_request_target/);
 });
+
+test("Dependabot auto-merge does not request an App token without both credentials", async () => {
+	const workflow = await readFile(
+		".github/workflows/dependabot-automerge.yml",
+		"utf8",
+	);
+	assert.match(
+		workflow,
+		/RELEASE_APP_CLIENT_ID_CONFIGURED: \$\{\{ vars\.RELEASE_APP_CLIENT_ID != '' \}\}/,
+	);
+	assert.match(
+		workflow,
+		/RELEASE_APP_PRIVATE_KEY_CONFIGURED: \$\{\{ secrets\.RELEASE_APP_PRIVATE_KEY != '' \}\}/,
+	);
+	assert.match(
+		workflow,
+		/id: release_credentials[\s\S]*?version-update:semver-patch[\s\S]*?version-update:semver-minor/,
+	);
+	assert.match(
+		workflow,
+		/id: app-token\s+if: steps\.release_credentials\.outputs\.enabled == 'true'/,
+	);
+	assert.match(workflow, /steps\.app-token\.outcome == 'success'/);
+	assert.match(
+		workflow,
+		/GH_TOKEN: \$\{\{ steps\.app-token\.outputs\.token \}\}/,
+	);
+	assert.doesNotMatch(
+		workflow,
+		/(?:GH_TOKEN|GITHUB_TOKEN):.*(?:secrets\.GITHUB_TOKEN|github\.token)/,
+	);
+	assert.doesNotMatch(workflow, /^\s*(?:contents|pull-requests): write\s*$/m);
+	assert.doesNotMatch(
+		workflow,
+		/continue-on-error|actions\/checkout|pull_request_target/,
+	);
+});
+
+for (const [clientId, privateKey] of [
+	[false, false],
+	[true, false],
+	[false, true],
+	[true, true],
+] as const) {
+	test(`Dependabot credential preflight: client=${clientId}, key=${privateKey}`, async (t) => {
+		const workflow = await readFile(
+			".github/workflows/dependabot-automerge.yml",
+			"utf8",
+		);
+		const step = workflow
+			.split("      - name: Resolve release credential policy\n")[1]
+			?.split("\n      - name:")[0];
+		const script = step?.split("        run: |\n")[1];
+		assert.ok(script, "missing credential preflight");
+		const dir = await mkdtemp(join(tmpdir(), "dependabot-credentials-"));
+		t.after(() => rm(dir, { recursive: true, force: true }));
+		const output = join(dir, "output");
+		const result = spawnSync("bash", ["-c", script], {
+			env: {
+				PATH: process.env.PATH,
+				GITHUB_OUTPUT: output,
+				RELEASE_APP_CLIENT_ID_CONFIGURED: String(clientId),
+				RELEASE_APP_PRIVATE_KEY_CONFIGURED: String(privateKey),
+			},
+			encoding: "utf8",
+		});
+		assert.equal(result.status, 0, result.stderr);
+		assert.equal(
+			await readFile(output, "utf8"),
+			`enabled=${clientId && privateKey}\n`,
+		);
+		if (clientId && privateKey) {
+			assert.doesNotMatch(result.stdout, /::warning::/);
+		} else {
+			assert.match(result.stdout, /::warning::.*auto-merge is not armed/);
+		}
+	});
+}
+
+// Offline regression floor for the lockfile fixes tested on 31/12/2026.
+// npm audit still owns the live advisory list, including unresolved OpenCommit.
+for (const [name, major, minor, patch] of [
+	["semver", 6, 3, 2],
+	["js-yaml", 4, 3, 3],
+	["zod", 4, 6, 6],
+] as const) {
+	test(`resolved ${name} ${major}.x does not regress below ${major}.${minor}.${patch}`, async () => {
+		const lock = JSON.parse(await readFile("package-lock.json", "utf8")) as {
+			packages: Record<string, { version?: string }>;
+		};
+		for (const [location, entry] of Object.entries(lock.packages)) {
+			if (
+				!location.endsWith(`/node_modules/${name}`) &&
+				location !== `node_modules/${name}`
+			) {
+				continue;
+			}
+			const version = entry.version;
+			assert.ok(version, `missing version: ${location}`);
+			// A prerelease at the fixed version is not a received security patch.
+			const match = /^(\d+)\.(\d+)\.(\d+)(-[^+]+)?(?:\+.+)?$/.exec(version);
+			assert.ok(match, `invalid locked version: ${location}@${version}`);
+			if (Number(match[1]) !== major) continue;
+			const resolvedMinor = Number(match[2]);
+			const resolvedPatch = Number(match[3]);
+			assert.ok(
+				resolvedMinor > minor ||
+					(resolvedMinor === minor &&
+						(resolvedPatch > patch || (resolvedPatch === patch && !match[4]))),
+				`security regression: ${location}@${version}`,
+			);
+		}
+	});
+}

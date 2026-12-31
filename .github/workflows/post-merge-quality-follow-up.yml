@@ -217,7 +217,10 @@ jobs:
             exit 0
           fi
 
-          if git diff --name-only --diff-filter=D | grep -q .; then
+          # Compare the complete worktree to HEAD, including staged deletions.
+          # Capture git's status before testing; grep -q with pipefail can miss deletions.
+          deleted_files="$(git diff HEAD --name-only --diff-filter=D)"
+          if [[ -n "${deleted_files}" ]]; then
             echo "auto_fix=false" >> "$GITHUB_OUTPUT"
             echo "reason=unexpected-deletion" >> "$GITHUB_OUTPUT"
             echo "::warning::A deterministic pass deleted a file; automatic remediation refuses destructive output."
