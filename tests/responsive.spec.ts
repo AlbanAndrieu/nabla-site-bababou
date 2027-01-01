@@ -99,7 +99,8 @@ test.describe("Native Next chrome", () => {
 				const languages = page.locator("#route-header-locale a");
 				await expect(languages).toHaveCount(4);
 				const controls = page.locator(
-					"header a:not(.skip-to-main), header button",
+					// A closed native dialog contains controls that must not be visible.
+					"header a:not(.skip-to-main):not(dialog *), header button:not(dialog *)",
 				);
 				for (const control of await controls.all()) {
 					await expect(control).toBeVisible();
@@ -112,6 +113,29 @@ test.describe("Native Next chrome", () => {
 						viewportMetrics.clientWidth + 1,
 					);
 				}
+
+				// Do not hide unexpected header regressions with a :visible filter.
+				// Exercise the modal in its own state, including focus restoration.
+				const searchTrigger = page.locator('header button[aria-haspopup="dialog"]');
+				await expect(searchTrigger).toHaveCount(1);
+				const searchDialog = page.locator("header dialog");
+				await expect(searchDialog).toHaveCount(1);
+				await expect(searchDialog).not.toBeVisible();
+				await searchTrigger.click();
+				await expect(searchDialog).toBeVisible();
+				const searchInput = searchDialog.getByRole("searchbox");
+				const closeSearch = searchDialog.getByRole("button");
+				await expect(searchInput).toBeFocused();
+				for (const control of [searchInput, closeSearch]) {
+					await expect(control).toBeVisible();
+					const box = await control.boundingBox();
+					expect(Math.min(box?.height ?? 0, box?.width ?? 0)).toBeGreaterThanOrEqual(44);
+					expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+					expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(viewportMetrics.clientWidth + 1);
+				}
+				await closeSearch.click();
+				await expect(searchDialog).not.toBeVisible();
+				await expect(searchTrigger).toBeFocused();
 
 				const socialLinks = page.locator(
 					'footer[role="contentinfo"] a.social-link',
