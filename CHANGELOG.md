@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.1](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.35.0...v0.35.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **security:** BB-02/BB-10 — précontrôle HTTP commun et tests offline ([#378](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/378)) ([26b6597](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/26b6597048c9ec027bed1b3a355441ace74211da))
+
 # [0.35.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.34.3...v0.35.0) (2027-01-01)
 
 
