@@ -51,6 +51,7 @@
 }
 
 .dialog button {
+	min-width: 44px;
 	min-height: 44px;
 	padding: 0.5rem;
 	background: var(--ui-surface-muted);

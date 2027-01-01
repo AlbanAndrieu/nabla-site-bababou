@@ -74,3 +74,13 @@ test("search is local-only, bounded and closes with the first Escape", async () 
 	assert.match(source, /prefetch=\{false\}/);
 	assert.doesNotMatch(source, /\bfetch\(|localStorage|sendBeacon|\/api\//);
 });
+
+test("search pointer activation restores focus to its explicit trigger", async () => {
+	const source = await readFile(
+		new URL("../components/SiteSearch.tsx", import.meta.url),
+		"utf8",
+	);
+	assert.match(source, /open\(event\.currentTarget\)/);
+	assert.match(source, /trigger \?\?/);
+	assert.match(source, /opener\.current\?\.focus\(\)/);
+});

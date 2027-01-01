@@ -17,12 +17,13 @@ export default function SiteSearch({ locale }: { locale: AppLocale }) {
 	const opener = useRef<HTMLElement | null>(null);
 	const [query, setQuery] = useState("");
 
-	const open = useCallback(() => {
+	const open = useCallback((trigger?: HTMLElement) => {
 		if (dialog.current?.open) return;
 		opener.current =
-			document.activeElement instanceof HTMLElement
+			trigger ??
+			(document.activeElement instanceof HTMLElement
 				? document.activeElement
-				: null;
+				: null);
 		dialog.current?.showModal();
 		input.current?.focus();
 	}, []);
@@ -53,7 +54,7 @@ export default function SiteSearch({ locale }: { locale: AppLocale }) {
 			<button
 				className={styles.trigger}
 				type="button"
-				onClick={open}
+				onClick={(event) => open(event.currentTarget)}
 				aria-label={t("open")}
 				title={t("open")}
 				aria-haspopup="dialog"
