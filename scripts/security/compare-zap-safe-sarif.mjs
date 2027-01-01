@@ -3,9 +3,9 @@
  * No hostnames, file paths, free-form messages or HTTP evidence in output.
  * Differences are evidence to investigate, NOT confirmed remediations.
  */
-import { lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { readBoundedSecurityText } from "./read-security-evidence.mjs";
 import { parseSafeZapSarif } from "./zap-safe-evidence.mjs";
 
 const MAX_BYTES = 1_000_000;
@@ -53,11 +53,7 @@ export function compareSafeZapReports(before, after) {
 }
 
 function readMinimized(path) {
-	const stat = lstatSync(path);
-	if (!stat.isFile() || stat.size === 0 || stat.size > MAX_BYTES) {
-		throw new Error("INVALID_MINIMIZED_SARIF");
-	}
-	return JSON.parse(readFileSync(path, "utf8"));
+	return JSON.parse(readBoundedSecurityText(path, MAX_BYTES));
 }
 
 function main(argv) {

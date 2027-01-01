@@ -4,9 +4,9 @@
  * ONLY numeric plugin IDs, numeric alertRef variants, severity and counts.
  * No URL, URI, headers, response, cookie, title, payload or person is emitted.
  */
-import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { readBoundedSecurityText } from "./read-security-evidence.mjs";
 
 import {
 	collectZapFindings,
@@ -64,11 +64,8 @@ export function summarizeZapRuleReferences(report) {
 function main(args) {
 	if (args.length !== 1) throw new Error("ZAP_TRIAGE_PATH_REQUIRED");
 	const file = args[0];
-	const stat = statSync(file);
-	if (!stat.isFile() || stat.size > MAX_ZAP_INPUT_BYTES)
-		throw new Error("ZAP_TRIAGE_INPUT_BUDGET");
 	const output = summarizeZapRuleReferences(
-		JSON.parse(readFileSync(file, "utf8")),
+		JSON.parse(readBoundedSecurityText(file, MAX_ZAP_INPUT_BYTES)),
 	);
 	if (Buffer.byteLength(output, "utf8") > 16000)
 		throw new Error("ZAP_TRIAGE_OUTPUT_BUDGET");

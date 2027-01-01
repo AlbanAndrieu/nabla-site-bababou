@@ -1,8 +1,9 @@
 // Producer-side fail-closed minimization for Bababou Nuclei master scans.
 // Publish rule IDs and severity only. Never copy a finding name or matched URL.
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { readBoundedSecurityText } from "./read-security-evidence.mjs";
 
 const PUBLIC_HOSTS = new Set([
 	"www.bababou.com",
@@ -14,6 +15,7 @@ const LEVELS = Object.freeze({
 	high: "error",
 	medium: "warning",
 });
+const IGNORED_SEVERITIES = new Set(["info", "low"]);
 const MAX_INPUT_BYTES = 8_000_000;
 const MAX_FINDINGS = 1000;
 
@@ -36,19 +38,29 @@ export function sanitizeNucleiJsonl(input) {
 		) {
 			throw new Error("NUCLEI_REPORT_INVALID");
 		}
-		const severity = String(row.info.severity ?? "").toLowerCase();
-		if (!Object.hasOwn(LEVELS, severity)) continue;
+		if (typeof row.info.severity !== "string") {
+			throw new Error("NUCLEI_SEVERITY_INVALID");
+		}
+		const severity = row.info.severity.toLowerCase();
+		if (IGNORED_SEVERITIES.has(severity)) continue;
+		if (!Object.hasOwn(LEVELS, severity)) {
+			throw new Error("NUCLEI_SEVERITY_INVALID");
+		}
 		const id = row["template-id"] ?? row.templateID;
 		if (
 			typeof id !== "string" ||
-			!/^[A-Za-z0-9_.-]{1,128}$/.test(id) ||
+			id.length < 1 ||
+			id.length > 128 ||
+			/[^A-Za-z0-9_.-]/.test(id) ||
 			row.type !== "http"
 		) {
 			throw new Error("NUCLEI_FINDING_INVALID");
 		}
+		const target = row["matched-at"] ?? row.host;
+		if (typeof target !== "string") throw new Error("NUCLEI_TARGET_INVALID");
 		let url;
 		try {
-			url = new URL(row["matched-at"] ?? row.host);
+			url = new URL(target);
 		} catch {
 			throw new Error("NUCLEI_TARGET_INVALID");
 		}
@@ -85,10 +97,9 @@ export function sanitizeNucleiJsonl(input) {
 function main(args) {
 	if (args.length !== 2) throw new Error("NUCLEI_INPUT_OUTPUT_REQUIRED");
 	const [source, destination] = args;
-	const stat = statSync(source);
-	if (!stat.isFile() || stat.size > MAX_INPUT_BYTES)
-		throw new Error("NUCLEI_INPUT_SIZE_INVALID");
-	const sarif = sanitizeNucleiJsonl(readFileSync(source, "utf8"));
+	const sarif = sanitizeNucleiJsonl(
+		readBoundedSecurityText(source, MAX_INPUT_BYTES),
+	);
 	const json = JSON.stringify(sarif) + "\n";
 	if (Buffer.byteLength(json) > 1_000_000)
 		throw new Error("NUCLEI_OUTPUT_SIZE_INVALID");

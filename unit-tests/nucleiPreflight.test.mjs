@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -88,6 +94,58 @@ test("Nuclei preflight accepts only final HTTPS 2xx without access mitigation", 
 		() => verifyNucleiPreflight("200", "PRIVATE".repeat(4_000)),
 		/NUCLEI_PREFLIGHT_INVALID_INPUT/,
 	);
+});
+
+test("Nuclei preflight rejects ambiguous and mitigated successful responses", () => {
+	for (const response of [
+		"HTTP/1.1 200 Connection established\r\n\r\n",
+		"HTTP/2 403\r\n\r\nHTTP/2 200\r\n\r\n",
+		"HTTP/2 200\r\ncf-mitigated: challenge\r\n\r\n",
+		"HTTP/2 200\r\ncf-chl-out: challenge\r\n\r\n",
+		"HTTP/2 200\r\nx-vercel-challenge-token: token\r\n\r\n",
+		"HTTP/2 200\r\nproxy-authenticate: Basic\r\n\r\n",
+		"HTTP/2 200\r\nx-vercel-mitigated: none\r\nX-Vercel-Mitigated: none\r\n\r\n",
+		"HTTP/2 200\r\ncontent-type : text/html\r\n\r\n",
+		"HTTP/2 200\r\nlocation: https://vercel.com/login\r\n\r\n",
+	]) {
+		assert.throws(
+			() => verifyNucleiPreflight("200", response),
+			/NUCLEI_PREFLIGHT_/,
+		);
+	}
+});
+
+test("Nuclei preflight CLI refuses symlinks and invalid UTF-8", () => {
+	const dir = mkdtempSync(join(tmpdir(), "nuclei-preflight-"));
+	try {
+		const headers = join(dir, "headers");
+		const link = join(dir, "link");
+		writeFileSync(headers, "HTTP/2 200\r\n\r\n");
+		symlinkSync(headers, link);
+		const check = (path) =>
+			spawnSync(process.execPath, [script, "200", path], { encoding: "utf8" });
+		const linked = check(link);
+		assert.equal(linked.status, 1);
+		writeFileSync(
+			headers,
+			Buffer.concat([
+				Buffer.from("HTTP/2 200\r\nx-test: "),
+				Buffer.from([255]),
+				Buffer.from("\r\n\r\n"),
+			]),
+		);
+		const invalid = check(headers);
+		assert.equal(invalid.status, 1);
+		for (const result of [linked, invalid]) {
+			assert.equal(result.stdout, "");
+			assert.match(
+				result.stderr,
+				/^NUCLEI_PREFLIGHT_BLOCKED: incomplete coverage; scanner NOT_RUN\n$/,
+			);
+		}
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
 });
 
 test("Nuclei preflight CLI never echoes untrusted response headers", () => {
