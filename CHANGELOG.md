@@ -1,5 +1,12 @@
 # Changelog
 
+# [0.35.0](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.34.3...v0.35.0) (2027-01-01)
+
+
+### Features
+
+* **ux:** inventaire des pages et harmonisation exhaustive (BB-09) ([#377](https://github.com/AlbanAndrieu/nabla-site-bababou/issues/377)) ([1ebc999](https://github.com/AlbanAndrieu/nabla-site-bababou/commit/1ebc999b26f73a86e65d2dca995290789c077115))
+
 ## [0.34.3](https://github.com/AlbanAndrieu/nabla-site-bababou/compare/v0.34.2...v0.34.3) (2026-12-31)
 
 
