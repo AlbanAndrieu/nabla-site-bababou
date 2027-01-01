@@ -66,6 +66,7 @@ jobs:
             scripts/security/scan-run-receipt.mjs
             scripts/security/defectdojo-report-sanitizers.mjs
             scripts/security/zap-safe-report.mjs
+            scripts/security/read-security-evidence.mjs
             scripts/security/zap-raw-evidence.mjs
             scripts/security/render-zap-safe-report.mjs
             scripts/security/zap-safe-evidence.mjs

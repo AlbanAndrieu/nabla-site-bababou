@@ -28,6 +28,38 @@ l'artefact existant, jamais les traces HTTP.
 - **WHEN** la preuve validée est indisponible
 - **THEN** le statut de commit (lorsqu'il est publié) SHALL rester non réussi et les compteurs SHALL être signalés comme non mesurés. Les scans planifiés SHALL conserver leur gate d'import sans nouveau statut de commit.
 
+### Requirement: Intégrité des entrées des scanners
+
+Les CLI Nuclei et ZAP et le précontrôle HTTP SHALL partager une lecture
+bornée vérifiant le descripteur ouvert et le décodage UTF-8 strict. Les
+sorties SHALL conserver leurs limites et leurs schémas expurgés ; aucune
+erreur brute, aucun chemin privé ni donnée HTTP SHALL être exporté.
+
+#### Scenario: Source non sûre
+
+- **WHEN** la source est un lien symbolique terminal, un fichier non régulier,
+  trop volumineux ou contient des octets UTF-8 invalides
+- **THEN** la CLI SHALL refuser l'entrée sans blocage, sans produire de résultat
+  ni journal brut.
+
+### Requirement: Validation des constats Nuclei
+
+Nuclei SHALL refuser les sévérités inconnues, absentes ou non scalaires avant
+de filtrer INFO/LOW ; les constats MEDIUM/HIGH/CRITICAL SHALL conserver des
+identifiants littéraux et une cible HTTPS autorisée sans transmettre son chemin.
+
+#### Scenario: Sévérité ambiguë ou identité malformée
+
+- **WHEN** une sévérité Nuclei est absente, inconnue ou non textuelle, ou qu'un
+  constat retenu contient un identifiant ou une cible non littérale
+- **THEN** la projection SHALL échouer, jamais produire un faux rapport vide.
+
+#### Scenario: Source valide
+
+- **WHEN** un rapport conforme ne contient aucun constat retenu
+- **THEN** la projection SHALL conserver le format vide valide, sans en déduire
+  le succès ni la couverture du scan.
+
 ### Requirement: Audit des dépendances HTML épinglées
 
 L'audit des deux documents historiques approuvés SHALL analyser les

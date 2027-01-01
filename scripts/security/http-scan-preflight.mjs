@@ -1,9 +1,8 @@
 // Shared Nuclei/ZAP preflight, derived from Bababou #307.
 // Output is a constant code, never response headers or authentication material.
-import { closeSync, constants, fstatSync, openSync, readSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { TextDecoder } from "node:util";
+import { readBoundedSecurityText } from "./read-security-evidence.mjs";
 
 const MAX_HEADERS = 16_384;
 const STATUS = /^HTTP\/(?:1\.[01]|2|3)(?:\.\d+)?[ \t]+([0-9]{3})(?:[ \t]|$)/i;
@@ -103,28 +102,7 @@ export function classifyPreflight(status, raw, mode = "exact200") {
 }
 
 export function readHeaders(path) {
-	const fd = openSync(
-		path,
-		constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
-	);
-	try {
-		const info = fstatSync(fd);
-		if (!info.isFile() || info.size > MAX_HEADERS)
-			throw new Error("INVALID_INPUT");
-		const buffer = Buffer.alloc(MAX_HEADERS + 1);
-		let size = 0;
-		while (size < buffer.length) {
-			const count = readSync(fd, buffer, size, buffer.length - size, null);
-			if (!count) break;
-			size += count;
-		}
-		if (size > MAX_HEADERS) throw new Error("INVALID_INPUT");
-		return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
-			buffer.subarray(0, size),
-		);
-	} finally {
-		closeSync(fd);
-	}
+	return readBoundedSecurityText(path, MAX_HEADERS);
 }
 
 if (

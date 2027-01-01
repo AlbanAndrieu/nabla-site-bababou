@@ -84,6 +84,58 @@ test("Nuclei producer fails closed on out-of-scope hosts, schemes, credentials, 
 	);
 });
 
+test("Nuclei rejects unknown and non-scalar severity instead of returning a clean report", () => {
+	for (const severity of [
+		undefined,
+		null,
+		"",
+		"unknown",
+		"HIGH\n",
+		["high"],
+		{},
+		true,
+		3,
+	]) {
+		const row = finding();
+		row.info.severity = severity;
+		assert.throws(
+			() => sanitizeNucleiJsonl(JSON.stringify(row)),
+			/NUCLEI_SEVERITY_INVALID/,
+		);
+	}
+	for (const severity of ["info", "low"]) {
+		assert.equal(
+			sanitizeNucleiJsonl(JSON.stringify(finding(severity))).runs[0].results
+				.length,
+			0,
+		);
+	}
+	assert.equal(
+		sanitizeNucleiJsonl(JSON.stringify(finding("HIGH"))).runs[0].results.length,
+		1,
+	);
+});
+
+test("Nuclei requires literal template IDs and target strings", () => {
+	assert.throws(
+		() =>
+			sanitizeNucleiJsonl(
+				JSON.stringify({
+					...finding(),
+					"template-id": "exposure-123\n",
+				}),
+			),
+		/NUCLEI_FINDING_INVALID/,
+	);
+	assert.throws(
+		() =>
+			sanitizeNucleiJsonl(
+				JSON.stringify(finding("high", ["https://www.bababou.com/"])),
+			),
+		/NUCLEI_TARGET_INVALID/,
+	);
+});
+
 test("Nuclei CLI writes 0600 SARIF exclusively and never echoes raw evidence", () => {
 	const dir = mkdtempSync(join(tmpdir(), "nuclei-bababou-"));
 	try {

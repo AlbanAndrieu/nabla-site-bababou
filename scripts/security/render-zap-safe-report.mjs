@@ -3,9 +3,10 @@
  * Never read raw ZAP JSON; never print HTTP evidence or untrusted descriptions.
  * Retain HIGH and MEDIUM findings for safe aggregate triage.
  */
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { readBoundedSecurityText } from "./read-security-evidence.mjs";
 import { parseSafeZapSarif } from "./zap-safe-evidence.mjs";
 
 const MAX_BYTES = 1_000_000;
@@ -55,10 +56,9 @@ export function renderSafeZapSarif(report) {
 function main(args) {
 	if (args.length !== 3) throw new Error("ZAP_REPORT_PATHS_REQUIRED");
 	const [source, htmlPath, summaryPath] = args;
-	const stat = statSync(source);
-	if (!stat.isFile() || stat.size > MAX_BYTES)
-		throw new Error("ZAP_REPORT_INPUT_INVALID");
-	const output = renderSafeZapSarif(JSON.parse(readFileSync(source, "utf8")));
+	const output = renderSafeZapSarif(
+		JSON.parse(readBoundedSecurityText(source, MAX_BYTES)),
+	);
 	if (
 		Buffer.byteLength(output.html) > MAX_BYTES ||
 		Buffer.byteLength(output.summary) > MAX_BYTES

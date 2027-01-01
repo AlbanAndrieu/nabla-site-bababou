@@ -103,6 +103,7 @@ test("ZAP Production derives HTML solely from minimized SARIF and retains the pr
 	assert.ok(producer > 0 && renderer > producer && artifact > renderer);
 	assert.match(production, /scripts\/security\/render-zap-safe-report\.mjs/);
 	assert.match(production, /scripts\/security\/zap-safe-evidence\.mjs/);
+	assert.match(production, /scripts\/security\/read-security-evidence\.mjs/);
 	assert.match(production, /zap-production-safe\.sarif/);
 	assert.match(production, /zap-production-safe\.html/);
 	assert.match(production, /zap-production-summary\.md/);

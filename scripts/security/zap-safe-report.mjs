@@ -1,9 +1,10 @@
 // Fail-closed producer-side minimization: never upload a raw ZAP report.
 // Keep Bababou's MEDIUM and HIGH findings (unlike the Alban HIGH-only collector).
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { sanitizeZap } from "./defectdojo-report-sanitizers.mjs";
+import { readBoundedSecurityText } from "./read-security-evidence.mjs";
 
 import {
 	collectZapFindings,
@@ -33,12 +34,8 @@ function main(args) {
 	if (args.length !== 2)
 		throw new Error("Expected exactly input and output paths");
 	const [source, target] = args;
-	const inputStat = statSync(source);
-	if (!inputStat.isFile() || inputStat.size > MAX_ZAP_INPUT_BYTES) {
-		throw new Error("ZAP input exceeds size budget");
-	}
 	const report = minimizeZapProducerReport(
-		JSON.parse(readFileSync(source, "utf8")),
+		JSON.parse(readBoundedSecurityText(source, MAX_ZAP_INPUT_BYTES)),
 	);
 	const output = JSON.stringify(report) + "\n";
 	if (Buffer.byteLength(output) > MAX_OUTPUT_BYTES) {
