@@ -2,7 +2,7 @@
 
 Mode d'emploi de la chaîne privée. Spécification : [classify-source-documents](../../openspec/changes/classify-source-documents/design.md). Règles de confidentialité : [protect-family-privacy](../../.agents/skills/protect-family-privacy/SKILL.md).
 
-À lancer sur un poste de confiance du réseau local, jamais en CI. Les résultats vont dans `.redaction-work/documents/`, ignoré par Git et réservé au propriétaire du compte. La console n'affiche que des compteurs et des identifiants neutres.
+Les opérations sur documents réels sont à lancer sur un poste de confiance du réseau local, jamais en CI. Seuls les tests synthétiques sont autorisés dans Quality. Les résultats vont dans `.redaction-work/documents/`, ignoré par Git et réservé au propriétaire du compte. La console n'affiche que des compteurs et des identifiants neutres.
 
 ## Item
 
@@ -22,6 +22,14 @@ Contrôle hors ligne, sans service ni document réel :
 node --import tsx --test unit-tests/documentPipeline.test.mjs unit-tests/privateDocumentTrace.test.ts unit-tests/publicDocumentRender.test.ts unit-tests/documentPdfCheck.test.mjs
 ```
 
+Recette PDF synthétique obligatoire (équivalente au contrôle de dépendances dans Quality) :
+
+```bash
+just pdf-tests
+```
+
+`qpdf` inspecte la structure PDF (objets, pièces jointes, métadonnées, anciennes révisions) ; Poppler extrait le texte et rend les pages ; Tesseract compare le rendu visible au texte avec les langues `fra`, `eng`, `deu`, `nor`. Un outil ou une langue manquante bloque cette recette, au lieu de sauter silencieusement les sept tests dépendants. Les tests simulent veraPDF ; la validation PDF/A réelle reste une recette séparée.
+
 Les commandes opérationnelles existantes sont détaillées dans les sections
 numérotées ; ne pas les exécuter depuis la devbox.
 
@@ -37,6 +45,8 @@ identifié. Aucun succès local ne vaut qualification ni GO propriétaire.
 Sources, instantané et OpenRAG NOT_RUN, faute d'accès privé ; importeur 2.2
 sous responsabilité nabla-compose. Reprise à disponibilité des preuves privées,
 sans accès demandé ni nouvelle opération déclenchée par cette passe.
+
+02/01/2027, clone cloud : `just pdf-tests` 9/9 PASS sans SKIP (`qpdf` 12.2.0, les quatre langues OCR présentes), trois contrats de gate PASS ; `npm run check:prebuild` 1057/1057 unitaires PASS, zéro SKIP. CI Quality au SHA de la nouvelle PR et veraPDF réel NOT_RUN ; aucune source réelle traitée.
 
 ## 1. Relever les sources
 
