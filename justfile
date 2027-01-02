@@ -156,6 +156,10 @@ public-documents-inventory:
 public-documents-review-manifest:
     node scripts/security/public-document-inventory.mjs --review-manifest
 
+# Synthetic PDF fixtures only; missing native tools fail rather than skip.
+pdf-tests:
+    BABABOU_REQUIRE_PDF_TOOLS=1 node --test unit-tests/documentPdfCheck.test.mjs
+
 # BB-01: private document pipeline; counters only. Guide: docs/recettes/bb01-documents.md
 [positional-arguments]
 documents *args:

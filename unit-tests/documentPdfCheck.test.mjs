@@ -14,17 +14,35 @@ import {
 
 // Coordonnées bancaires fictives : tous les chiffres du compte sont à zéro.
 const FAKE_IBAN = "IBAN: FR76 0000 0000 0000 0000 0000 000";
-const TOOLS = ["qpdf", "pdftotext", "pdfinfo", "pdftoppm", "tesseract"];
-const missing = TOOLS.filter((name) => spawnSync(name, ["-v"]).error);
-const languages = spawnSync("tesseract", ["--list-langs"], {
+const TOOLS = [
+	["qpdf", "--version"],
+	["pdftotext", "-v"],
+	["pdfinfo", "-v"],
+	["pdftoppm", "-v"],
+	["tesseract", "--version"],
+];
+const missing = TOOLS.filter(([name, arg]) => {
+	const result = spawnSync(name, [arg]);
+	return result.error || result.status !== 0;
+}).map(([name]) => name);
+const languageProbe = spawnSync("tesseract", ["--list-langs"], {
 	encoding: "utf8",
-}).stdout;
+});
+const languages = new Set(languageProbe.stdout?.trim().split(/\r?\n/));
+const missingLanguages = ["fra", "eng", "deu", "nor"].filter(
+	(lang) => !languages.has(lang),
+);
 const skip =
 	missing.length > 0
-		? `outils absents : ${missing.join(", ")}`
-		: ["fra", "eng", "deu", "nor"].some((lang) => !languages?.includes(lang))
-			? "langues OCR absentes"
+		? `outils absents ou inutilisables : ${missing.join(", ")}`
+		: languageProbe.status !== 0 || missingLanguages.length > 0
+			? `langues OCR absentes ou inutilisables : ${missingLanguages.join(", ")}`
 			: false;
+
+// La Quality canonique et la recette explicite ne peuvent pas réussir par SKIP.
+if (process.env.BABABOU_REQUIRE_PDF_TOOLS === "1" && skip) {
+	throw new Error(`PDF_TEST_TOOLCHAIN_REQUIRED: ${skip}`);
+}
 
 const text = (line, y = 740) => `BT /F1 14 Tf 60 ${y} Td (${line}) Tj ET`;
 

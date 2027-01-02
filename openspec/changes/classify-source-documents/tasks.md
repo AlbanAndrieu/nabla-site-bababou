@@ -27,6 +27,8 @@ Les groupes 1 et 2 passent avant tout document réel. Le groupe 3 peut avancer h
 - [x] 3.6 Essayer Presidio en local sur des textes fictifs FR/EN/DE/NO ; mesurer les oublis avant tout usage. Fait le 24/12 : 15 oublis sur 64, non retenu. Preuve : `scripts/documents/presidio-trial.py` et [résultats](../../../docs/recettes/bb01-documents.md#outils-retenus).
 - [x] 3.7 Écrire le contrôle d'un PDF public : texte, OCR du rendu, métadonnées, pièces jointes et veraPDF. Preuve : `unit-tests/documentPdfCheck.test.mjs` ; PDF/A-2b fictif accepté et PDF ordinaire refusé par veraPDF 1.30.4 le 24/12 ([mode d'emploi](../../../docs/recettes/bb01-documents.md#7-contrôler-un-pdf-avant-publication)).
 
+- [ ] 3.8 Installer `qpdf`, Poppler et les quatre langues OCR dans Quality ; exiger la recette PDF synthétique sans SKIP. Réception : `just pdf-tests` et Quality au SHA exact (aucun document réel, veraPDF simulé dans les tests).
+
 ## 4. Tri, qualification et validation (propriétaire)
 
 - [ ] 4.1 Figer `cpool/bababou` par un instantané, puis relier les 35 fichiers à leur version de départ avec `just documents register --sources`. Instantané : [commande de réception](../../../docs/recettes/bb01-documents.md#réceptions-en-attente-dun-accès-ssh-à-truenas).

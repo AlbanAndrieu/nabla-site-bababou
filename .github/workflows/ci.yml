@@ -615,11 +615,21 @@ jobs:
           path: ~/.npm
           key: npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
 
+      - name: Install synthetic PDF test dependencies
+        if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qpdf poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-deu tesseract-ocr-nor
+
       - name: Run maintenance project checks
         if: >-
           (github.event_name != 'pull_request' || github.event.pull_request.draft == false) &&
           steps.ci-scope.outputs.build != 'true'
         id: maintenance-checks
+        env:
+          BABABOU_REQUIRE_PDF_TOOLS: "1"
         shell: bash
         run: |
           set -euo pipefail
@@ -634,6 +644,8 @@ jobs:
           (github.event_name != 'pull_request' || github.event.pull_request.draft == false) &&
           steps.ci-scope.outputs.build == 'true'
         id: checks
+        env:
+          BABABOU_REQUIRE_PDF_TOOLS: "1"
         shell: bash
         run: |
           set -euo pipefail

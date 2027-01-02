@@ -111,3 +111,11 @@ Tout maintien, caviardage ou retrait SHALL suivre une décision explicite du pro
 #### Scenario: Étiquette sensible sur un fichier public
 - **WHEN** un fichier déjà public reçoit l'étiquette `sensible`
 - **THEN** il SHALL rester en place, être signalé comme encore public et attendre la décision du propriétaire
+
+### Requirement: Recette PDF synthétique obligatoire
+
+La Quality canonique SHALL installer les outils natifs du contrôle PDF (`qpdf`, Poppler, Tesseract et les langues fra/eng/deu/nor) et exécuter les tests synthétiques sans SKIP pour absence de dépendance. La recette SHALL NOT lire les documents réels ni valoir validation de publication.
+
+#### Scenario: Outil ou langue manquant
+- **WHEN** la recette obligatoire détecte un outil inutilisable ou une langue OCR absente
+- **THEN** elle SHALL échouer explicitement et ne pas annoncer un contrôle PDF réussi
